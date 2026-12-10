@@ -1,0 +1,34 @@
+# Track the starter theme and this allowlist.
+/*
+!/.gitignore
+!/wp-content/
+/wp-content/*
+!/wp-content/themes/
+/wp-content/themes/*
+!/wp-content/themes/shl-vina/
+
+# Keep local data and generated files out of the theme as well.
+wp-config.php
+.env
+.env.*
+node_modules/
+cache/
+.cache/
+logs/
+*.log
+*.log.*
+*.sql
+*.sql.*
+*.dump
+*.dump.*
+backup/
+backups/
+*.bak
+*.zip
+*.tar
+*.tar.*
+*.tgz
+*.gz
+*.7z
+*.rar
+*.wpress
