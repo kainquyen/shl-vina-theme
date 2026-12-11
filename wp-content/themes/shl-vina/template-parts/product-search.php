@@ -6,7 +6,14 @@
 			<h2 id="product-search-title" class="font-serif text-card font-medium">Search products</h2>
 			<form method="dialog">
 				<button type="submit" class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border
-					border-rule text-2xl leading-none hover:bg-panel" aria-label="Close product search">&#215;</button>
+					border-rule text-2xl leading-none hover:bg-panel" aria-label="Close product search">
+					<svg class="lucide lucide-x shrink-0 size-5"
+						xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+						<path d="M18 6 6 18" />
+						<path d="m6 6 12 12" />
+					</svg>
+				</button>
 			</form>
 		</div>
 		<label class="sr-only" for="product-search-query">Product name</label>

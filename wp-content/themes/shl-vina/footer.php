@@ -29,7 +29,14 @@
 
 			<a class="group flex flex-col items-end justify-self-end order-1 md:order-4" href="#main-content">
 				<p id="footer-navigation-title" class="mb-3 text-[0.7rem] font-semibold tracking-[0.18em] text-muted uppercase">Back to top</p>
-				<span class="grid size-12 place-items-center rounded-full border border-edge text-xl group-hover:border-brand group-hover:bg-accent sm:size-14" aria-hidden="true">↑</span>
+				<span class="grid size-12 place-items-center rounded-full border border-edge text-xl group-hover:border-brand group-hover:bg-accent sm:size-14" aria-hidden="true">
+					<svg class="lucide lucide-arrow-up shrink-0 size-5"
+						xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+						<path d="m5 12 7-7 7 7" />
+						<path d="M12 19V5" />
+					</svg>
+				</span>
 			</a>
 		</div>
 

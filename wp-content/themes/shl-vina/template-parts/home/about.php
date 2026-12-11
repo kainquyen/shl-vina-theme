@@ -6,7 +6,14 @@
 			<p class="max-w-[43ch]">APLE Trading Thai supplies adhesives, additives and industrial materials for manufacturing, assembly and construction. We help teams identify suitable products and support testing for their applications.</p>
 			<a class="inline-flex min-h-[46px] items-center justify-center gap-[0.85rem] rounded-[100px] border px-[1.15rem]
 				py-[0.65rem] text-center text-[0.84rem] leading-[1.35] font-semibold no-underline mt-[0.35rem]
-				hover:bg-panel-hover" href="<?php echo esc_url( shl_vina_section_url( 'contact' ) ); ?>">Talk to APLE Trading Thai <span class="arrow arrow--diagonal" aria-hidden="true"></span></a>
+				hover:bg-panel-hover" href="<?php echo esc_url( shl_vina_section_url( 'contact' ) ); ?>">Talk to APLE Trading Thai
+				<svg class="lucide lucide-arrow-up-right shrink-0 inline-block size-4 align-middle"
+					xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+					stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+					<path d="M7 7h10v10" />
+					<path d="M7 17 17 7" />
+				</svg>
+			</a>
 		</div>
 		<div class="about-image relative aspect-[4/3] overflow-hidden rounded-card md:aspect-auto md:min-h-[420px]" data-parallax>
 			<img class="parallax-image absolute -top-[12%] h-[124%] w-full object-cover object-[59%_50%]"

@@ -10,7 +10,7 @@
 
 <a class="screen-reader-text skip-link" href="#main-content">Skip to content</a>
 <header class="sticky top-0 z-10 border-b border-line bg-surface transition-colors motion-reduce:transition-none"
-	data-site-header<?php if ( is_front_page() || is_page_template( array( 'template-contact.php', 'template-about.php' ) ) ) : ?> data-overlay-header<?php endif; ?>>
+	data-site-header<?php if ( is_front_page() || is_page_template( 'template-contact.php' ) ) : ?> data-overlay-header<?php endif; ?>>
 	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10 grid min-h-16 grid-cols-[1fr_auto_auto]
 		max-[901px]:grid-rows-[minmax(64px,auto)] items-center gap-x-2 min-[901px]:min-h-[76px] min-[901px]:gap-x-8
 		min-[901px]:grid-cols-[1fr_auto_1fr]">
@@ -19,9 +19,21 @@
 				src="<?php echo esc_url( get_theme_file_uri( 'assets/images/main logo.png' ) ); ?>"
 				alt="APLE Trading Thai Co., Ltd. — Homepage" width="1668" height="943" decoding="async">
 		</a>
-		<button type="button" class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border col-start-3 row-start-1 self-center min-[901px]:hidden" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle hidden>
+		<button type="button" class="group inline-flex size-11 shrink-0 items-center justify-center rounded-full border col-start-3 row-start-1 self-center min-[901px]:hidden" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle hidden>
 			<span class="screen-reader-text">Main menu</span>
-			<span class="menu-icon" aria-hidden="true"></span>
+			<svg class="lucide lucide-menu shrink-0 size-5 group-aria-expanded:hidden"
+				xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+				stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+				<path d="M4 5h16" />
+				<path d="M4 12h16" />
+				<path d="M4 19h16" />
+			</svg>
+			<svg class="lucide lucide-x shrink-0 hidden size-5 group-aria-expanded:block"
+				xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+				stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+				<path d="M18 6 6 18" />
+				<path d="m6 6 12 12" />
+			</svg>
 		</button>
 		<nav id="primary-navigation" class="site-navigation col-span-full pt-[0.45rem] pb-3 min-[901px]:col-span-1 min-[901px]:py-0 [&>ul]:flex
 			[&>ul]:flex-wrap [&>ul]:items-center [&>ul]:gap-x-[clamp(1rem,2.4vw,2.1rem)] [&>ul]:gap-y-1
@@ -43,8 +55,12 @@
 			max-[901px]:col-start-2 max-[901px]:row-start-1 min-[901px]:min-h-[46px] min-[901px]:px-[1.15rem] min-[901px]:text-[0.84rem]"
 			aria-haspopup="dialog" aria-controls="product-search-dialog" data-product-search-open hidden>
 			<span class="max-[360px]:sr-only">Search</span>
-			<span class="relative size-3 shrink-0 rounded-full border after:absolute after:top-[85%] after:left-[85%]
-				after:w-1.5 after:origin-left after:rotate-45 after:border-t" aria-hidden="true"></span>
+			<svg class="lucide lucide-search shrink-0 size-4"
+				xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+				stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+				<path d="m21 21-4.34-4.34" />
+				<circle cx="11" cy="11" r="8" />
+			</svg>
 		</button>
 	</div>
 </header>

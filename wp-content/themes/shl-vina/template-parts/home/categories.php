@@ -54,7 +54,12 @@ if ( $categories && ! is_wp_error( $categories ) ) {
 					focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
 					href="<?php echo esc_url( $catalog_url ); ?>">
 					<?php esc_html_e( 'View full catalog', 'shl-vina' ); ?>
-					<span class="arrow arrow--diagonal shrink-0" aria-hidden="true"></span>
+					<svg class="lucide lucide-arrow-up-right shrink-0 inline-block size-4 align-middle"
+						xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+						<path d="M7 7h10v10" />
+						<path d="M7 17 17 7" />
+					</svg>
 				</a>
 			<?php endif; ?>
 		</div>
@@ -89,9 +94,12 @@ if ( $categories && ! is_wp_error( $categories ) ) {
 						<?php endif; ?>
 
 						<?php if ( $url ) : ?>
-							<span class="arrow arrow--diagonal absolute right-3 bottom-3.5 motion-safe:transition-transform
-								motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5
-								sm:right-4 sm:bottom-[1.125rem]" aria-hidden="true"></span>
+							<svg class="lucide lucide-arrow-up-right shrink-0 size-4 absolute right-3 bottom-3.5 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 sm:right-4 sm:bottom-[1.125rem]"
+								xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+								stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<path d="M7 7h10v10" />
+								<path d="M7 17 17 7" />
+							</svg>
 						<?php endif; ?>
 					</a>
 				</li>

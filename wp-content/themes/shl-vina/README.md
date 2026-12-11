@@ -23,7 +23,7 @@ Template dùng thông tin liên hệ hiện có trong footer. Form kiểm tra d�
 
 ## Trang About
 
-Trong **Pages**, chọn **About SHL Vina** cho trang giới thiệu hoặc bản dịch tương ứng. Tiêu đề Page xuất hiện ở đầu khối giới thiệu. Nội dung editor thay toàn bộ phần giới thiệu mẫu. Dùng các heading từ H3 trong khối này. Ảnh đại diện thay ảnh kỹ sư minh họa ở hero. H1, lead, ba nội dung hỗ trợ và CTA nằm trong `template-about.php`. Template dùng locale giao diện tiếng Việt hoặc mặc định tiếng Anh.
+Trong **Pages**, chọn **About SHL Vina** cho trang giới thiệu hoặc bản dịch tương ứng. Tên Page xuất hiện phía trên H1. Nội dung editor thay đoạn giới thiệu về nguồn gốc công ty. Ảnh đại diện và chú thích trong Media Library thay ảnh dây chuyền cùng chú thích mẫu ở đầu trang. Nội dung EN/VI, ảnh kỹ sư, cụm ảnh vật liệu và CTA nằm trong `template-about.php`. Template dùng locale giao diện tiếng Việt hoặc mặc định tiếng Anh.
 
 Menu mặc định tìm trang đã xuất bản theo template. Với menu tự tạo, thêm Page trực tiếp. CTA sản phẩm ưu tiên URL catalog theo cấu hình của theme, sau đó đến phần danh mục trên homepage.
 

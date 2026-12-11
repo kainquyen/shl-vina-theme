@@ -48,7 +48,14 @@
 			<div class="flex flex-wrap items-center gap-3">
 				<a class="button button--primary inline-flex min-h-[46px] items-center justify-center gap-[0.85rem] rounded-[100px]
 					border px-[1.15rem] py-[0.65rem] text-center text-[0.84rem] leading-[1.35] font-semibold no-underline
-					border-accent bg-accent text-ink hover:border-accent-hover hover:bg-accent-hover" href="<?php echo esc_url( $args['catalog_url'] ?: '#categories' ); ?>">Explore products <span class="arrow arrow--diagonal" aria-hidden="true"></span></a>
+					border-accent bg-accent text-ink hover:border-accent-hover hover:bg-accent-hover" href="<?php echo esc_url( $args['catalog_url'] ?: '#categories' ); ?>">Explore products
+					<svg class="lucide lucide-arrow-up-right shrink-0 inline-block size-4 align-middle"
+						xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+						<path d="M7 7h10v10" />
+						<path d="M7 17 17 7" />
+					</svg>
+				</a>
 				<a class="button button--glass inline-flex min-h-[46px] items-center justify-center gap-[0.85rem] rounded-[100px]
 					border px-[1.15rem] py-[0.65rem] text-center text-[0.84rem] leading-[1.35] font-semibold no-underline
 					border-white/65 bg-deep/50 text-white hover:bg-deep" href="<?php echo esc_url( shl_vina_section_url( 'contact' ) ); ?>">Contact our team</a>
@@ -60,8 +67,17 @@
 				data-play-label="Play slideshow"
 				data-pause-label="Pause slideshow"
 				aria-label="Pause slideshow">
-				<span class="splide__toggle__pause pause-icon" aria-hidden="true"></span>
-				<span class="splide__toggle__play play-icon" aria-hidden="true"></span>
+				<svg class="lucide lucide-pause shrink-0 splide__toggle__pause size-4"
+					xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+					stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+					<rect x="14" y="3" width="5" height="18" rx="1" />
+					<rect x="5" y="3" width="5" height="18" rx="1" />
+				</svg>
+				<svg class="lucide lucide-play shrink-0 splide__toggle__play size-4"
+					xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+					stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+					<path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
+				</svg>
 			</button>
 		</div>
 	</div>
