@@ -9,10 +9,10 @@ get_header();
 
 <main id="main-content" class="contact-screen relative isolate min-h-svh bg-deep text-white" tabindex="-1">
 	<picture class="pointer-events-none absolute inset-0 -z-[3]" aria-hidden="true">
-		<source media="(max-width: 767px)" srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/components-mobile.webp' ) ); ?>">
-		<img class="size-full object-cover object-[60%_center]" src="<?php echo esc_url( get_theme_file_uri( 'assets/images/components.webp' ) ); ?>"
-			srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/components-small.webp' ) ); ?> 800w,
-				<?php echo esc_url( get_theme_file_uri( 'assets/images/components.webp' ) ); ?> 1600w"
+		<source media="(max-width: 767px)" srcset="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D" type="image/webp">
+		<img class="size-full object-cover object-[60%_center]" src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+			srcset="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D 800w,
+				https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?q=80&w=1600&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D 1600w"
 			sizes="100vw" width="1600" height="900" alt="" fetchpriority="high" decoding="async">
 	</picture>
 	<div class="pointer-events-none absolute inset-0 -z-[2] bg-linear-to-b from-black/55 via-black/60 to-black/85" aria-hidden="true"></div>

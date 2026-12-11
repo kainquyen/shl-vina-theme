@@ -1,21 +1,10 @@
 <form class="grid w-full max-w-[33rem] gap-5 lg:col-start-2 lg:self-end" method="post" aria-label="Contact form" data-contact-form>
-	<div class="grid gap-5 sm:grid-cols-2">
-		<div class="grid gap-1">
-			<label class="text-sm font-semibold" for="contact-first-name">First name</label>
-			<input class="min-h-11 w-full rounded-none border-b border-white/55 bg-transparent py-2 text-base text-white
-				focus:border-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-invalid:border-rose-300"
-				id="contact-first-name" name="first_name" type="text" autocomplete="given-name" maxlength="80"
-				aria-describedby="contact-first-name-error" required>
-			<p class="text-sm text-rose-200" id="contact-first-name-error" hidden></p>
-		</div>
-		<div class="grid gap-1">
-			<label class="text-sm font-semibold" for="contact-last-name">Last name <span class="font-normal text-white/85">(optional)</span></label>
-			<input class="min-h-11 w-full rounded-none border-b border-white/55 bg-transparent py-2 text-base text-white
-				focus:border-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-invalid:border-rose-300"
-				id="contact-last-name" name="last_name" type="text" autocomplete="family-name" maxlength="80"
-				aria-describedby="contact-last-name-error">
-			<p class="text-sm text-rose-200" id="contact-last-name-error" hidden></p>
-		</div>
+	<div class="grid gap-1">
+		<label class="text-sm font-semibold" for="contact-name">Full name</label>
+		<input class="min-h-11 w-full rounded-none border-b border-white/55 bg-transparent py-2 text-base text-white
+			focus:border-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-invalid:border-rose-300"
+			id="contact-name" name="name" type="text" autocomplete="name" maxlength="100" aria-describedby="contact-name-error" required>
+		<p class="text-sm text-rose-200" id="contact-name-error" hidden></p>
 	</div>
 
 	<div class="grid gap-1">

@@ -10,7 +10,7 @@
 
 <a class="screen-reader-text skip-link" href="#main-content">Skip to content</a>
 <header class="sticky top-0 z-10 border-b border-line bg-surface transition-colors motion-reduce:transition-none"
-	data-site-header<?php if ( is_front_page() || is_page_template( 'template-contact.php' ) ) : ?> data-overlay-header<?php endif; ?>>
+	data-site-header<?php if ( is_front_page() || is_page_template( array( 'template-contact.php', 'template-about.php' ) ) ) : ?> data-overlay-header<?php endif; ?>>
 	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10 grid min-h-16 grid-cols-[1fr_auto_auto]
 		max-[901px]:grid-rows-[minmax(64px,auto)] items-center gap-x-2 min-[901px]:min-h-[76px] min-[901px]:gap-x-8
 		min-[901px]:grid-cols-[1fr_auto_1fr]">
@@ -42,7 +42,7 @@
 			rounded-full border px-3 text-[0.78rem] font-semibold whitespace-nowrap hover:bg-panel
 			max-[901px]:col-start-2 max-[901px]:row-start-1 min-[901px]:min-h-[46px] min-[901px]:px-[1.15rem] min-[901px]:text-[0.84rem]"
 			aria-haspopup="dialog" aria-controls="product-search-dialog" data-product-search-open hidden>
-			<span class="max-[360px]:sr-only">Search products</span>
+			<span class="max-[360px]:sr-only">Search</span>
 			<span class="relative size-3 shrink-0 rounded-full border after:absolute after:top-[85%] after:left-[85%]
 				after:w-1.5 after:origin-left after:rotate-45 after:border-t" aria-hidden="true"></span>
 		</button>

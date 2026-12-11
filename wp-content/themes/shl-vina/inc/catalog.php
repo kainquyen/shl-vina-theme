@@ -4,8 +4,13 @@ function shl_vina_catalog_url() {
 	$url = post_type_exists( 'shl_products' ) ? get_post_type_archive_link( 'shl_products' ) : false;
 	if ( ! $url ) {
 		$page = get_page_by_path( 'products' );
-		if ( $page && 'publish' === $page->post_status ) {
-			$url = get_permalink( $page );
+		if ( $page ) {
+			$id = function_exists( 'pll_get_post' )
+				? pll_get_post( $page->ID )
+				: apply_filters( 'wpml_object_id', $page->ID, 'page', false );
+			if ( $id && 'publish' === get_post_status( $id ) ) {
+				$url = get_permalink( $id );
+			}
 		}
 	}
 

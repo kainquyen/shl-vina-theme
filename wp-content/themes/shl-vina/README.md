@@ -19,7 +19,13 @@ Template dùng thông tin liên hệ hiện có trong footer. Form kiểm tra d�
 
 ## Logo đối tác
 
-Đặt ảnh trong `assets/images/partners/` rồi thêm hoặc sửa thẻ `<img>` trong `template-parts/home/partners.php`. Thứ tự thẻ trong template là thứ tự logo trên carousel.
+Đặt ảnh trong `assets/images/partners/` rồi cập nhật tên công ty và tên file đã duyệt trong `inc/partners.php`. Homepage và About cùng dùng thứ tự này. Khi không có logo hợp lệ, cả hai trang tự ẩn section.
+
+## Trang About
+
+Trong **Pages**, chọn **About SHL Vina** cho trang giới thiệu hoặc bản dịch tương ứng. Tiêu đề Page xuất hiện ở đầu khối giới thiệu. Nội dung editor thay toàn bộ phần giới thiệu mẫu. Dùng các heading từ H3 trong khối này. Ảnh đại diện thay ảnh kỹ sư minh họa ở hero. H1, lead, ba nội dung hỗ trợ và CTA nằm trong `template-about.php`. Template dùng locale giao diện tiếng Việt hoặc mặc định tiếng Anh.
+
+Menu mặc định tìm trang đã xuất bản theo template. Với menu tự tạo, thêm Page trực tiếp. CTA sản phẩm ưu tiên URL catalog theo cấu hình của theme, sau đó đến phần danh mục trên homepage.
 
 ## Ảnh minh họa
 

@@ -6,8 +6,8 @@
     "build": "npm run build:assets && npm run build:css && npm run build:js",
     "build:assets": "node scripts/prepare-assets.mjs",
     "build:css": "tailwindcss -i assets/src/theme.css -o assets/build/theme.css --minify",
-    "build:js": "esbuild assets/src/site.js assets/src/home.js --bundle --minify --legal-comments=linked --outdir=assets/build",
-    "dev": "npm run build:assets && concurrently -k \"tailwindcss -i assets/src/theme.css -o assets/build/theme.css --watch=always\" \"esbuild assets/src/site.js assets/src/home.js --bundle --legal-comments=linked --outdir=assets/build --watch=forever\""
+    "build:js": "esbuild assets/src/site.js assets/src/home.js assets/src/motion.js --bundle --minify --legal-comments=linked --outdir=assets/build",
+    "dev": "npm run build:assets && concurrently -k \"tailwindcss -i assets/src/theme.css -o assets/build/theme.css --watch=always\" \"esbuild assets/src/site.js assets/src/home.js assets/src/motion.js --bundle --legal-comments=linked --outdir=assets/build --watch=forever\""
   },
   "devDependencies": {
     "@fontsource/be-vietnam-pro": "5.3.1",
