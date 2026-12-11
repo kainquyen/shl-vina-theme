@@ -1,29 +1,52 @@
 <!doctype html>
-<html <?php language_attributes(); ?>>
+<html class="motion-reduce:scroll-auto!" <?php language_attributes(); ?>>
 <head>
 	<meta charset="<?php bloginfo( 'charset' ); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<?php wp_head(); ?>
 </head>
-<body <?php body_class(); ?>>
+<body <?php body_class( 'bg-page font-sans text-body text-ink' ); ?>>
 <?php wp_body_open(); ?>
 
-<header class="site-header">
-	<div class="site-container">
-		<a class="site-title" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bloginfo( 'name' ); ?></a>
-
-		<?php if ( has_nav_menu( 'primary' ) ) : ?>
-			<nav class="site-navigation" aria-label="<?php esc_attr_e( 'Primary Menu', 'shl-vina' ); ?>">
-				<?php
-				wp_nav_menu(
-					array(
-						'theme_location' => 'primary',
-						'container'      => false,
-						'fallback_cb'    => false,
-					)
-				);
-				?>
-			</nav>
-		<?php endif; ?>
+<a class="screen-reader-text skip-link" href="#main-content">Skip to content</a>
+<header class="sticky top-0 z-10 border-b border-line bg-surface transition-colors motion-reduce:transition-none"
+	data-site-header<?php if ( is_front_page() || is_page_template( 'template-contact.php' ) ) : ?> data-overlay-header<?php endif; ?>>
+	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10 grid min-h-16 grid-cols-[1fr_auto_auto]
+		max-[901px]:grid-rows-[minmax(64px,auto)] items-center gap-x-2 min-[901px]:min-h-[76px] min-[901px]:gap-x-8
+		min-[901px]:grid-cols-[1fr_auto_1fr]">
+		<a class="inline-flex max-w-full justify-self-start" href="<?php echo esc_url( home_url( '/' ) ); ?>">
+			<img class="h-13 w-auto max-w-full object-contain min-[901px]:h-16" data-header-logo
+				src="<?php echo esc_url( get_theme_file_uri( 'assets/images/main logo.png' ) ); ?>"
+				alt="APLE Trading Thai Co., Ltd. — Homepage" width="1668" height="943" decoding="async">
+		</a>
+		<button type="button" class="inline-flex size-11 shrink-0 items-center justify-center rounded-full border col-start-3 row-start-1 self-center min-[901px]:hidden" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle hidden>
+			<span class="screen-reader-text">Main menu</span>
+			<span class="menu-icon" aria-hidden="true"></span>
+		</button>
+		<nav id="primary-navigation" class="site-navigation col-span-full pt-[0.45rem] pb-3 min-[901px]:col-span-1 min-[901px]:py-0 [&>ul]:flex
+			[&>ul]:flex-wrap [&>ul]:items-center [&>ul]:gap-x-[clamp(1rem,2.4vw,2.1rem)] [&>ul]:gap-y-1
+			[&_li]:relative [&_a]:block [&_a]:py-[0.6rem] [&_a]:text-[0.9rem] [&_a]:font-semibold [&_a]:no-underline
+			[&_a:hover]:underline [&_a:hover]:underline-offset-[5px] min-[901px]:[&_a]:py-[0.45rem]" aria-label="Primary Menu">
+			<?php if ( has_nav_menu( 'primary' ) ) : ?>
+				<?php wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'fallback_cb' => false ) ); ?>
+			<?php else : ?>
+				<ul>
+					<li><a href="<?php echo esc_url( shl_vina_section_url( 'categories' ) ); ?>">Products</a></li>
+					<li><a href="<?php echo esc_url( shl_vina_section_url( 'about' ) ); ?>">About</a></li>
+					<li><a href="<?php echo esc_url( shl_vina_section_url( 'services' ) ); ?>">Services</a></li>
+					<li><a href="<?php echo esc_url( shl_vina_section_url( 'contact' ) ); ?>">Contact</a></li>
+				</ul>
+			<?php endif; ?>
+		</nav>
+		<button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 justify-self-end
+			rounded-full border px-3 text-[0.78rem] font-semibold whitespace-nowrap hover:bg-panel
+			max-[901px]:col-start-2 max-[901px]:row-start-1 min-[901px]:min-h-[46px] min-[901px]:px-[1.15rem] min-[901px]:text-[0.84rem]"
+			aria-haspopup="dialog" aria-controls="product-search-dialog" data-product-search-open hidden>
+			<span class="max-[360px]:sr-only">Search products</span>
+			<span class="relative size-3 shrink-0 rounded-full border after:absolute after:top-[85%] after:left-[85%]
+				after:w-1.5 after:origin-left after:rotate-45 after:border-t" aria-hidden="true"></span>
+		</button>
 	</div>
 </header>
+
+<?php get_template_part( 'template-parts/product-search' ); ?>

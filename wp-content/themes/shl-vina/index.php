@@ -1,6 +1,10 @@
 <?php get_header(); ?>
 
-<main id="primary" class="site-container site-content">
+<main id="main-content" class="mx-auto w-full max-w-[1440px] px-4 py-8 md:px-6 lg:px-10
+	[&_article+article]:mt-8 [&_a]:text-brand [&_a]:underline
+	[&_h1]:font-serif [&_h1]:text-[clamp(2.35rem,4vw,4rem)] [&_h1]:leading-[1.1] [&_h1]:font-medium
+	[&_h2]:font-serif [&_h2]:text-section [&_h2]:font-medium [&_h2]:text-balance
+	[&_h3]:font-serif [&_h3]:text-card [&_h3]:font-medium" tabindex="-1">
 	<?php if ( have_posts() ) : ?>
 		<?php while ( have_posts() ) : ?>
 			<?php the_post(); ?>
@@ -18,7 +22,7 @@
 
 		<?php the_posts_navigation(); ?>
 	<?php else : ?>
-		<p><?php esc_html_e( 'No content found.', 'shl-vina' ); ?></p>
+		<p>No content found.</p>
 	<?php endif; ?>
 </main>
 

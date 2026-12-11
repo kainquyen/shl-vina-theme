@@ -1,0 +1,101 @@
+<?php
+$categories  = shl_vina_catalog_categories();
+$catalog_url = $args['catalog_url'] ?? '';
+
+$logos = array(
+	'dow-silicone'  => array( 'assets/images/categories/dow.png', 400, 400, 'size-24 sm:size-28' ),
+	'henkel'        => array( 'assets/images/categories/henkel.png', 434, 458, 'size-24 sm:size-28' ),
+	'loctite'       => array( 'assets/images/categories/loctite-logo.png', 1000, 1000, 'size-28 sm:size-32' ),
+	'solder'        => array( 'assets/images/categories/ShenMaologo.jpg', 300, 300, 'size-16 sm:size-20' ),
+	'uv-led-curing' => array( 'assets/images/categories/uv led.png', 250, 250, 'size-12 sm:size-14' ),
+);
+$logos['dow']       = $logos['dow-silicone'];
+$logos['uv-curing'] = $logos['uv-led-curing'];
+
+$items = array();
+
+if ( $categories && ! is_wp_error( $categories ) ) {
+	foreach ( $categories as $category ) {
+		$link = shl_vina_catalog_term_link( $category );
+
+		$items[] = array(
+			'name' => $category->name,
+			'url'  => is_string( $link ) ? $link : '',
+			'logo' => $logos[ $category->slug ] ?? null,
+		);
+	}
+} else {
+	$fallback_categories = array(
+		'dow-silicone'  => 'DOW Silicone',
+		'henkel'        => 'Henkel',
+		'loctite'       => 'LOCTITE',
+		'solder'        => 'Solder',
+		'uv-led-curing' => 'UV LED Curing',
+	);
+
+	foreach ( $fallback_categories as $slug => $name ) {
+		$items[] = array(
+			'name' => $name,
+			'url'  => '#contact',
+			'logo' => $logos[ $slug ],
+		);
+	}
+}
+?>
+<section id="categories" class="pt-[clamp(3.5rem,6vw,6rem)]" aria-labelledby="categories-title" tabindex="-1">
+	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10">
+		<div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-8">
+			<h2 id="categories-title" class="font-serif text-[clamp(2.1rem,4vw,3.5rem)] leading-none font-medium tracking-[-0.045em]">
+				<?php esc_html_e( 'Product categories', 'shl-vina' ); ?>
+			</h2>
+
+			<?php if ( $catalog_url ) : ?>
+				<a class="group inline-flex min-h-11 items-center gap-2.5 text-sm font-medium underline underline-offset-4
+					focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+					href="<?php echo esc_url( $catalog_url ); ?>">
+					<?php esc_html_e( 'View full catalog', 'shl-vina' ); ?>
+					<span class="arrow arrow--diagonal shrink-0" aria-hidden="true"></span>
+				</a>
+			<?php endif; ?>
+		</div>
+
+		<ul class="m-0 grid list-none grid-cols-2 border-s border-t border-rule p-0 sm:grid-cols-3 lg:grid-cols-5">
+			<?php foreach ( $items as $item ) : ?>
+				<?php
+				$logo = $item['logo'];
+				$url  = esc_url( $item['url'] );
+				?>
+				<li class="min-w-0 border-e border-b border-rule">
+					<a class="group relative flex h-full min-h-36 flex-col px-3 pt-3 pb-3 no-underline
+						[&[href]]:hover:bg-surface focus-visible:z-10 focus-visible:bg-surface focus-visible:outline-2
+						focus-visible:-outline-offset-2 focus-visible:outline-ink sm:min-h-44 sm:px-4 sm:pb-4"
+						<?php if ( $url ) : ?>href="<?php echo $url; // Already escaped above. ?>"<?php endif; ?>>
+						<?php if ( $logo ) : ?>
+							<div class="flex min-h-20 flex-1 items-center justify-center overflow-hidden sm:min-h-24">
+								<img class="<?php echo esc_attr( $logo[3] ); ?> max-w-full object-contain mix-blend-multiply"
+									src="<?php echo esc_url( get_theme_file_uri( $logo[0] ) ); ?>" alt=""
+									width="<?php echo (int) $logo[1]; ?>" height="<?php echo (int) $logo[2]; ?>" loading="lazy" decoding="async">
+							</div>
+						<?php endif; ?>
+
+						<?php if ( $logo ) : ?>
+							<span class="min-w-0 pt-1 pr-5 text-sm leading-snug font-medium wrap-anywhere sm:text-base">
+								<?php echo esc_html( $item['name'] ); ?>
+							</span>
+						<?php else : ?>
+							<span class="m-auto min-w-0 max-w-full px-1 text-center text-base leading-snug font-medium wrap-anywhere sm:text-lg">
+								<?php echo esc_html( $item['name'] ); ?>
+							</span>
+						<?php endif; ?>
+
+						<?php if ( $url ) : ?>
+							<span class="arrow arrow--diagonal absolute right-3 bottom-3.5 motion-safe:transition-transform
+								motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5
+								sm:right-4 sm:bottom-[1.125rem]" aria-hidden="true"></span>
+						<?php endif; ?>
+					</a>
+				</li>
+			<?php endforeach; ?>
+		</ul>
+	</div>
+</section>

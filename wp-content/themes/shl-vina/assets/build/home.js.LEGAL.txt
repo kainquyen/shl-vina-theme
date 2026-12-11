@@ -1,0 +1,57 @@
+Bundled license information:
+
+@splidejs/splide/dist/js/splide.esm.js:
+  /*!
+   * Splide.js
+   * Version  : 4.1.4
+   * License  : MIT
+   * Copyright: 2022 Naotoshi Fujita
+   */
+
+gsap/gsap-core.js:
+  /*!
+   * GSAP 3.15.1
+   * https://gsap.com
+   *
+   * @license Copyright 2008-2026, GreenSock. All rights reserved.
+   * Subject to the terms at https://gsap.com/standard-license
+   * @author: Jack Doyle, jack@greensock.com
+  */
+
+gsap/CSSPlugin.js:
+  /*!
+   * CSSPlugin 3.15.1
+   * https://gsap.com
+   *
+   * Copyright 2008-2026, GreenSock. All rights reserved.
+   * Subject to the terms at https://gsap.com/standard-license
+   * @author: Jack Doyle, jack@greensock.com
+  */
+
+gsap/Observer.js:
+  /*!
+   * Observer 3.15.1
+   * https://gsap.com
+   *
+   * @license Copyright 2008-2026, GreenSock. All rights reserved.
+   * Subject to the terms at https://gsap.com/standard-license
+   * @author: Jack Doyle, jack@greensock.com
+  */
+
+gsap/ScrollTrigger.js:
+  /*!
+   * ScrollTrigger 3.15.1
+   * https://gsap.com
+   *
+   * @license Copyright 2008-2026, GreenSock. All rights reserved.
+   * Subject to the terms at https://gsap.com/standard-license
+   * @author: Jack Doyle, jack@greensock.com
+  */
+
+@splidejs/splide-extension-auto-scroll/dist/js/splide-extension-auto-scroll.esm.js:
+  /*!
+   * @splidejs/splide-extension-auto-scroll
+   * Version  : 0.5.3
+   * License  : MIT
+   * Copyright: 2022 Naotoshi Fujita
+   */

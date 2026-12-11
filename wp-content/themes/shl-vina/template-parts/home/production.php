@@ -1,0 +1,17 @@
+<section class="production-band relative isolate grid min-h-[clamp(360px,41vw,580px)] items-center overflow-hidden bg-deep text-surface" aria-labelledby="production-title">
+	<div class="absolute inset-0 -z-[2] overflow-hidden" data-parallax aria-hidden="true">
+		<img class="parallax-image absolute -top-[12%] h-[124%] w-full object-cover object-[68%_52%]"
+			src="<?php echo esc_url( get_theme_file_uri( 'assets/images/line.webp' ) ); ?>" alt="" width="1600" height="900"
+			srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/line-small.webp' ) ); ?> 800w,
+				<?php echo esc_url( get_theme_file_uri( 'assets/images/line.webp' ) ); ?> 1600w"
+			sizes="100vw" loading="lazy" decoding="async">
+	</div>
+	<div class="production-band__shade absolute inset-0 -z-1"></div>
+	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10 py-[clamp(3rem,7vw,6rem)]">
+		<h2 id="production-title" class="max-w-[16ch] font-serif text-section font-medium text-pretty">Planning your next production run?</h2>
+		<p class="mt-4 mb-6">Tell us what you are assembling, bonding or coating.</p>
+		<a class="inline-flex min-h-[46px] items-center justify-center gap-[0.85rem] rounded-[100px] border px-[1.15rem]
+			py-[0.65rem] text-center text-[0.84rem] leading-[1.35] font-semibold no-underline border-accent bg-accent
+			text-ink hover:border-accent-hover hover:bg-accent-hover" href="<?php echo esc_url( shl_vina_section_url( 'contact' ) ); ?>">Discuss your application <span class="arrow arrow--diagonal" aria-hidden="true"></span></a>
+	</div>
+</section>
