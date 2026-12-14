@@ -21,13 +21,8 @@ get_header();
 		pb-12 sm:px-6 lg:gap-[clamp(4rem,8vh,7.5rem)] lg:px-10 lg:pb-16" data-hero-content>
 		<div>
 			<h1 class="text-[clamp(3.125rem,7.5vw,7.5rem)] leading-[0.98] font-medium tracking-[-0.075em] text-balance"><?php the_title(); ?></h1>
-			<address class="mt-6 grid max-w-xl gap-3 text-sm leading-relaxed not-italic sm:grid-cols-2 sm:gap-x-8 sm:text-base">
-				<a class="w-fit wrap-anywhere underline underline-offset-4 decoration-white/45 hover:decoration-white" href="mailto:bella@dongyangls.com">bella@dongyangls.com</a>
-				<div class="grid justify-items-start gap-1">
-					<a class="underline underline-offset-4 decoration-white/45 hover:decoration-white" href="tel:+842471018688">+84 24 7101 8688</a>
-					<p>Room 624, Floor 6, CIC Tower, No. 2, Lane 219 Trung Kinh, Cau Giay, Hanoi, Vietnam</p>
-				</div>
-			</address>
+			<p class="mt-6 max-w-xl text-sm leading-relaxed sm:text-base">APLE Trading Thai CO., Ltd. · Thailand</p>
+			<p class="mt-2 max-w-[48ch] text-white/90">For a product inquiry, include the material or equipment model and the production process you have in mind.</p>
 		</div>
 
 		<div class="grid items-end lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)]">

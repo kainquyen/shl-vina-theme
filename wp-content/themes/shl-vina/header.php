@@ -17,7 +17,7 @@
 		<a class="inline-flex max-w-full justify-self-start" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 			<img class="h-13 w-auto max-w-full object-contain min-[901px]:h-16" data-header-logo
 				src="<?php echo esc_url( get_theme_file_uri( 'assets/images/main logo.png' ) ); ?>"
-				alt="APLE Trading Thai Co., Ltd. — Homepage" width="1668" height="943" decoding="async">
+				alt="APLE Trading Thai CO., Ltd. — Homepage" width="1668" height="943" decoding="async">
 		</a>
 		<button type="button" class="group inline-flex size-11 shrink-0 items-center justify-center rounded-full border col-start-3 row-start-1 self-center min-[901px]:hidden" aria-controls="primary-navigation" aria-expanded="false" data-menu-toggle hidden>
 			<span class="screen-reader-text">Main menu</span>

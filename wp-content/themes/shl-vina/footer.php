@@ -45,7 +45,7 @@
 		</div>
 
 		<div class="mt-[clamp(2rem,4vw,4.5rem)] flex flex-col gap-2 text-xs leading-relaxed text-muted items-center md:flex-row md:items-end md:justify-between md:gap-8">
-			<small class="text-xs">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> APLE Trading Thai Co., Ltd.</small>
+			<small class="text-xs">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> APLE Trading Thai CO., Ltd.</small>
 			<address class="not-italic md:text-right">Design by Avalon Software</address>
 		</div>
 	</div>

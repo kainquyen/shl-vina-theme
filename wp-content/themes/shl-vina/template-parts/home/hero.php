@@ -44,7 +44,7 @@
 		<div class="max-w-[49rem]">
 			<p class="text-[0.73rem] leading-[1.45] font-semibold tracking-[0.13em] uppercase flex items-center gap-[0.65rem] text-accent before:w-6 before:border-t">APLE Trading Thai</p>
 			<h1 id="hero-title" class="mt-[0.85rem] font-serif text-[clamp(2.65rem,5.35vw,5.6rem)] leading-[1.025] font-medium tracking-[-0.045em] text-balance max-[376px]:text-[2.35rem]">Industrial supplies for production and assembly</h1>
-			<p class="mt-[1.05rem] mb-7 max-w-[38ch] text-surface">Adhesives, solder materials and UV equipment for industrial production.</p>
+			<p class="mt-[1.05rem] mb-7 max-w-[38ch] text-surface">Adhesives, solder materials and UV equipment for manufacturing teams in Thailand.</p>
 			<div class="flex flex-wrap items-center gap-3">
 				<a class="button button--primary inline-flex min-h-[46px] items-center justify-center gap-[0.85rem] rounded-[100px]
 					border px-[1.15rem] py-[0.65rem] text-center text-[0.84rem] leading-[1.35] font-semibold no-underline

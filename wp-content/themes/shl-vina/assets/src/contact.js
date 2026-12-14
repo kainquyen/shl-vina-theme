@@ -38,7 +38,7 @@ if (form) {
 			return;
 		}
 
-		status.textContent = "Your details passed validation. Please use the email above to get in touch.";
+		status.textContent = "Your details passed validation. Your inquiry has not been sent.";
 	});
 
 	form.addEventListener("input", (event) => {

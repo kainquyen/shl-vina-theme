@@ -5,6 +5,9 @@
 			<div>
 				<h2 id="services-title" class="font-serif text-section font-medium text-balance">Services</h2>
 				<p class="mt-[0.65rem] text-muted">Support from product selection through equipment setup.</p>
+				<?php if ( $services_url = shl_vina_template_url( 'template-services.php' ) ) : ?>
+					<a class="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4" href="<?php echo esc_url( $services_url ); ?>">Explore our services</a>
+				<?php endif; ?>
 			</div>
 			<?php get_template_part( 'template-parts/home/carousel-arrows' ); ?>
 		</div>
@@ -17,7 +20,7 @@
 				</li>
 				<li class="splide__slide service-card h-auto min-h-44 min-w-0 rounded-card border border-rule border-t-2 border-t-edge bg-surface p-[1.4rem]">
 					<h3 class="font-serif text-card font-medium">Samples and testing</h3>
-					<p class="mt-[0.6rem] max-w-[34ch] text-muted">Request samples and get support testing how a material fits your production needs.</p>
+					<p class="mt-[0.6rem] max-w-[34ch] text-muted">Ask about samples for the grade, quantity and process you want to test.</p>
 				</li>
 				<li class="splide__slide service-card h-auto min-h-44 min-w-0 rounded-card border border-rule border-t-2 border-t-edge bg-surface p-[1.4rem]">
 					<h3 class="font-serif text-card font-medium">Equipment setup</h3>

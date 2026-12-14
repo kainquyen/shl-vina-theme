@@ -14,15 +14,6 @@ function shl_vina_setup() {
 }
 add_action( 'after_setup_theme', 'shl_vina_setup' );
 
-add_filter( 'document_title_parts', static function ( $parts ) {
-	$site_part = is_front_page() ? 'title' : 'site';
-	if ( 'SHL Vina' === ( $parts[ $site_part ] ?? '' ) ) {
-		$parts[ $site_part ] = 'APLE Trading Thai';
-	}
-
-	return $parts;
-} );
-
 function shl_vina_enqueue_styles() {
 	wp_enqueue_style( 'shl-vina-style', get_stylesheet_uri(), array(), wp_get_theme()->get( 'Version' ) );
 
@@ -52,6 +43,9 @@ function shl_vina_section_url( $id ) {
 	}
 	if ( 'about' === $id && ( $about_url = shl_vina_template_url( 'template-about.php' ) ) ) {
 		return $about_url;
+	}
+	if ( 'services' === $id && ( $services_url = shl_vina_template_url( 'template-services.php' ) ) ) {
+		return $services_url;
 	}
 
 	return ( is_front_page() ? '' : home_url( '/' ) ) . '#' . $id;

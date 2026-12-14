@@ -10,7 +10,7 @@ The English homepage uses `front-page.php` and the templates in `template-parts/
 - Assign a menu to **Primary Menu** in WordPress. The default navigation links to the homepage sections and the published About and Contact pages. For a custom menu, add those pages directly.
 - Edit the header in `header.php`, the footer in `footer.php` and the homepage contact banner in `template-parts/home/contact.php`.
 
-The sample copy and contact details draw on the [SHL Vina website](https://shlvina.com/) and its [services page](https://shlvina.com/our-services/).
+The catalog is presented by APLE Trading Thai CO., Ltd. for manufacturing and assembly teams in Thailand. In WordPress, set the Site Title under **Settings → General** to the company name.
 
 ## Contact page
 
@@ -22,13 +22,23 @@ Place approved logos in `assets/images/partners/`. Edit the `$partners` array in
 
 ## About page
 
-In **Pages**, assign **About SHL Vina** to the company profile. The page title appears above the main heading. Content entered in the editor replaces the default company introduction. The featured image and its Media Library caption replace the opening illustration and caption.
+In **Pages**, assign **About APLE Trading Thai** to the company profile. The page title appears above the main heading. Content entered in the editor replaces the default company introduction. A featured image replaces the opening photograph.
 
 Edit the English headings, supporting copy, illustrations and calls to action in `template-about.php`. The product link uses the configured catalog URL or the categories section on the homepage.
 
 ## Illustrations and fonts
 
-The industrial illustrations were generated with OpenAI ImageGen. To replace an image, update its `src`, `srcset`, width and height in the corresponding template. Files ending in `-small.webp` are smaller variants. Homepage hero files ending in `-mobile.webp` use a portrait crop.
+About and Services embed responsive Unsplash photographs directly in their templates. A Services featured image replaces the pair of photographs at the top of that page.
+
+| Template | Photograph |
+| --- | --- |
+| About, opening | [Factory engineers, ThisisEngineering](https://unsplash.com/photos/WjOWazUPAss) |
+| About, introduction | [Electronics workbench, ThisisEngineering](https://unsplash.com/photos/5hucVDVCH3M) |
+| About, materials | [Circuit board, Akshat Sharma](https://unsplash.com/photos/76wMkjguUEA) and [board detail, Chris Ried](https://unsplash.com/photos/bN5XdU-bap4) |
+| Services, assembly | [Wire harness soldering, Kumpan Electric](https://unsplash.com/photos/G1Xk2C87Rb8) |
+| Services, testing | [Vehicle speaker test, ThisisEngineering](https://unsplash.com/photos/KKk3O7m9P8w) |
+
+The following local industrial illustrations were generated with OpenAI ImageGen. Files ending in `-small.webp` are smaller variants. Homepage hero files ending in `-mobile.webp` use a portrait crop.
 
 | File | Subject |
 | --- | --- |

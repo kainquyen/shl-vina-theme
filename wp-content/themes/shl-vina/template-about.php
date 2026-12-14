@@ -1,6 +1,6 @@
 <?php
 /**
- * Template Name: About SHL Vina
+ * Template Name: About APLE Trading Thai
  * Template Post Type: page
  */
 
@@ -19,7 +19,7 @@ $catalog_url = shl_vina_catalog_url() ?: shl_vina_section_url( 'categories' );
 				<span class="block font-serif font-medium tracking-[-0.045em] text-brand">everyday electronics</span>
 			</h1>
 			<p class="mx-auto mt-5 max-w-[56ch] text-base leading-relaxed text-muted sm:text-lg">
-				Inside a phone, a display or a light fixture, components need to be joined, bonded and protected. SHL Vina supplies the materials and equipment that go into that work.
+				APLE Trading Thai brings together materials and equipment for electronics assembly in Thailand. Explore silicones for joints, solder for connections and UV equipment for curing.
 			</p>
 			<figure class="mx-auto! mt-8! max-w-[984px] sm:mt-10!">
 				<div class="relative aspect-[4/3] overflow-hidden rounded-card bg-panel sm:aspect-[2.15/1]" data-parallax>
@@ -27,47 +27,32 @@ $catalog_url = shl_vina_catalog_url() ?: shl_vina_section_url( 'categories' );
 						<?php the_post_thumbnail( 'full', array( 'class' => 'parallax-image absolute -top-[10%] left-0 h-[120%] w-full object-cover', 'loading' => 'eager', 'fetchpriority' => 'high', 'sizes' => '(min-width: 1080px) 984px, 96vw' ) ); ?>
 					<?php else : ?>
 						<img class="parallax-image absolute -top-[10%] left-0 h-[120%] w-full object-cover object-[62%_center]"
-							src="<?php echo esc_url( get_theme_file_uri( 'assets/images/line.webp' ) ); ?>"
-							srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/line-small.webp' ) ); ?> 800w, <?php echo esc_url( get_theme_file_uri( 'assets/images/line.webp' ) ); ?> 1600w"
-							sizes="(min-width: 1080px) 984px, 96vw" width="1600" height="900" alt="" fetchpriority="high">
+							src="https://images.unsplash.com/photo-1581091212991-8891c7d4bd9b?auto=format&amp;fit=crop&amp;w=800&amp;q=80"
+							srcset="https://images.unsplash.com/photo-1581091212991-8891c7d4bd9b?auto=format&amp;fit=crop&amp;w=800&amp;q=80 800w, https://images.unsplash.com/photo-1581091212991-8891c7d4bd9b?auto=format&amp;fit=crop&amp;w=1600&amp;q=80 1600w"
+							sizes="(min-width: 1080px) 984px, 96vw" width="1600" height="900"
+							alt="Engineers working on a factory floor" fetchpriority="high">
 					<?php endif; ?>
 				</div>
-				<?php if ( has_post_thumbnail() ) : ?>
-					<?php if ( $caption = get_the_post_thumbnail_caption() ) : ?>
-						<figcaption class="mt-2 text-sm text-muted"><?php echo wp_kses_post( $caption ); ?></figcaption>
-					<?php endif; ?>
-				<?php else : ?>
-					<figcaption class="mt-2 text-xs text-muted">Illustration of an electronics assembly line.</figcaption>
-				<?php endif; ?>
 			</figure>
 		</header>
 
 		<section class="grid items-center gap-8 py-[clamp(3.5rem,7vw,7rem)] md:grid-cols-2 md:gap-12 lg:gap-20" aria-labelledby="about-intro-title">
 			<div class="min-w-0">
-				<h2 id="about-intro-title" class="max-w-[19ch] font-serif text-section font-medium text-pretty">Korean roots, a home in Vietnam</h2>
+				<h2 id="about-intro-title" class="max-w-[19ch] font-serif text-section font-medium text-pretty">Industrial materials for manufacturers in Thailand</h2>
 				<div class="mt-5 max-w-[52ch] space-y-4 leading-relaxed text-muted [&_a]:underline">
 					<?php if ( post_password_required() || '' !== trim( get_post_field( 'post_content', get_the_ID() ) ) ) : ?>
 						<?php the_content(); ?>
 					<?php else : ?>
-						<p>SHL Vina Trading Co., Ltd. began in Vietnam with investment from South Korea. Supplying materials for assembly brought us into close contact with the companies making electronic components and devices here.</p>
-						<p>Those relationships shape how we work. When a manufacturer asks about a material, our first question is where and how it will be used.</p>
+						<p>APLE Trading Thai CO., Ltd. presents an industrial catalog for manufacturing and assembly teams in Thailand. It covers the materials used to join, seal and protect components, along with equipment used on the production line.</p>
+						<p>Start with the part you are making. The surfaces it touches, the way it is assembled and the conditions it will face all help narrow down the products worth considering.</p>
 					<?php endif; ?>
 				</div>
-				<dl class="mt-7 grid grid-cols-2 gap-3 border-t border-line pt-5">
-					<div>
-						<dt class="text-sm text-muted">Established</dt>
-						<dd class="mt-1 font-serif text-[clamp(1.3rem,2.1vw,2rem)] leading-tight"><time datetime="2016-10-03">3 Oct 2016</time></dd>
-					</div>
-					<div>
-						<dt class="text-sm text-muted">South Korean capital</dt>
-						<dd class="mt-1 font-serif text-[clamp(1.3rem,2.1vw,2rem)] leading-tight">100%</dd>
-					</div>
-				</dl>
 			</div>
-			<img class="aspect-[5/4] w-full rounded-card object-cover object-[60%_center] md:aspect-square" alt=""
-				src="<?php echo esc_url( get_theme_file_uri( 'assets/images/engineer.webp' ) ); ?>"
-				srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/engineer-small.webp' ) ); ?> 560w, <?php echo esc_url( get_theme_file_uri( 'assets/images/engineer.webp' ) ); ?> 1120w"
-				sizes="(min-width: 768px) 50vw, 95vw" width="1120" height="840" loading="lazy">
+			<img class="aspect-[5/4] w-full rounded-card object-cover object-[60%_center] md:aspect-square"
+				src="https://images.unsplash.com/photo-1705579609060-e10eda421073?auto=format&amp;fit=crop&amp;w=560&amp;q=80"
+				srcset="https://images.unsplash.com/photo-1705579609060-e10eda421073?auto=format&amp;fit=crop&amp;w=560&amp;q=80 560w, https://images.unsplash.com/photo-1705579609060-e10eda421073?auto=format&amp;fit=crop&amp;w=1120&amp;q=80 1120w"
+				sizes="(min-width: 1184px) 504px, (min-width: 768px) 46vw, 95vw" width="1120" height="840"
+				alt="An engineer working on electronic components at a bench" loading="lazy">
 		</section>
 
 		<section class="border-t border-line py-[clamp(3rem,6vw,6rem)]" aria-labelledby="about-materials-title">
@@ -77,12 +62,16 @@ $catalog_url = shl_vina_catalog_url() ?: shl_vina_section_url( 'categories' );
 			</div>
 			<figure class="mt-8! md:mt-12!">
 				<div class="grid grid-cols-12 items-start gap-2 sm:gap-4">
-					<img class="col-span-8 col-start-1 row-start-1 aspect-[4/3] w-full rounded-card object-cover sm:aspect-[16/9]" alt=""
-						src="<?php echo esc_url( get_theme_file_uri( 'assets/images/components.webp' ) ); ?>"
-						srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/components-small.webp' ) ); ?> 800w, <?php echo esc_url( get_theme_file_uri( 'assets/images/components.webp' ) ); ?> 1600w"
-						sizes="(min-width: 1184px) 720px, 65vw" width="1600" height="900" loading="lazy">
-					<img class="z-1 col-span-5 col-start-8 row-start-1 mt-[15%] aspect-[4/5] w-full rounded-card border-4 border-white object-cover md:border-8" alt=""
-						src="<?php echo esc_url( get_theme_file_uri( 'assets/images/solder.webp' ) ); ?>" width="360" height="450" loading="lazy">
+					<img class="col-span-8 col-start-1 row-start-1 aspect-[4/3] w-full rounded-card object-cover sm:aspect-[16/9]"
+						src="https://images.unsplash.com/photo-1760842543741-876d7837fa0b?auto=format&amp;fit=crop&amp;w=640&amp;q=80"
+						srcset="https://images.unsplash.com/photo-1760842543741-876d7837fa0b?auto=format&amp;fit=crop&amp;w=640&amp;q=80 640w, https://images.unsplash.com/photo-1760842543741-876d7837fa0b?auto=format&amp;fit=crop&amp;w=1440&amp;q=80 1440w"
+						sizes="(min-width: 1184px) 720px, 65vw" width="1440" height="810"
+						alt="Electronic components mounted on a printed circuit board" loading="lazy">
+					<img class="z-1 col-span-5 col-start-8 row-start-1 mt-[15%] aspect-[4/5] w-full rounded-card border-4 border-white object-cover md:border-8"
+						src="https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&amp;fit=crop&amp;w=360&amp;q=80"
+						srcset="https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&amp;fit=crop&amp;w=360&amp;q=80 360w, https://images.unsplash.com/photo-1517077304055-6e89abbf09b0?auto=format&amp;fit=crop&amp;w=900&amp;q=80 900w"
+						sizes="(min-width: 1184px) 445px, 40vw" width="900" height="1125"
+						alt="Close-up of connections on a green circuit board" loading="lazy">
 				</div>
 			</figure>
 		</section>
@@ -90,7 +79,7 @@ $catalog_url = shl_vina_catalog_url() ?: shl_vina_section_url( 'categories' );
 		<section class="grid gap-8 border-t border-line py-[clamp(3rem,6vw,6rem)] md:grid-cols-2 md:gap-12 lg:gap-20" aria-labelledby="about-support-title">
 			<div>
 				<h2 id="about-support-title" class="max-w-[18ch] font-serif text-section font-medium text-pretty">Finding the right fit for the line</h2>
-				<p class="mt-5 max-w-[46ch] text-muted">A material chosen for a lighting assembly may need a fresh trial in a display. We work with manufacturers on the details of each application, from the first sample to equipment installation.</p>
+				<p class="mt-5 max-w-[46ch] text-muted">A material chosen for a lighting assembly may need a fresh trial in a display. When you reach out, include the materials in contact, the curing process and any constraints on your line.</p>
 			</div>
 			<dl class="[&>div]:py-5 [&_dt]:text-lg [&_dt]:font-semibold [&_dd]:mt-2 [&_dd]:text-muted">
 				<div class="border-b border-line">
@@ -99,11 +88,11 @@ $catalog_url = shl_vina_catalog_url() ?: shl_vina_section_url( 'categories' );
 				</div>
 				<div class="border-b border-line">
 					<dt>Samples and testing</dt>
-					<dd>When a product needs evaluation, we supply samples and help you test them under your own process conditions.</dd>
+					<dd>Ask about sample availability for the grade you want to evaluate and describe the conditions of your trial.</dd>
 				</div>
 				<div>
 					<dt>Installation support</dt>
-					<dd>On request, we help install adhesive inspection machines and UV equipment.</dd>
+					<dd>For installation inquiries, include the model of your adhesive inspection machine or UV unit and a description of the station.</dd>
 				</div>
 			</dl>
 		</section>
@@ -111,19 +100,8 @@ $catalog_url = shl_vina_catalog_url() ?: shl_vina_section_url( 'categories' );
 	</div>
 
 	<?php
-	$partners = array(
-		'Artboard-2.jpg'  => 'Ilsung Ltd.',
-		'Artboard-3.jpg'  => 'Hansol',
-		'Artboard-4.jpg'  => 'KMW',
-		'Artboard-5.jpg'  => 'Ace Antenna',
-		'Artboard-6.jpg'  => 'SOLUM',
-		'Artboard-7.jpg'  => 'SERVEONE',
-		'Artboard-8.jpg'  => 'LG',
-		'Artboard-9.jpg'  => 'Boeun',
-		'Artboard-10.jpg' => 'Samsung Electronics',
-		'Artboard-11.jpg' => 'HAEM',
-		'Artboard-12.jpg' => 'JEIL-TECH',
-	);
+	// Add logos here once their use by APLE Trading Thai has been confirmed.
+	$partners = array();
 
 	foreach ( $partners as $file => $name ) {
 		if ( '' === trim( $name ) || ! is_file( get_theme_file_path( 'assets/images/partners/' . $file ) ) ) {
