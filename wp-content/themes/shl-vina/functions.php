@@ -78,3 +78,32 @@ function shl_vina_template_url( $template ) {
 
 	return $urls[ $key ];
 }
+
+
+add_filter( 'manage_posts_columns', 'add_featured_image_column' );
+function add_featured_image_column( $columns ) {
+    $new = [];
+    foreach ( $columns as $key => $value ) {
+        if ( $key === 'title' ) {
+            $new['featured_image'] = __( 'Featured Image' );
+        }
+        $new[ $key ] = $value;
+    }
+    return $new;
+}
+
+add_action( 'manage_posts_custom_column', 'display_featured_image_column', 10, 2 );
+function display_featured_image_column( $column, $post_id ) {
+    if ( $column === 'featured_image' ) {
+        $thumbnail = get_the_post_thumbnail( $post_id, [ 60, 60 ] );
+        echo $thumbnail ?: '-';
+    }
+}
+
+add_action( 'admin_head', 'featured_image_column_style' );
+function featured_image_column_style() {
+    echo '<style>
+        .column-featured_image { width: 100px; text-align: center; }
+        .column-featured_image img { border-radius: 4px; }
+    </style>';
+}

@@ -8,8 +8,6 @@ $logos = array(
 	'solder'        => array( 'assets/images/categories/ShenMaologo.jpg', 300, 300, 'size-16 sm:size-20' ),
 	'uv-led-curing' => array( 'assets/images/categories/uv led.png', 250, 250, 'size-12 sm:size-14' ),
 );
-$logos['dow']       = $logos['dow-silicone'];
-$logos['uv-curing'] = $logos['uv-led-curing'];
 
 // Mô tả ngắn cho mỗi nhóm. Nếu term có mô tả trong WP admin (Products > Categories) thì ưu tiên mô tả đó.
 $descriptions = array(
@@ -19,8 +17,6 @@ $descriptions = array(
 	'solder'        => 'Solder wire and soldering materials',
 	'uv-led-curing' => 'UV LED curing equipment',
 );
-$descriptions['dow']       = $descriptions['dow-silicone'];
-$descriptions['uv-curing'] = $descriptions['uv-led-curing'];
 
 $published = is_object_in_taxonomy( 'shl_products', 'category' ) ? get_posts(
 	array(
@@ -69,7 +65,7 @@ if ( $categories ) {
 
 		$items[] = array(
 			'name' => $category->name,
-			'url'  => is_string( $link ) ? $link : '',
+			'url'  => $catalog_url . '#category-' . $category->slug,
 			'logo' => $logos[ $category->slug ] ?? null,
 			'desc' => wp_strip_all_tags( $category->description ) ?: ( $descriptions[ $category->slug ] ?? '' ),
 		);
