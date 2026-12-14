@@ -28,17 +28,20 @@ Edit the English headings, supporting copy, illustrations and calls to action in
 
 ## Illustrations and fonts
 
-About and Services embed responsive Unsplash photographs directly in their templates. A Services featured image replaces the pair of photographs at the top of that page.
+The homepage, About and Services embed Unsplash photographs directly in their templates. A Services featured image replaces the pair of photographs at the top of that page.
 
 | Template | Photograph |
 | --- | --- |
+| Homepage, company introduction | [Electronics inspection, ThisisEngineering](https://unsplash.com/photos/R-9lrQEb_Hg) |
+| Homepage, production CTA | [Automated production line, Homa Appliances](https://unsplash.com/photos/aG7obD4_EVI) |
+| Homepage, News & Events demo | [Printed circuit board, Vishnu Mohanan](https://unsplash.com/photos/4dEDeUB4S3M) |
 | About, opening | [Factory engineers, ThisisEngineering](https://unsplash.com/photos/WjOWazUPAss) |
 | About, introduction | [Electronics workbench, ThisisEngineering](https://unsplash.com/photos/5hucVDVCH3M) |
 | About, materials | [Circuit board, Akshat Sharma](https://unsplash.com/photos/76wMkjguUEA) and [board detail, Chris Ried](https://unsplash.com/photos/bN5XdU-bap4) |
 | Services, assembly | [Wire harness soldering, Kumpan Electric](https://unsplash.com/photos/G1Xk2C87Rb8) |
 | Services, testing | [Vehicle speaker test, ThisisEngineering](https://unsplash.com/photos/KKk3O7m9P8w) |
 
-The following local industrial illustrations were generated with OpenAI ImageGen. Files ending in `-small.webp` are smaller variants. Homepage hero files ending in `-mobile.webp` use a portrait crop.
+The following industrial illustrations remain in the theme's local image library. They were generated with OpenAI ImageGen. Files ending in `-small.webp` are smaller variants, and files ending in `-mobile.webp` use a portrait crop.
 
 | File | Subject |
 | --- | --- |

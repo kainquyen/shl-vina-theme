@@ -17,9 +17,9 @@
 		</div>
 		<div class="about-image relative aspect-[4/3] overflow-hidden rounded-card md:aspect-auto md:min-h-[420px]" data-parallax>
 			<img class="parallax-image absolute -top-[12%] h-[124%] w-full object-cover object-[59%_50%]"
-				src="<?php echo esc_url( get_theme_file_uri( 'assets/images/engineer.webp' ) ); ?>" alt="" width="1120" height="840"
-				srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/engineer-small.webp' ) ); ?> 560w,
-					<?php echo esc_url( get_theme_file_uri( 'assets/images/engineer.webp' ) ); ?> 1120w"
+				src="https://images.unsplash.com/photo-1705579610200-d7e0f6000bb1?auto=format&amp;fit=crop&amp;w=1120&amp;h=840&amp;q=80" alt="" width="1120" height="840"
+				srcset="https://images.unsplash.com/photo-1705579610200-d7e0f6000bb1?auto=format&amp;fit=crop&amp;w=560&amp;h=420&amp;q=80 560w,
+					https://images.unsplash.com/photo-1705579610200-d7e0f6000bb1?auto=format&amp;fit=crop&amp;w=1120&amp;h=840&amp;q=80 1120w"
 				sizes="(max-width: 767px) 100vw, 52vw" loading="lazy" decoding="async">
 		</div>
 	</div>

@@ -9,9 +9,9 @@ $contact_url = shl_vina_contact_url();
 <section id="contact" class="production-band relative isolate grid min-h-[clamp(360px,41vw,580px)] items-center overflow-hidden bg-deep text-surface" aria-labelledby="production-title" tabindex="-1">
 	<div class="absolute inset-0 -z-[2] overflow-hidden" data-parallax aria-hidden="true">
 		<img class="parallax-image absolute -top-[12%] h-[124%] w-full object-cover object-[68%_52%]"
-			src="<?php echo esc_url( get_theme_file_uri( 'assets/images/line.webp' ) ); ?>" alt="" width="1600" height="900"
-			srcset="<?php echo esc_url( get_theme_file_uri( 'assets/images/line-small.webp' ) ); ?> 800w,
-				<?php echo esc_url( get_theme_file_uri( 'assets/images/line.webp' ) ); ?> 1600w"
+			src="https://images.unsplash.com/photo-1717386255950-f7fbe05eb6c0?auto=format&amp;fit=crop&amp;w=1600&amp;h=960&amp;q=80" alt="" width="1600" height="960"
+			srcset="https://images.unsplash.com/photo-1717386255950-f7fbe05eb6c0?auto=format&amp;fit=crop&amp;w=800&amp;h=480&amp;q=80 800w,
+				https://images.unsplash.com/photo-1717386255950-f7fbe05eb6c0?auto=format&amp;fit=crop&amp;w=1600&amp;h=960&amp;q=80 1600w"
 			sizes="100vw" loading="lazy" decoding="async">
 	</div>
 	<div class="production-band__shade absolute inset-0 -z-1"></div>

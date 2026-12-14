@@ -165,7 +165,7 @@ $services = array(
 					</article>
 
 				<?php elseif ( 'wide' === $service['variant'] ) : ?>
-					<article id="<?php echo esc_attr( $card_id ); ?>" class="flex scroll-mt-24 flex-col overflow-hidden rounded-card border border-line bg-footer sm:grid sm:grid-cols-[0.85fr_1.15fr] lg:col-span-7" aria-labelledby="<?php echo esc_attr( $title_id ); ?>">
+					<article id="<?php echo esc_attr( $card_id ); ?>" class="flex scroll-mt-24 flex-col overflow-hidden rounded-card border border-line bg-white sm:grid sm:grid-cols-[0.85fr_1.15fr] lg:col-span-7" aria-labelledby="<?php echo esc_attr( $title_id ); ?>">
 						<img class="aspect-[16/10] w-full bg-line object-cover sm:aspect-auto sm:h-full"
 							src="<?php echo esc_url( $service['image'] ); ?>"
 							width="640" height="640"

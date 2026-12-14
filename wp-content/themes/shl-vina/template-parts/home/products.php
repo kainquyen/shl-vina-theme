@@ -4,6 +4,7 @@ $products = post_type_exists( 'shl_products' ) ? get_posts(
 		'post_type'        => 'shl_products',
 		'post_status'      => 'publish',
 		'posts_per_page'   => 10,
+		'tag'              => 'featured-product',
 		'orderby'          => array( 'date' => 'DESC', 'ID' => 'DESC' ),
 		'suppress_filters' => false,
 	)
