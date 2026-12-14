@@ -79,20 +79,30 @@ $catalog_url = shl_vina_catalog_url() ?: shl_vina_section_url( 'categories' );
 		<section class="grid gap-8 border-t border-line py-[clamp(3rem,6vw,6rem)] md:grid-cols-2 md:gap-12 lg:gap-20" aria-labelledby="about-support-title">
 			<div>
 				<h2 id="about-support-title" class="max-w-[18ch] font-serif text-section font-medium text-pretty">Finding the right fit for the line</h2>
-				<p class="mt-5 max-w-[46ch] text-muted">A material chosen for a lighting assembly may need a fresh trial in a display. When you reach out, include the materials in contact, the curing process and any constraints on your line.</p>
+				<p class="mt-5 max-w-[46ch] text-muted">A material chosen for a lighting assembly may need a fresh trial in a display. When you reach out, a few details help us narrow down what to consider.</p>
+				<?php if ( $services_url = shl_vina_template_url( 'template-services.php' ) ) : ?>
+					<a class="mt-6 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-brand underline underline-offset-4 hover:text-brand-hover" href="<?php echo esc_url( $services_url ); ?>">See how we can help
+						<svg class="lucide lucide-arrow-right shrink-0 inline-block size-4 align-middle"
+							xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
+							stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+							<path d="M5 12h14" />
+							<path d="m12 5 7 7-7 7" />
+						</svg>
+					</a>
+				<?php endif; ?>
 			</div>
 			<dl class="[&>div]:py-5 [&_dt]:text-lg [&_dt]:font-semibold [&_dd]:mt-2 [&_dd]:text-muted">
 				<div class="border-b border-line">
-					<dt>Product selection</dt>
-					<dd>Tell us about the component and its assembly process so we can narrow down the materials to consider.</dd>
+					<dt>Materials in contact</dt>
+					<dd>The surfaces being joined, sealed or protected, and what they are made of.</dd>
 				</div>
 				<div class="border-b border-line">
-					<dt>Samples and testing</dt>
-					<dd>Ask about sample availability for the grade you want to evaluate and describe the conditions of your trial.</dd>
+					<dt>Curing process</dt>
+					<dd>How the material is cured today, or how you would like it to be.</dd>
 				</div>
 				<div>
-					<dt>Installation support</dt>
-					<dd>For installation inquiries, include the model of your adhesive inspection machine or UV unit and a description of the station.</dd>
+					<dt>Constraints on your line</dt>
+					<dd>Anything the material has to work within, such as cycle time or temperature limits.</dd>
 				</div>
 			</dl>
 		</section>

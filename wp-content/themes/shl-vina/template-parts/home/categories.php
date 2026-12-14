@@ -11,6 +11,17 @@ $logos = array(
 $logos['dow']       = $logos['dow-silicone'];
 $logos['uv-curing'] = $logos['uv-led-curing'];
 
+// Mô tả ngắn cho mỗi nhóm. Nếu term có mô tả trong WP admin (Products > Categories) thì ưu tiên mô tả đó.
+$descriptions = array(
+	'dow-silicone'  => 'Silicone adhesives and sealants',
+	'henkel'        => 'Industrial adhesives and gap fillers',
+	'loctite'       => 'Adhesives and sealants for assembly',
+	'solder'        => 'Solder wire and soldering materials',
+	'uv-led-curing' => 'UV LED curing equipment',
+);
+$descriptions['dow']       = $descriptions['dow-silicone'];
+$descriptions['uv-curing'] = $descriptions['uv-led-curing'];
+
 $published = is_object_in_taxonomy( 'shl_products', 'category' ) ? get_posts(
 	array(
 		'post_type'              => 'shl_products',
@@ -60,6 +71,7 @@ if ( $categories ) {
 			'name' => $category->name,
 			'url'  => is_string( $link ) ? $link : '',
 			'logo' => $logos[ $category->slug ] ?? null,
+			'desc' => wp_strip_all_tags( $category->description ) ?: ( $descriptions[ $category->slug ] ?? '' ),
 		);
 	}
 } else {
@@ -76,6 +88,7 @@ if ( $categories ) {
 			'name' => $name,
 			'url'  => '#contact',
 			'logo' => $logos[ $slug ],
+			'desc' => $descriptions[ $slug ] ?? '',
 		);
 	}
 }
@@ -109,21 +122,22 @@ if ( $categories ) {
 				$url  = esc_url( $item['url'] );
 				?>
 				<li class="min-w-0 border-e border-b border-rule">
-					<a class="group relative flex h-full min-h-36 flex-col px-3 pt-3 pb-3 no-underline
+					<a class="group relative flex h-full min-h-44 flex-col px-4 pt-4 pb-4 no-underline
 						[&[href]]:hover:bg-surface focus-visible:z-10 focus-visible:bg-surface focus-visible:outline-2
-						focus-visible:-outline-offset-2 focus-visible:outline-ink sm:min-h-44 sm:px-4 sm:pb-4"
+						focus-visible:-outline-offset-2 focus-visible:outline-ink sm:min-h-56 sm:px-5 sm:pb-5"
 						<?php if ( $url ) : ?>href="<?php echo $url; // Already escaped above. ?>"<?php endif; ?>>
 						<?php if ( $logo ) : ?>
-							<div class="flex min-h-20 flex-1 items-center justify-center overflow-hidden sm:min-h-24">
+							<div class="flex min-h-24 flex-1 items-center justify-center overflow-hidden sm:min-h-28">
 								<img class="<?php echo esc_attr( $logo[3] ); ?> max-w-full object-contain mix-blend-multiply"
 									src="<?php echo esc_url( get_theme_file_uri( $logo[0] ) ); ?>" alt=""
 									width="<?php echo (int) $logo[1]; ?>" height="<?php echo (int) $logo[2]; ?>" loading="lazy" decoding="async">
 							</div>
-						<?php endif; ?>
 
-						<?php if ( $logo ) : ?>
-							<span class="min-w-0 pt-1 pr-5 text-sm leading-snug font-medium wrap-anywhere sm:text-base">
-								<?php echo esc_html( $item['name'] ); ?>
+							<span class="flex min-w-0 flex-col gap-1 pt-3 pr-8">
+								<span class="text-base leading-snug font-medium wrap-anywhere sm:text-lg"><?php echo esc_html( $item['name'] ); ?></span>
+								<?php if ( $item['desc'] ) : ?>
+									<span class="line-clamp-2 text-sm leading-snug text-muted"><?php echo esc_html( $item['desc'] ); ?></span>
+								<?php endif; ?>
 							</span>
 						<?php else : ?>
 							<span class="m-auto min-w-0 max-w-full px-1 text-center text-base leading-snug font-medium wrap-anywhere sm:text-lg">
@@ -132,7 +146,7 @@ if ( $categories ) {
 						<?php endif; ?>
 
 						<?php if ( $url ) : ?>
-							<svg class="lucide lucide-arrow-up-right shrink-0 size-4 absolute right-3 bottom-3.5 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 sm:right-4 sm:bottom-[1.125rem]"
+							<svg class="lucide lucide-arrow-up-right shrink-0 size-4 absolute right-4 bottom-4 motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 sm:right-5 sm:bottom-5"
 								xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
 								stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
 								<path d="M7 7h10v10" />

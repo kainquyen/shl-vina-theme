@@ -47,14 +47,13 @@ if (hero) {
 }
 
 for (const carousel of document.querySelectorAll("[data-carousel]")) {
-	const services = carousel.hasAttribute("data-services");
 	const labels = carousel.querySelector(".carousel-arrows").dataset;
 	const previous = carousel.querySelector(".splide__arrow--prev").getAttribute("aria-label");
 	const next = carousel.querySelector(".splide__arrow--next").getAttribute("aria-label");
 
 	new Splide(carousel, {
 		type: "slide",
-		perPage: services ? 3 : 4,
+		perPage: 4,
 		perMove: 1,
 		gap: "1rem",
 		speed: 550,
@@ -68,7 +67,7 @@ for (const carousel of document.querySelectorAll("[data-carousel]")) {
 			carousel: labels.carouselLabel, slide: labels.slideLabel, slideLabel: labels.slidePosition,
 		},
 		breakpoints: {
-			1023: { perPage: services ? 2 : 3 },
+			1023: { perPage: 3 },
 			767: { perPage: 2 },
 			639: { perPage: 1, gap: "0.75rem", padding: { right: "19%" } },
 		},

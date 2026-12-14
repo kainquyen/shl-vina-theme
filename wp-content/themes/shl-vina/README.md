@@ -8,7 +8,7 @@ The English homepage uses `front-page.php` and the templates in `template-parts/
 - `template-parts/home/categories.php` selects top-level categories with published products and excludes the default WordPress category. It also contains the category logos and fallback list. Category links filter by post type because products share the category taxonomy with posts.
 - The product and category templates provide sample content when the catalog is empty. The full catalog link uses the product archive or the published Products page. To use a different destination, set the `shl_vina_catalog_url` filter.
 - Assign a menu to **Primary Menu** in WordPress. The default navigation links to the homepage sections and the published About and Contact pages. For a custom menu, add those pages directly.
-- Edit the header in `header.php`, the footer in `footer.php` and the homepage contact banner in `template-parts/home/contact.php`.
+- Edit the header in `header.php`, the footer in `footer.php` and the homepage contact banner in `template-parts/home/production.php`.
 
 The catalog is presented by APLE Trading Thai CO., Ltd. for manufacturing and assembly teams in Thailand. In WordPress, set the Site Title under **Settings → General** to the company name.
 

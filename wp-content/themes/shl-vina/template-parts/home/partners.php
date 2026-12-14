@@ -1,6 +1,18 @@
 <?php
 // Add logos here once their use by APLE Trading Thai has been confirmed.
-$partners = array();
+$partners = array(
+	'Artboard-2.jpg'  => 'Ilsung Ltd.',
+	'Artboard-3.jpg'  => 'Hansol',
+	'Artboard-4.jpg'  => 'KMW',
+	'Artboard-5.jpg'  => 'Ace Antenna',
+	'Artboard-6.jpg'  => 'SOLUM',
+	'Artboard-7.jpg'  => 'SERVEONE',
+	'Artboard-8.jpg'  => 'LG',
+	'Artboard-9.jpg'  => 'Boeun',
+	'Artboard-10.jpg' => 'Samsung Electronics',
+	'Artboard-11.jpg' => 'HAEM',
+	'Artboard-12.jpg' => 'JEIL-TECH',
+);
 
 foreach ( $partners as $file => $name ) {
 	if ( '' === trim( $name ) || ! is_file( get_theme_file_path( 'assets/images/partners/' . $file ) ) ) {
@@ -20,7 +32,7 @@ if ( ! $partners ) {
 			</h2>
 			<p class="mt-[0.6rem] text-muted text-center">Our partners are leading brands in their respective industries.</p>
 		</div>
-		<div class="splide group/partners visible min-w-0 [&:not(.is-initialized)_ul]:grid" aria-labelledby="partners-title" data-partners-carousel>
+		<div class="splide visible min-w-0 [&:not(.is-initialized)_ul]:grid" aria-labelledby="partners-title" data-partners-carousel>
 			<div class="splide__track">
 				<ul class="splide__list grid-cols-2 gap-y-3 min-[480px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
 					<?php foreach ( $partners as $file => $name ) : ?>

@@ -13,8 +13,8 @@ get_header();
 	get_template_part( 'template-parts/home/about' );
 	get_template_part( 'template-parts/home/production' );
 	get_template_part( 'template-parts/home/services' );
+	get_template_part( 'template-parts/home/news-events' );
 	get_template_part( 'template-parts/home/partners' );
-	get_template_part( 'template-parts/home/contact' );
 	?>
 </main>
 

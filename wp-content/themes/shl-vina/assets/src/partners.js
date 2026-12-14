@@ -41,12 +41,11 @@ export function mountPartnersCarousel(carousel, motionPreference) {
 	let hovering = carousel.matches(":hover");
 	let focusInside = carousel.contains(document.activeElement);
 	let inView = !("IntersectionObserver" in window);
-	let pausedByUser = false;
 
 	function syncAutoplay() {
 		const available = !motionPreference.matches && carousel.classList.contains("is-overflow");
 		const { AutoScroll: scroll } = slider.Components;
-		if (available && inView && !hovering && !focusInside && !pausedByUser) scroll.play();
+		if (available && inView && !hovering && !focusInside) scroll.play();
 		else scroll.pause();
 	}
 

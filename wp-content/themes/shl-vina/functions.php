@@ -31,9 +31,7 @@ function shl_vina_enqueue_styles() {
 		wp_enqueue_script( 'shl-vina-home', get_theme_file_uri( $home ), array(), filemtime( get_theme_file_path( $home ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	}
 	$motion = 'assets/build/motion.js';
-	if ( ( is_front_page() || is_page_template( 'template-about.php' ) ) && is_file( get_theme_file_path( $motion ) ) ) {
-		wp_enqueue_script( 'shl-vina-motion', get_theme_file_uri( $motion ), array(), filemtime( get_theme_file_path( $motion ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
-	}
+	wp_enqueue_script( 'shl-vina-motion', get_theme_file_uri( $motion ), array(), filemtime( get_theme_file_path( $motion ) ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 }
 add_action( 'wp_enqueue_scripts', 'shl_vina_enqueue_styles' );
 
