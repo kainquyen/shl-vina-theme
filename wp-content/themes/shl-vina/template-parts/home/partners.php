@@ -1,5 +1,24 @@
 <?php
-$partners = shl_vina_partners();
+$partners = array(
+	'Artboard-2.jpg'  => 'Ilsung Ltd.',
+	'Artboard-3.jpg'  => 'Hansol',
+	'Artboard-4.jpg'  => 'KMW',
+	'Artboard-5.jpg'  => 'Ace Antenna',
+	'Artboard-6.jpg'  => 'SOLUM',
+	'Artboard-7.jpg'  => 'SERVEONE',
+	'Artboard-8.jpg'  => 'LG',
+	'Artboard-9.jpg'  => 'Boeun',
+	'Artboard-10.jpg' => 'Samsung Electronics',
+	'Artboard-11.jpg' => 'HAEM',
+	'Artboard-12.jpg' => 'JEIL-TECH',
+);
+
+foreach ( $partners as $file => $name ) {
+	if ( '' === trim( $name ) || ! is_file( get_theme_file_path( 'assets/images/partners/' . $file ) ) ) {
+		unset( $partners[ $file ] );
+	}
+}
+
 if ( ! $partners ) {
 	return;
 }

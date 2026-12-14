@@ -1,5 +1,4 @@
 <?php
-$categories  = shl_vina_catalog_categories();
 $catalog_url = $args['catalog_url'] ?? '';
 
 $logos = array(
@@ -12,11 +11,50 @@ $logos = array(
 $logos['dow']       = $logos['dow-silicone'];
 $logos['uv-curing'] = $logos['uv-led-curing'];
 
-$items = array();
+$published = is_object_in_taxonomy( 'shl_products', 'category' ) ? get_posts(
+	array(
+		'post_type'              => 'shl_products',
+		'post_status'            => 'publish',
+		'posts_per_page'         => -1,
+		'fields'                 => 'ids',
+		'orderby'                => 'none',
+		'update_post_meta_cache' => false,
+		'update_post_term_cache' => false,
+		'suppress_filters'       => false,
+	)
+) : array();
 
-if ( $categories && ! is_wp_error( $categories ) ) {
+$terms = $published ? get_terms(
+	array(
+		'taxonomy'   => 'category',
+		'object_ids' => $published,
+		'exclude'    => (int) get_option( 'default_category' ),
+	)
+) : array();
+
+$categories = array();
+if ( is_array( $terms ) && $terms ) {
+	foreach ( $terms as $term ) {
+		$ancestors = get_ancestors( $term->term_id, 'category', 'taxonomy' );
+		$root      = $ancestors ? get_term( end( $ancestors ), 'category' ) : $term;
+		if ( ! $root instanceof WP_Term || (int) get_option( 'default_category' ) === $root->term_id ) {
+			$root = $term;
+		}
+		$categories[ $root->term_id ] = $root;
+	}
+	usort( $categories, static function ( $first, $second ) {
+		return strnatcasecmp( $first->name, $second->name ) ?: ( $first->term_id <=> $second->term_id );
+	} );
+}
+
+$items = array();
+if ( $categories ) {
 	foreach ( $categories as $category ) {
-		$link = shl_vina_catalog_term_link( $category );
+		$link = get_term_link( $category );
+		// Products and posts share this taxonomy. Limit the archive to products.
+		$link = is_wp_error( $link )
+			? shl_vina_section_url( 'featured-products' )
+			: add_query_arg( 'post_type', 'shl_products', $link );
 
 		$items[] = array(
 			'name' => $category->name,
@@ -46,14 +84,14 @@ if ( $categories && ! is_wp_error( $categories ) ) {
 	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10">
 		<div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-8">
 			<h2 id="categories-title" class="font-serif text-[clamp(2.1rem,4vw,3.5rem)] leading-none font-medium tracking-[-0.045em]">
-				<?php esc_html_e( 'Product categories', 'shl-vina' ); ?>
+				Product categories
 			</h2>
 
 			<?php if ( $catalog_url ) : ?>
 				<a class="group inline-flex min-h-11 items-center gap-2.5 text-sm font-medium underline underline-offset-4
 					focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
 					href="<?php echo esc_url( $catalog_url ); ?>">
-					<?php esc_html_e( 'View full catalog', 'shl-vina' ); ?>
+					View full catalog
 					<svg class="lucide lucide-arrow-up-right shrink-0 inline-block size-4 align-middle"
 						xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
 						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">

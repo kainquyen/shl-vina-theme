@@ -1,7 +1,6 @@
 <?php
 
 require_once __DIR__ . '/inc/catalog.php';
-require_once __DIR__ . '/inc/partners.php';
 
 function shl_vina_setup() {
 	add_theme_support( 'title-tag' );
@@ -55,8 +54,7 @@ function shl_vina_section_url( $id ) {
 		return $about_url;
 	}
 
-	$home = function_exists( 'pll_home_url' ) ? pll_home_url() : home_url( '/' );
-	return ( is_front_page() ? '' : $home ) . '#' . $id;
+	return ( is_front_page() ? '' : home_url( '/' ) ) . '#' . $id;
 }
 
 function shl_vina_contact_url() {
@@ -65,7 +63,7 @@ function shl_vina_contact_url() {
 
 function shl_vina_template_url( $template ) {
 	static $urls = array();
-	$key = get_current_blog_id() . ':' . get_locale() . ':' . $template;
+	$key = get_current_blog_id() . ':' . $template;
 	if ( ! isset( $urls[ $key ] ) ) {
 		$pages = get_posts(
 			array(
