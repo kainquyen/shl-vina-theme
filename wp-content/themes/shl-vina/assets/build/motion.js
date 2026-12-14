@@ -1,2 +1,7918 @@
-(()=>{var yo="1.3.30";function So(a,t,i){return Math.max(a,Math.min(t,i))}function wl(a,t,i){return(1-i)*a+i*t}function xl(a,t,i,e){return wl(a,t,1-Math.exp(-i*e))}function Sl(a,t){return(a%t+t)%t}var Tl=.05,bl=class{isRunning=!1;value=0;from=0;to=0;currentTime=0;lerp;duration;easing;onUpdate;advance(a){if(!this.isRunning)return;let t=!1;if(this.duration&&this.easing){this.currentTime+=a;let i=So(0,this.currentTime/this.duration,1);t=i>=1;let e=t?1:this.easing(i);this.value=this.from+(this.to-this.from)*e}else this.lerp?(this.value=xl(this.value,this.to,this.lerp*60,a),Math.abs(this.to-this.value)<Tl&&(this.value=this.to,t=!0)):(this.value=this.to,t=!0);t&&this.stop(),this.onUpdate?.(this.value,t)}stop(){this.isRunning=!1}fromTo(a,t,{lerp:i,duration:e,easing:r,onStart:n,onUpdate:s}){this.from=this.value=a,this.to=t,this.lerp=i,this.duration=e,this.easing=r,this.currentTime=0,this.isRunning=!0,n?.(),this.onUpdate=s}};function Cl(a,t){let i;return function(...e){clearTimeout(i),i=setTimeout(()=>{i=void 0,a.apply(this,e)},t)}}var kl=class{wrapper;content;width=0;height=0;scrollHeight=0;scrollWidth=0;debouncedResize;wrapperResizeObserver;contentResizeObserver;constructor(a,t,{autoResize:i=!0,debounce:e=250}={}){this.wrapper=a,this.content=t,i&&(this.debouncedResize=Cl(this.resize,e),this.wrapper instanceof Window?window.addEventListener("resize",this.debouncedResize):(this.wrapperResizeObserver=new ResizeObserver(this.debouncedResize),this.wrapperResizeObserver.observe(this.wrapper)),this.contentResizeObserver=new ResizeObserver(this.debouncedResize),this.contentResizeObserver.observe(this.content)),this.resize()}destroy(){this.wrapperResizeObserver?.disconnect(),this.contentResizeObserver?.disconnect(),this.wrapper===window&&this.debouncedResize&&window.removeEventListener("resize",this.debouncedResize)}resize=()=>{this.onWrapperResize(),this.onContentResize()};onWrapperResize=()=>{this.wrapper instanceof Window?(this.width=window.innerWidth,this.height=window.innerHeight):(this.width=this.wrapper.clientWidth,this.height=this.wrapper.clientHeight)};onContentResize=()=>{this.wrapper instanceof Window?(this.scrollHeight=this.content.scrollHeight,this.scrollWidth=this.content.scrollWidth):(this.scrollHeight=this.wrapper.scrollHeight,this.scrollWidth=this.wrapper.scrollWidth)};get limit(){return{x:this.scrollWidth-this.width,y:this.scrollHeight-this.height}}},To=class{events={};emit(a,...t){let i=this.events[a]||[];for(let e=0,r=i.length;e<r;e++)i[e]?.(...t)}on(a,t){return this.events[a]?this.events[a].push(t):this.events[a]=[t],()=>{this.events[a]=this.events[a]?.filter(i=>t!==i)}}off(a,t){this.events[a]=this.events[a]?.filter(i=>t!==i)}destroy(){this.events={}}},Pl=100/6,mi={passive:!1};function wo(a,t){return a===1?Pl:a===2?t:1}var El=class{element;options;touchStart={x:0,y:0};lastDelta={x:0,y:0};window={width:0,height:0};emitter=new To;constructor(a,t={wheelMultiplier:1,touchMultiplier:1}){this.element=a,this.options=t,window.addEventListener("resize",this.onWindowResize),this.onWindowResize(),this.element.addEventListener("wheel",this.onWheel,mi),this.element.addEventListener("touchstart",this.onTouchStart,mi),this.element.addEventListener("touchmove",this.onTouchMove,mi),this.element.addEventListener("touchend",this.onTouchEnd,mi)}on(a,t){return this.emitter.on(a,t)}destroy(){this.emitter.destroy(),window.removeEventListener("resize",this.onWindowResize),this.element.removeEventListener("wheel",this.onWheel,mi),this.element.removeEventListener("touchstart",this.onTouchStart,mi),this.element.removeEventListener("touchmove",this.onTouchMove,mi),this.element.removeEventListener("touchend",this.onTouchEnd,mi)}onTouchStart=a=>{let{clientX:t,clientY:i}=a.targetTouches?a.targetTouches[0]:a;this.touchStart.x=t,this.touchStart.y=i,this.lastDelta={x:0,y:0},this.emitter.emit("scroll",{deltaX:0,deltaY:0,event:a})};onTouchMove=a=>{let{clientX:t,clientY:i}=a.targetTouches?a.targetTouches[0]:a,e=-(t-this.touchStart.x)*this.options.touchMultiplier,r=-(i-this.touchStart.y)*this.options.touchMultiplier;this.touchStart.x=t,this.touchStart.y=i,this.lastDelta={x:e,y:r},this.emitter.emit("scroll",{deltaX:e,deltaY:r,event:a})};onTouchEnd=a=>{this.emitter.emit("scroll",{deltaX:this.lastDelta.x,deltaY:this.lastDelta.y,event:a})};onWheel=a=>{let{deltaX:t,deltaY:i,deltaMode:e}=a,r=wo(e,this.window.width),n=wo(e,this.window.height);t*=r,i*=n,t*=this.options.wheelMultiplier,i*=this.options.wheelMultiplier,this.emitter.emit("scroll",{deltaX:t,deltaY:i,event:a})};onWindowResize=()=>{this.window={width:window.innerWidth,height:window.innerHeight}}},xo=a=>Math.min(1,1.001-2**(-10*a)),Or=new WeakMap,bo=class Co{_isScrolling=!1;_isStopped=!1;_isLocked=!1;_isManuallyLocked=!1;_preventNextNativeScrollEvent=!1;_resetVelocityTimeout=null;_rafId=null;_isDraggingSelection=!1;nestedInstances=new Set;_nestedSweepFrame=0;_adopter=null;reducedMotionMediaQuery=window.matchMedia("(prefers-reduced-motion: reduce)");isTouching;isIos;time=0;userData={};lastVelocity=0;velocity=0;direction=0;options;targetScroll;animatedScroll;animate=new bl;emitter=new To;dimensions;virtualScroll;static get(t){return Or.get(t)}constructor({wrapper:t=window,content:i=document.documentElement,eventsTarget:e=t,smoothWheel:r=!0,syncTouch:n=!1,syncTouchLerp:s=.075,touchInertiaExponent:o=1.7,duration:l,easing:u,lerp:h=.1,infinite:d=!1,orientation:p="vertical",gestureOrientation:c=p==="horizontal"?"both":"vertical",touchMultiplier:_=1,wheelMultiplier:f=1,autoResize:m=!0,prevent:y,virtualScroll:w,overscroll:b=!0,autoRaf:v=!1,anchors:T=!1,autoToggle:P=!1,allowNestedScroll:x=!1,__experimental__naiveDimensions:E=!1,naiveDimensions:k=E,stopInertiaOnNavigate:C=!1,respectReducedMotion:F=!0}={}){window.lenisVersion=yo,window.lenis||(window.lenis={}),window.lenis.version=yo,p==="horizontal"&&(window.lenis.horizontal=!0),n===!0&&(window.lenis.touch=!0),this.isIos=/(iPad|iPhone|iPod)/g.test(navigator.userAgent),(!t||t===document.documentElement)&&(t=window),typeof l=="number"&&typeof u!="function"?u=xo:typeof u=="function"&&typeof l!="number"&&(l=1),this.options={wrapper:t,content:i,eventsTarget:e,smoothWheel:r,syncTouch:n,syncTouchLerp:s,touchInertiaExponent:o,duration:l,easing:u,lerp:h,infinite:d,gestureOrientation:c,orientation:p,touchMultiplier:_,wheelMultiplier:f,autoResize:m,prevent:y,virtualScroll:w,overscroll:b,autoRaf:v,anchors:T,autoToggle:P,allowNestedScroll:x,naiveDimensions:k,stopInertiaOnNavigate:C,respectReducedMotion:F},this.dimensions=new kl(t,i,{autoResize:m}),this.updateClassName(),this.targetScroll=this.animatedScroll=this.actualScroll,this.options.wrapper.addEventListener("scroll",this.onNativeScroll),this.options.wrapper.addEventListener("scrollend",this.onScrollEnd,{capture:!0}),(this.options.anchors||this.options.stopInertiaOnNavigate)&&this.options.wrapper.addEventListener("click",this.onClick),this.options.wrapper.addEventListener("pointerdown",this.onPointerDown),this.virtualScroll=new El(e,{touchMultiplier:_,wheelMultiplier:f}),this.virtualScroll.on("scroll",this.onVirtualScroll),this.options.autoToggle&&(this.checkOverflow(),this.rootElement.addEventListener("transitionend",this.onTransitionEnd)),Or.set(this.rootElement,this)}destroy(){for(let t of this.nestedInstances)t.destroy();this.nestedInstances.clear(),Or.get(this.rootElement)===this&&Or.delete(this.rootElement),this.emitter.destroy(),this._resetVelocityTimeout!==null&&(clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=null),this.options.wrapper.removeEventListener("scroll",this.onNativeScroll),this.options.wrapper.removeEventListener("scrollend",this.onScrollEnd,{capture:!0}),this.options.wrapper.removeEventListener("pointerdown",this.onPointerDown),(this.options.anchors||this.options.stopInertiaOnNavigate)&&this.options.wrapper.removeEventListener("click",this.onClick),this.options.autoToggle&&this.rootElement.removeEventListener("transitionend",this.onTransitionEnd),this.virtualScroll.destroy(),this.dimensions.destroy(),this.cleanUpClassName(),this._rafId&&cancelAnimationFrame(this._rafId)}on(t,i){return this.emitter.on(t,i)}off(t,i){return this.emitter.off(t,i)}onScrollEnd=t=>{t instanceof CustomEvent||(this.isScrolling==="smooth"||this.isScrolling===!1)&&t.stopPropagation()};dispatchScrollendEvent=()=>{this.options.wrapper.dispatchEvent(new CustomEvent("scrollend",{bubbles:this.options.wrapper===window,detail:{lenisScrollEnd:!0}}))};get overflow(){let t=this.isHorizontal?"overflow-x":"overflow-y";return getComputedStyle(this.rootElement)[t]}checkOverflow(){["hidden","clip"].includes(this.overflow)?this.internalStop():this.internalStart()}onTransitionEnd=t=>{t.propertyName?.includes("overflow")&&t.target===this.rootElement&&this.checkOverflow()};setScroll(t){this.isHorizontal?this.options.wrapper.scrollTo({left:t,behavior:"instant"}):this.options.wrapper.scrollTo({top:t,behavior:"instant"})}onClick=t=>{let i=t.composedPath().filter(r=>r instanceof HTMLAnchorElement&&r.href).map(r=>new URL(r.href)),e=new URL(window.location.href);if(this.options.anchors){let r=i.find(n=>e.host===n.host&&e.pathname===n.pathname&&n.hash);if(r){let n=typeof this.options.anchors=="object"&&this.options.anchors?this.options.anchors:void 0,s=decodeURIComponent(r.hash);this.scrollTo(s,n);return}}if(this.options.stopInertiaOnNavigate&&i.some(r=>e.host===r.host&&e.pathname!==r.pathname)){this.internalReset();return}};onPointerDown=t=>{t.button===1&&this.internalReset()};isTouchOnSelectionHandle(t){let i=window.getSelection();if(!i||i.isCollapsed||i.rangeCount===0)return!1;let e=t.targetTouches[0]??t.changedTouches[0];if(!e)return!1;let r=i.getRangeAt(0).getClientRects();if(r.length===0)return!1;let n=r[0],s=r[r.length-1],o=40,l=Math.hypot(e.clientX-n.left,e.clientY-n.top)<=o,u=Math.hypot(e.clientX-s.right,e.clientY-s.bottom)<=o;return l||u}onVirtualScroll=t=>{if(typeof this.options.virtualScroll=="function"&&this.options.virtualScroll(t)===!1)return;let{deltaX:i,deltaY:e,event:r}=t;if(this.emitter.emit("virtual-scroll",{deltaX:i,deltaY:e,event:r}),r.ctrlKey||r.lenisStopPropagation)return;let n=r.type.includes("touch"),s=r.type.includes("wheel");if(n&&this.isIos&&(r.type==="touchstart"&&(this._isDraggingSelection=this.isTouchOnSelectionHandle(r)),this._isDraggingSelection)){r.type==="touchend"&&(this._isDraggingSelection=!1);return}this.isTouching=r.type==="touchstart"||r.type==="touchmove";let o=i===0&&e===0;if(this.options.syncTouch&&n&&r.type==="touchstart"&&o&&!this.isStopped&&!this.isLocked){this.internalReset();return}let l=this.options.gestureOrientation==="vertical"&&e===0||this.options.gestureOrientation==="horizontal"&&i===0,u=this.options.allowNestedScroll==="smooth";if(o||l&&!u)return;let h=Math.abs(i)>=Math.abs(e)?"horizontal":"vertical";if(this._adopter&&h!==(this.isHorizontal?"horizontal":"vertical"))return;let d=r.composedPath();d=d.slice(0,d.indexOf(this.rootElement));let p=this.options.prevent,c=v=>typeof p=="function"&&p?.(v)||v.hasAttribute?.("data-lenis-prevent")||h==="vertical"&&v.hasAttribute?.("data-lenis-prevent-vertical")||h==="horizontal"&&v.hasAttribute?.("data-lenis-prevent-horizontal")||n&&v.hasAttribute?.("data-lenis-prevent-touch")||s&&v.hasAttribute?.("data-lenis-prevent-wheel"),_=d.find(v=>v instanceof HTMLElement&&(c(v)||this.options.allowNestedScroll&&this.hasNestedScroll(v,{deltaX:i,deltaY:e})));if(_){u&&(s&&this.options.smoothWheel||n&&this.options.syncTouch)&&!d.slice(d.indexOf(_)).some(v=>v instanceof HTMLElement&&c(v))&&this.isNestedAdoptable(_)&&this.adoptNestedScroller(_,t);return}if(l)return;let f=this.options.syncTouch&&n||this.options.smoothWheel&&s,m=!f&&r.type==="touchmove"&&!r.cancelable;if(this.isStopped||this.isLocked&&!m){r.cancelable&&r.preventDefault();return}if(!f){this.isScrolling="native",this.isLocked=!1,this.animate.stop(),this.settleNativeScrollLater(),r.lenisStopPropagation=!0;return}let y=e;this.options.gestureOrientation==="both"?y=Math.abs(e)>Math.abs(i)?e:i:this.options.gestureOrientation==="horizontal"&&(y=i),(!this.options.overscroll||this.options.infinite||this.options.wrapper!==window&&this.limit>0&&(this.animatedScroll>0&&this.animatedScroll<this.limit||this.animatedScroll===0&&(this._adopter?y:e)>0||this.animatedScroll===this.limit&&(this._adopter?y:e)<0))&&(r.lenisStopPropagation=!0),r.cancelable&&r.preventDefault();let w=n&&this.options.syncTouch,b=n&&r.type==="touchend";b&&(y=Math.sign(y)*Math.abs(this.velocity)**this.options.touchInertiaExponent),this.scrollTo(this.targetScroll+y,{programmatic:!1,...w?{lerp:b?this.options.syncTouchLerp:1}:{lerp:this.options.lerp,duration:this.options.duration,easing:this.options.easing}})};resize(){this.sweepNestedInstances(),this.dimensions.resize(),this.animatedScroll=this.targetScroll=this.actualScroll,this.emit()}emit(){this.emitter.emit("scroll",this)}onNativeScroll=()=>{if(this._resetVelocityTimeout!==null&&(clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=null),this._preventNextNativeScrollEvent){this._preventNextNativeScrollEvent=!1;return}if(this.isScrolling===!1||this.isScrolling==="native"){let t=this.animatedScroll;this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity,this.velocity=this.animatedScroll-t,this.direction=Math.sign(this.animatedScroll-t),this.isStopped||(this.isScrolling="native"),this.emit(),this.settleNativeScrollLater()}};settleNativeScrollLater(){this._resetVelocityTimeout!==null&&clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=setTimeout(()=>{this._resetVelocityTimeout=null,this.isScrolling!=="smooth"&&(this.isScrolling===!1&&this.velocity===0||(this.lastVelocity=this.velocity,this.velocity=0,this.isScrolling=!1,this.emit()))},400)}internalReset(){this.isLocked=!1,this.isScrolling=!1,this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity=0,this.animate.stop()}reset(){this.internalReset(),this.emit()}start(){if(this.isStopped){if(this.options.autoToggle){this.rootElement.style.removeProperty("overflow");return}this.internalStart()}}internalStart(){this.isStopped&&(this.internalReset(),this.isStopped=!1,this.emit())}stop(){if(!this.isStopped){if(this.options.autoToggle){this.rootElement.style.setProperty("overflow","clip");return}this.internalStop()}}internalStop(){this.isStopped||(this.internalReset(),this.isStopped=!0,this.emit())}lock(){this._isManuallyLocked=!0,this.updateClassName()}unlock(){this._isManuallyLocked=!1,this._isLocked=!1,this.updateClassName()}raf=t=>{let i=this.time||t;if(this.time=t,this.animate.advance((t-i)*.001),this.nestedInstances.size>0){for(let e of this.nestedInstances)e.time=i,e.raf(t);++this._nestedSweepFrame>=60&&(this._nestedSweepFrame=0,this.sweepNestedInstances())}this.options.autoRaf&&(this._rafId=this.isAnimating?requestAnimationFrame(this.raf):null)};get isAnimating(){if(this.animate.isRunning)return!0;for(let t of this.nestedInstances)if(t.isAnimating)return!0;return!1}startRaf(){if(this._adopter)return this._adopter.startRaf();!this.options.autoRaf||this._rafId!==null||(this._rafId=requestAnimationFrame(t=>{this.time=t-1e3/60,this.raf(t)}))}scrollTo(t,{offset:i=0,immediate:e=!1,lock:r=!1,programmatic:n=!0,lerp:s=n?this.options.lerp:void 0,duration:o=n?this.options.duration:void 0,easing:l=n?this.options.easing:void 0,onStart:u,onComplete:h,force:d=!1,userData:p}={}){if(this.prefersReducedMotion&&(n?e=!0:(s=1,o=void 0,l=void 0)),(this.isStopped||this._isLocked)&&!d)return;let c=t,_=i;if(typeof c=="string"&&["top","left","start","#"].includes(c))c=0;else if(typeof c=="string"&&["bottom","right","end"].includes(c))c=this.limit;else{let f=null;if(typeof c=="string"?(f=c.startsWith("#")?document.getElementById(c.slice(1)):document.querySelector(c),f||(c==="#top"?c=0:console.warn("Lenis: Target not found",c))):c instanceof Element&&(f=c),f){if(this.options.wrapper!==window){let T=this.rootElement.getBoundingClientRect();_-=this.isHorizontal?T.left:T.top}let m=f.getBoundingClientRect(),y=getComputedStyle(f),w=this.isHorizontal?Number.parseFloat(y.scrollMarginLeft):Number.parseFloat(y.scrollMarginTop),b=getComputedStyle(this.rootElement),v=this.isHorizontal?Number.parseFloat(b.scrollPaddingLeft):Number.parseFloat(b.scrollPaddingTop);c=(this.isHorizontal?m.left:m.top)+this.animatedScroll-(Number.isNaN(w)?0:w)-(Number.isNaN(v)?0:v)}}if(typeof c=="number"){if(c+=_,this.options.infinite){if(n){this.targetScroll=this.animatedScroll=this.scroll;let f=c-this.animatedScroll;f>this.limit/2?c-=this.limit:f<-this.limit/2&&(c+=this.limit)}}else c=So(0,c,this.limit);if(c===this.targetScroll){u?.(this),h?.(this);return}if(this.userData=p??{},e){this.animatedScroll=this.targetScroll=c,this.setScroll(this.scroll),this.internalReset(),this.preventNextNativeScrollEvent(),this.emit(),h?.(this),this.userData={},requestAnimationFrame(()=>{this.dispatchScrollendEvent()});return}n||(this.targetScroll=c),typeof o=="number"&&typeof l!="function"?l=xo:typeof l=="function"&&typeof o!="number"&&(o=1),this.animate.fromTo(this.animatedScroll,c,{duration:o,easing:l,lerp:s,onStart:()=>{r&&(this.isLocked=!0),this.isScrolling="smooth",u?.(this)},onUpdate:(f,m)=>{this.isScrolling="smooth",this.lastVelocity=this.velocity,this.velocity=f-this.animatedScroll,this.direction=Math.sign(this.velocity),this.animatedScroll=f,this.setScroll(this.scroll),n&&(this.targetScroll=f),m||this.emit(),m&&(this.internalReset(),this.emit(),h?.(this),this.userData={},requestAnimationFrame(()=>{this.dispatchScrollendEvent()}),this.preventNextNativeScrollEvent())}}),this.startRaf()}}preventNextNativeScrollEvent(){this._preventNextNativeScrollEvent=!0,requestAnimationFrame(()=>{this._preventNextNativeScrollEvent=!1})}sweepNestedInstances(){for(let t of this.nestedInstances)t.rootElement.isConnected||(this.nestedInstances.delete(t),t.destroy())}isNestedAdoptable(t){return!(Or.has(t)||t instanceof HTMLInputElement||t instanceof HTMLTextAreaElement||t instanceof HTMLSelectElement||t.isContentEditable)}adoptNestedScroller(t,i){let e=getComputedStyle(t),r=["auto","overlay","scroll"].includes(e.overflowX)&&t.scrollWidth>t.clientWidth,n=["auto","overlay","scroll"].includes(e.overflowY)&&t.scrollHeight>t.clientHeight,s=r&&!n?"horizontal":"vertical",o=window.lenis?.horizontal,l=new Co({wrapper:t,content:t.firstElementChild??t,eventsTarget:t,orientation:s,gestureOrientation:s,smoothWheel:this.options.smoothWheel,syncTouch:this.options.syncTouch,syncTouchLerp:this.options.syncTouchLerp,touchInertiaExponent:this.options.touchInertiaExponent,duration:this.options.duration,easing:this.options.easing,lerp:this.options.lerp,touchMultiplier:this.options.touchMultiplier,wheelMultiplier:this.options.wheelMultiplier,autoResize:this.options.autoResize,prevent:this.options.prevent,overscroll:this.options.overscroll,allowNestedScroll:this.options.allowNestedScroll,naiveDimensions:this.options.naiveDimensions,respectReducedMotion:this.options.respectReducedMotion,infinite:!1,anchors:!1,autoToggle:!1,stopInertiaOnNavigate:!1,autoRaf:!1});l._adopter=this,window.lenis&&(window.lenis.horizontal=o),this.nestedInstances.add(l),i.event.type.includes("touch")&&(l.virtualScroll.touchStart.x=this.virtualScroll.touchStart.x,l.virtualScroll.touchStart.y=this.virtualScroll.touchStart.y,l.virtualScroll.lastDelta.x=this.virtualScroll.lastDelta.x,l.virtualScroll.lastDelta.y=this.virtualScroll.lastDelta.y),l.onVirtualScroll(i)}hasNestedScroll(t,{deltaX:i,deltaY:e}){let r=Date.now();t._lenis||(t._lenis={});let n=t._lenis,s,o,l,u,h,d,p,c,_,f;if(r-(n.time??0)>2e3){n.time=Date.now();let x=window.getComputedStyle(t);if(n.computedStyle=x,s=["auto","overlay","scroll"].includes(x.overflowX),o=["auto","overlay","scroll"].includes(x.overflowY),h=["auto"].includes(x.overscrollBehaviorX),d=["auto"].includes(x.overscrollBehaviorY),n.hasOverflowX=s,n.hasOverflowY=o,!(s||o))return!1;p=t.scrollWidth,c=t.scrollHeight,_=t.clientWidth,f=t.clientHeight,l=p>_,u=c>f,n.isScrollableX=l,n.isScrollableY=u,n.scrollWidth=p,n.scrollHeight=c,n.clientWidth=_,n.clientHeight=f,n.hasOverscrollBehaviorX=h,n.hasOverscrollBehaviorY=d}else l=n.isScrollableX,u=n.isScrollableY,s=n.hasOverflowX,o=n.hasOverflowY,p=n.scrollWidth,c=n.scrollHeight,_=n.clientWidth,f=n.clientHeight,h=n.hasOverscrollBehaviorX,d=n.hasOverscrollBehaviorY;if(!(s&&l||o&&u))return!1;let m=Math.abs(i)>=Math.abs(e)?"horizontal":"vertical",y,w,b,v,T,P;if(m==="horizontal")y=Math.round(t.scrollLeft),w=p-_,b=i,v=s,T=l,P=h;else if(m==="vertical")y=Math.round(t.scrollTop),w=c-f,b=e,v=o,T=u,P=d;else return!1;return!P&&(y>=w||y<=0)?!0:(b>0?y<w:y>0)&&v&&T}get rootElement(){return this.options.wrapper===window?document.documentElement:this.options.wrapper}get limit(){return this.options.naiveDimensions?this.isHorizontal?this.rootElement.scrollWidth-this.rootElement.clientWidth:this.rootElement.scrollHeight-this.rootElement.clientHeight:this.dimensions.limit[this.isHorizontal?"x":"y"]}get isHorizontal(){return this.options.orientation==="horizontal"}get actualScroll(){let t=this.options.wrapper;return this.isHorizontal?t.scrollX??t.scrollLeft:t.scrollY??t.scrollTop}get scroll(){return this.options.infinite?Sl(this.animatedScroll,this.limit):this.animatedScroll}get progress(){return this.limit===0?1:this.scroll/this.limit}get isScrolling(){return this._isScrolling}set isScrolling(t){this._isScrolling!==t&&(this._isScrolling=t,this.updateClassName())}get isStopped(){return this._isStopped}set isStopped(t){this._isStopped!==t&&(this._isStopped=t,this.updateClassName())}get isLocked(){return this._isLocked||this._isManuallyLocked}set isLocked(t){this._isLocked!==t&&(this._isLocked=t,this.updateClassName())}get isSmooth(){return this.isScrolling==="smooth"}get prefersReducedMotion(){return this.options.respectReducedMotion&&this.reducedMotionMediaQuery.matches}get className(){let t="lenis";return this.options.autoToggle&&(t+=" lenis-autoToggle"),this.isStopped&&(t+=" lenis-stopped"),this.isLocked&&(t+=" lenis-locked"),this.isScrolling&&(t+=" lenis-scrolling"),this.isScrolling==="smooth"&&(t+=" lenis-smooth"),t}updateClassName(){this.cleanUpClassName(),this.className.split(" ").forEach(t=>{this.rootElement.classList.add(t)})}cleanUpClassName(){for(let t of Array.from(this.rootElement.classList))(t==="lenis"||t.startsWith("lenis-"))&&this.rootElement.classList.remove(t)}};function ei(a){if(a===void 0)throw new ReferenceError("this hasn't been initialised - super() hasn't been called");return a}function Lo(a,t){a.prototype=Object.create(t.prototype),a.prototype.constructor=a,a.__proto__=t}var de={autoSleep:120,force3D:"auto",nullTargetWarn:1,units:{lineHeight:""}},Nr={duration:.5,overwrite:!1,delay:0},vs,Nt,at,Ee=1e8,et=1/Ee,hs=Math.PI*2,Ml=hs/4,Ol=0,zo=Math.sqrt,Rl=Math.cos,Dl=Math.sin,Pt=function(t){return typeof t=="string"},gt=function(t){return typeof t=="function"},ri=function(t){return typeof t=="number"},bn=function(t){return typeof t>"u"},qe=function(t){return typeof t=="object"},fe=function(t){return t!==!1},ys=function(){return typeof window<"u"},dn=function(t){return gt(t)||Pt(t)},No=typeof ArrayBuffer=="function"&&ArrayBuffer.isView||function(){},qt=Array.isArray,Al=/random\([^)]+\)/g,Ll=/,\s*/g,ko=/(?:-?\.?\d|\.)+/gi,ws=/[-+=.]*\d+[.e\-+]*\d*[e\-+]*\d*/g,Bi=/[-+=.]*\d+[.e-]*\d*[a-z%]*/g,rs=/[-+=.]*\d+\.?\d*(?:e-|e\+)?\d*/gi,xs=/[+-]=-?[.\d]+/,zl=/[^,'"\[\]\s]+/gi,Nl=/^[+\-=e\s\d]*\d+[.\d]*([a-z]*|%)\s*$/i,ht,Ve,cs,Ss,we={},mn={},Fo,Io=function(t){return(mn=or(t,we))&&Gt},Cn=function(t,i){return console.warn("Invalid property",t,"set to",i,"Missing plugin? gsap.registerPlugin()")},Fr=function(t,i){return!i&&console.warn(t)},Yo=function(t,i){return t&&(we[t]=i)&&mn&&(mn[t]=i)||we},Ir=function(){return 0},Fl={suppressEvents:!0,isStart:!0,kill:!1},pn={suppressEvents:!0,kill:!1},Il={suppressEvents:!0},Ts={},yi=[],fs={},Bo,he={},ns={},Po=30,_n=[],bs="",Cs=function(t){var i=t[0],e,r;if(qe(i)||gt(i)||(t=[t]),!(e=(i._gsap||{}).harness)){for(r=_n.length;r--&&!_n[r].targetTest(i););e=_n[r]}for(r=t.length;r--;)t[r]&&(t[r]._gsap||(t[r]._gsap=new Ms(t[r],e)))||t.splice(r,1);return t},wi=function(t){return t._gsap||Cs(Me(t))[0]._gsap},ks=function(t,i,e){return(e=t[i])&&gt(e)?t[i]():bn(e)&&t.getAttribute&&t.getAttribute(i)||e},ee=function(t,i){return(t=t.split(",")).forEach(i)||t},mt=function(t){return Math.round(t*1e5)/1e5||0},ut=function(t){return Math.round(t*1e7)/1e7||0},Wi=function(t,i){var e=i.charAt(0),r=parseFloat(i.substr(2));return t=parseFloat(t),e==="+"?t+r:e==="-"?t-r:e==="*"?t*r:t/r},Yl=function(t,i){for(var e=i.length,r=0;t.indexOf(i[r])<0&&++r<e;);return r<e},vn=function(){var t=yi.length,i=yi.slice(0),e,r;for(fs={},yi.length=0,e=0;e<t;e++)r=i[e],r&&r._lazy&&(r.render(r._lazy[0],r._lazy[1],!0)._lazy=0)},Ps=function(t){return!!(t._initted||t._startAt||t.add)},Wo=function(t,i,e,r){yi.length&&!Nt&&vn(),t.render(i,e,r||!!(Nt&&i<0&&Ps(t))),yi.length&&!Nt&&vn()},Xo=function(t){var i=parseFloat(t);return(i||i===0)&&(t+"").match(zl).length<2?i:Pt(t)?t.trim():t},Ho=function(t){return t},xe=function(t,i){for(var e in i)e in t||(t[e]=i[e]);return t},Bl=function(t){return function(i,e){for(var r in e)r in i||r==="duration"&&t||r==="ease"||(i[r]=e[r])}},or=function(t,i){for(var e in i)t[e]=i[e];return t},Eo=function a(t,i){for(var e in i)e!=="__proto__"&&e!=="constructor"&&e!=="prototype"&&(t[e]=qe(i[e])?a(t[e]||(t[e]={}),i[e]):i[e]);return t},yn=function(t,i){var e={},r;for(r in t)r in i||(e[r]=t[r]);return e},Ar=function(t){var i=t.parent||ht,e=t.keyframes?Bl(qt(t.keyframes)):xe;if(fe(t.inherit))for(;i;)e(t,i.vars.defaults),i=i.parent||i._dp;return t},Wl=function(t,i){for(var e=t.length,r=e===i.length;r&&e--&&t[e]===i[e];);return e<0},Vo=function(t,i,e,r,n){e===void 0&&(e="_first"),r===void 0&&(r="_last");var s=t[r],o;if(n)for(o=i[n];s&&s[n]>o;)s=s._prev;return s?(i._next=s._next,s._next=i):(i._next=t[e],t[e]=i),i._next?i._next._prev=i:t[r]=i,i._prev=s,i.parent=i._dp=t,i},kn=function(t,i,e,r){e===void 0&&(e="_first"),r===void 0&&(r="_last");var n=i._prev,s=i._next;n?n._next=s:t[e]===i&&(t[e]=s),s?s._prev=n:t[r]===i&&(t[r]=n),i._next=i._prev=i.parent=null},xi=function(t,i){t.parent&&(!i||t.parent.autoRemoveChildren)&&t.parent.remove&&t.parent.remove(t),t._act=0},Fi=function(t,i){if(t&&(!i||i._end>t._dur||i._start<0))for(var e=t;e;)e._dirty=1,e=e.parent;return t},Xl=function(t){for(var i=t.parent;i&&i.parent;)i._dirty=1,i.totalDuration(),i=i.parent;return t},ds=function(t,i,e,r){return t._startAt&&(Nt?t._startAt.revert(pn):t.vars.immediateRender&&!t.vars.autoRevert||t._startAt.render(i,!0,r))},Hl=function a(t){return!t||t._ts&&a(t.parent)},Mo=function(t){return t._repeat?ar(t._tTime,t=t.duration()+t._rDelay)*t:0},ar=function(t,i){var e=Math.floor(t=ut(t/i));return t&&e===t?e-1:e},wn=function(t,i){return(t-i._start)*i._ts+(i._ts>=0?0:i._dirty?i.totalDuration():i._tDur)},Pn=function(t){return t._end=ut(t._start+(t._tDur/Math.abs(t._ts||t._rts||et)||0))},En=function(t,i){var e=t._dp;return e&&e.smoothChildTiming&&t._ts&&(t._start=ut(e._time-(t._ts>0?i/t._ts:((t._dirty?t.totalDuration():t._tDur)-i)/-t._ts)),Pn(t),e._dirty||Fi(e,t)),t},Uo=function(t,i){var e;if((i._time||!i._dur&&i._initted||i._start<t._time&&(i._dur||!i.add))&&(e=wn(t.rawTime(),i),(!i._dur||Xr(0,i.totalDuration(),e)-i._tTime>et)&&i.render(e,!0)),Fi(t,i)._dp&&t._initted&&t._time>=t._dur&&t._ts){if(t._dur<t.duration())for(e=t;e._dp;)e.rawTime()>=0&&e.totalTime(e._tTime),e=e._dp;t._zTime=-et}},Ue=function(t,i,e,r){return i.parent&&xi(i),i._start=ut((ri(e)?e:!e&&xn(i)&&(!t._last||t._last._start>=t._time)?t._last?t._last._start:t._time:e||t!==ht?Pe(t,e,i):t._time)+i._delay),i._end=ut(i._start+(i.totalDuration()/Math.abs(i.timeScale())||0)),Vo(t,i,"_first","_last",t._sort?"_start":0),xn(i)||(t._recent=i),r||Uo(t,i),t._ts<0&&En(t,t._tTime),t},qo=function(t,i){return(we.ScrollTrigger||Cn("scrollTrigger",i))&&we.ScrollTrigger.create(i,t)},Go=function(t,i,e,r,n){if(Ds(t,i,n),!t._initted)return 1;if(!e&&t._pt&&!Nt&&(t._dur&&t.vars.lazy!==!1||!t._dur&&t.vars.lazy)&&Bo!==ce.frame)return yi.push(t),t._lazy=[n,r],1},Vl=function a(t){var i=t.parent;return i&&i._ts&&i._initted&&!i._lock&&(i.rawTime()<0||a(i))},xn=function(t){var i=t.data;return i==="isFromStart"||i==="isStart"},Ul=function(t,i,e,r){var n=t.ratio,s=i<0||!i&&(!t._start&&Vl(t)&&!(!t._initted&&xn(t))||(t._ts<0||t._dp._ts<0)&&!xn(t))?0:1,o=t._rDelay,l=0,u,h,d;if(o&&t._repeat&&(l=Xr(0,t._tDur,i),h=ar(l,o),t._yoyo&&h&1&&(s=1-s),h!==ar(t._tTime,o)&&(n=1-s,t.vars.repeatRefresh&&t._initted&&t.invalidate())),s!==n||Nt||r||t._zTime===et||!i&&t._zTime){if(!t._initted&&Go(t,i,r,e,l))return;for(d=t._zTime,t._zTime=i||(e?et:0),e||(e=i&&!d),t.ratio=s,t._from&&(s=1-s),t._time=0,t._tTime=l,u=t._pt;u;)u.r(s,u.d),u=u._next;i<0&&ds(t,i,e,!0),t._onUpdate&&!e&&ye(t,"onUpdate"),l&&t._repeat&&!e&&t.parent&&ye(t,"onRepeat"),(i>=t._tDur||i<0)&&t.ratio===s&&(s&&xi(t,1),!e&&!Nt&&(ye(t,s?"onComplete":"onReverseComplete",!0),t._prom&&t._prom()))}else t._zTime||(t._zTime=i)},ql=function(t,i,e){var r;if(e>i)for(r=t._first;r&&r._start<=e;){if(r.data==="isPause"&&r._start>i)return r;r=r._next}else for(r=t._last;r&&r._start>=e;){if(r.data==="isPause"&&r._start<i)return r;r=r._prev}},lr=function(t,i,e,r){var n=t._repeat,s=ut(i)||0,o=t._tTime/t._tDur;return o&&!r&&(t._time*=s/t._dur),t._dur=s,t._tDur=n?n<0?1e10:ut(s*(n+1)+t._rDelay*n):s,o>0&&!r&&En(t,t._tTime=t._tDur*o),t.parent&&Pn(t),e||Fi(t.parent,t),t},Oo=function(t){return t instanceof Ut?Fi(t):lr(t,t._dur)},Gl={_start:0,endTime:Ir,totalDuration:Ir},Pe=function a(t,i,e){var r=t.labels,n=t._recent||Gl,s=t.duration()>=Ee?n.endTime(!1):t._dur,o,l,u;return Pt(i)&&(isNaN(i)||i in r)?(l=i.charAt(0),u=i.substr(-1)==="%",o=i.indexOf("="),l==="<"||l===">"?(o>=0&&(i=i.replace(/=/,"")),(l==="<"?n._start:n.endTime(n._repeat>=0))+(parseFloat(i.substr(1))||0)*(u?(o<0?n:e).totalDuration()/100:1)):o<0?(i in r||(r[i]=s),r[i]):(l=parseFloat(i.charAt(o-1)+i.substr(o+1)),u&&e&&(l=l/100*(qt(e)?e[0]:e).totalDuration()),o>1?a(t,i.substr(0,o-1),e)+l:s+l)):i==null?s:+i},Lr=function(t,i,e){var r=ri(i[1]),n=(r?2:1)+(t<2?0:1),s=i[n],o,l;if(r&&(s.duration=i[1]),s.parent=e,t){for(o=s,l=e;l&&!("immediateRender"in o);)o=l.vars.defaults||{},l=fe(l.vars.inherit)&&l.parent;s.immediateRender=fe(o.immediateRender),t<2?s.runBackwards=1:s.startAt=i[n-1]}return new St(i[0],s,i[n+1])},Si=function(t,i){return t||t===0?i(t):i},Xr=function(t,i,e){return e<t?t:e>i?i:e},Ft=function(t,i){return!Pt(t)||!(i=Nl.exec(t))?"":i[1]},Ql=function(t,i,e){return Si(e,function(r){return Xr(t,i,r)})},ps=[].slice,Qo=function(t,i){return t&&qe(t)&&"length"in t&&(!i&&!t.length||t.length-1 in t&&qe(t[0]))&&!t.nodeType&&t!==Ve},Kl=function(t,i,e){return e===void 0&&(e=[]),t.forEach(function(r){var n;return Pt(r)&&!i||Qo(r,1)?(n=e).push.apply(n,Me(r)):e.push(r)})||e},Me=function(t,i,e){return at&&!i&&at.selector?at.selector(t):Pt(t)&&!e&&(cs||!ur())?ps.call((i||Ss).querySelectorAll(t),0):qt(t)?Kl(t,e):Qo(t)?ps.call(t,0):t?[t]:[]},_s=function(t){return t=Me(t)[0]||Fr("Invalid scope")||{},function(i){var e=t.current||t.nativeElement||t;return Me(i,e.querySelectorAll?e:e===t?Fr("Invalid scope")||Ss.createElement("div"):t)}},Ko=function(t){return t.sort(function(){return .5-Math.random()})},Zo=function(t){if(gt(t))return t;var i=qe(t)?t:{each:t},e=Ii(i.ease),r=i.from||0,n=parseFloat(i.base)||0,s={},o=r>0&&r<1,l=isNaN(r)||o,u=i.axis,h=r,d=r;return Pt(r)?h=d={center:.5,edges:.5,end:1}[r]||0:!o&&l&&(h=r[0],d=r[1]),function(p,c,_){var f=(_||i).length,m=s[f],y,w,b,v,T,P,x,E,k;if(!m){if(k=i.grid==="auto"?0:(i.grid||[1,Ee])[1],!k){for(x=-Ee;x<(x=_[k++].getBoundingClientRect().left)&&k<f;);k<f&&k--}for(m=s[f]=[],y=l?Math.min(k,f)*h-.5:r%k,w=k===Ee?0:l?f*d/k-.5:r/k|0,x=0,E=Ee,P=0;P<f;P++)b=P%k-y,v=w-(P/k|0),m[P]=T=u?Math.abs(u==="y"?v:b):zo(b*b+v*v),T>x&&(x=T),T<E&&(E=T);r==="random"&&Ko(m),m.max=x-E,m.min=E,m.v=f=(parseFloat(i.amount)||parseFloat(i.each)*(k>f?f-1:u?u==="y"?f/k:k:Math.max(k,f/k))||0)*(r==="edges"?-1:1),m.b=f<0?n-f:n,m.u=Ft(i.amount||i.each)||0,e=e&&f<0?lu(e):e}return f=(m[p]-m.min)/m.max||0,ut(m.b+(e?e(f):f)*m.v)+m.u}},gs=function(t){var i=Math.pow(10,((t+"").split(".")[1]||"").length);return function(e){var r=ut(Math.round(parseFloat(e)/t)*t*i);return(r-r%1)/i+(ri(e)?0:Ft(e))}},$o=function(t,i){var e=qt(t),r,n;return!e&&qe(t)&&(r=e=t.radius||Ee,t.values?(t=Me(t.values),(n=!ri(t[0]))&&(r*=r)):t=gs(t.increment)),Si(i,e?gt(t)?function(s){return n=t(s),Math.abs(n-s)<=r?n:s}:function(s){for(var o=parseFloat(n?s.x:s),l=parseFloat(n?s.y:0),u=Ee,h=0,d=t.length,p,c;d--;)n?(p=t[d].x-o,c=t[d].y-l,p=p*p+c*c):p=Math.abs(t[d]-o),p<u&&(u=p,h=d);return h=!r||u<=r?t[h]:s,n||h===s||ri(s)?h:h+Ft(s)}:gs(t))},jo=function(t,i,e,r){return Si(qt(t)?!i:e===!0?!!(e=0):!r,function(){return qt(t)?t[~~(Math.random()*t.length)]:(e=e||1e-5)&&(r=e<1?Math.pow(10,(e+"").length-2):1)&&Math.floor(Math.round((t-e/2+Math.random()*(i-t+e*.99))/e)*e*r)/r})},Zl=function(){for(var t=arguments.length,i=new Array(t),e=0;e<t;e++)i[e]=arguments[e];return function(r){return i.reduce(function(n,s){return s(n)},r)}},$l=function(t,i){return function(e){return t(parseFloat(e))+(i||Ft(e))}},jl=function(t,i,e){return ta(t,i,0,1,e)},Jo=function(t,i,e){return Si(e,function(r){return t[~~i(r)]})},Jl=function a(t,i,e){var r=i-t;return qt(t)?Jo(t,a(0,t.length),i):Si(e,function(n){return(r+(n-t)%r)%r+t})},tu=function a(t,i,e){var r=i-t,n=r*2;return qt(t)?Jo(t,a(0,t.length-1),i):Si(e,function(s){return s=(n+(s-t)%n)%n||0,t+(s>r?n-s:s)})},hr=function(t){return t.replace(Al,function(i){var e=i.indexOf("[")+1,r=i.substring(e||7,e?i.indexOf("]"):i.length-1).split(Ll);return jo(e?r:+r[0],e?0:+r[1],+r[2]||1e-5)})},ta=function(t,i,e,r,n){var s=i-t,o=r-e;return Si(n,function(l){return e+((l-t)/s*o||0)})},eu=function a(t,i,e,r){var n=isNaN(t+i)?0:function(c){return(1-c)*t+c*i};if(!n){var s=Pt(t),o={},l,u,h,d,p;if(e===!0&&(r=1)&&(e=null),s)t={p:t},i={p:i};else if(qt(t)&&!qt(i)){for(h=[],d=t.length,p=d-2,u=1;u<d;u++)h.push(a(t[u-1],t[u]));d--,n=function(_){_*=d;var f=Math.min(p,~~_);return h[f](_-f)},e=i}else r||(t=or(qt(t)?[]:{},t));if(!h){for(l in i)Os.call(o,t,l,"get",i[l]);n=function(_){return zs(_,o)||(s?t.p:t)}}}return Si(e,n)},Ro=function(t,i,e){var r=t.labels,n=Ee,s,o,l;for(s in r)o=r[s]-i,o<0==!!e&&o&&n>(o=Math.abs(o))&&(l=s,n=o);return l},ye=function(t,i,e){var r=t.vars,n=r[i],s=at,o=t._ctx,l,u,h;if(n)return l=r[i+"Params"],u=r.callbackScope||t,e&&yi.length&&vn(),o&&(at=o),h=l?n.apply(u,l):n.call(u),at=s,h},Rr=function(t){return xi(t),t.scrollTrigger&&t.scrollTrigger.kill(!!Nt),t.progress()<1&&ye(t,"onInterrupt"),t},sr,ea=[],ia=function(t){if(t)if(t=!t.name&&t.default||t,ys()||t.headless){var i=t.name,e=gt(t),r=i&&!e&&t.init?function(){this._props=[]}:t,n={init:Ir,render:zs,add:Os,kill:vu,modifier:mu,rawVars:0},s={targetTest:0,get:0,getSetter:Mn,aliases:{},register:0};if(ur(),t!==r){if(he[i])return;xe(r,xe(yn(t,n),s)),or(r.prototype,or(n,yn(t,s))),he[r.prop=i]=r,t.targetTest&&(_n.push(r),Ts[i]=1),i=(i==="css"?"CSS":i.charAt(0).toUpperCase()+i.substr(1))+"Plugin"}Yo(i,r),t.register&&t.register(Gt,r,ie)}else ea.push(t)},nt=255,Dr={aqua:[0,nt,nt],lime:[0,nt,0],silver:[192,192,192],black:[0,0,0],maroon:[128,0,0],teal:[0,128,128],blue:[0,0,nt],navy:[0,0,128],white:[nt,nt,nt],olive:[128,128,0],yellow:[nt,nt,0],orange:[nt,165,0],gray:[128,128,128],purple:[128,0,128],green:[0,128,0],red:[nt,0,0],pink:[nt,192,203],cyan:[0,nt,nt],transparent:[nt,nt,nt,0]},ss=function(t,i,e){return t+=t<0?1:t>1?-1:0,(t*6<1?i+(e-i)*t*6:t<.5?e:t*3<2?i+(e-i)*(2/3-t)*6:i)*nt+.5|0},ra=function(t,i,e){var r=t?ri(t)?[t>>16,t>>8&nt,t&nt]:0:Dr.black,n,s,o,l,u,h,d,p,c,_;if(!r){if(t.substr(-1)===","&&(t=t.substr(0,t.length-1)),Dr[t])r=Dr[t];else if(t.charAt(0)==="#"){if(t.length<6&&(n=t.charAt(1),s=t.charAt(2),o=t.charAt(3),t="#"+n+n+s+s+o+o+(t.length===5?t.charAt(4)+t.charAt(4):"")),t.length===9)return r=parseInt(t.substr(1,6),16),[r>>16,r>>8&nt,r&nt,parseInt(t.substr(7),16)/255];t=parseInt(t.substr(1),16),r=[t>>16,t>>8&nt,t&nt]}else if(t.substr(0,3)==="hsl"){if(r=_=t.match(ko),!i)l=+r[0]%360/360,u=+r[1]/100,h=+r[2]/100,s=h<=.5?h*(u+1):h+u-h*u,n=h*2-s,r.length>3&&(r[3]*=1),r[0]=ss(l+1/3,n,s),r[1]=ss(l,n,s),r[2]=ss(l-1/3,n,s);else if(~t.indexOf("="))return r=t.match(ws),e&&r.length<4&&(r[3]=1),r}else r=t.match(ko)||Dr.transparent;r=r.map(Number)}return i&&!_&&(n=r[0]/nt,s=r[1]/nt,o=r[2]/nt,d=Math.max(n,s,o),p=Math.min(n,s,o),h=(d+p)/2,d===p?l=u=0:(c=d-p,u=h>.5?c/(2-d-p):c/(d+p),l=d===n?(s-o)/c+(s<o?6:0):d===s?(o-n)/c+2:(n-s)/c+4,l*=60),r[0]=~~(l+.5),r[1]=~~(u*100+.5),r[2]=~~(h*100+.5)),e&&r.length<4&&(r[3]=1),r},na=function(t){var i=[],e=[],r=-1;return t.split(ii).forEach(function(n){var s=n.match(Bi)||[];i.push.apply(i,s),e.push(r+=s.length+1)}),i.c=e,i},Do=function(t,i,e){var r="",n=(t+r).match(ii),s=i?"hsla(":"rgba(",o=0,l,u,h,d;if(!n)return t;if(n=n.map(function(p){return(p=ra(p,i,1))&&s+(i?p[0]+","+p[1]+"%,"+p[2]+"%,"+p[3]:p.join(","))+")"}),e&&(h=na(t),l=e.c,l.join(r)!==h.c.join(r)))for(u=t.replace(ii,"1").split(Bi),d=u.length-1;o<d;o++)r+=u[o]+(~l.indexOf(o)?n.shift()||s+"0,0,0,0)":(h.length?h:n.length?n:e).shift());if(!u)for(u=t.split(ii),d=u.length-1;o<d;o++)r+=u[o]+n[o];return r+u[d]},ii=(function(){var a="(?:\\b(?:(?:rgb|rgba|hsl|hsla)\\(.+?\\))|\\B#(?:[0-9a-f]{3,4}){1,2}\\b",t;for(t in Dr)a+="|"+t+"\\b";return new RegExp(a+")","gi")})(),iu=/hsl[a]?\(/,Es=function(t){var i=t.join(" "),e;if(ii.lastIndex=0,ii.test(i))return e=iu.test(i),t[1]=Do(t[1],e),t[0]=Do(t[0],e,na(t[1])),!0},Yr,ce=(function(){var a=Date.now,t=500,i=33,e=a(),r=e,n=1e3/240,s=n,o=[],l,u,h,d,p,c,_=function f(m){var y=a()-r,w=m===!0,b,v,T,P;if((y>t||y<0)&&(e+=y-i),r+=y,T=r-e,b=T-s,(b>0||w)&&(P=++d.frame,p=T-d.time*1e3,d.time=T=T/1e3,s+=b+(b>=n?0:n-b),v=1),w||(l=u(f)),v)for(c=0;c<o.length;c++)o[c](T,p,P,m)};return d={time:0,frame:0,tick:function(){_(!0)},deltaRatio:function(m){return p/(1e3/(m||60))},wake:function(){Fo&&(!cs&&ys()&&(Ve=cs=window,Ss=Ve.document||{},we.gsap=Gt,(Ve.gsapVersions||(Ve.gsapVersions=[])).push(Gt.version),Io(mn||Ve.GreenSockGlobals||!Ve.gsap&&Ve||{}),ea.forEach(ia)),h=typeof requestAnimationFrame<"u"&&requestAnimationFrame,l&&d.sleep(),u=h||function(m){return setTimeout(m,s-d.time*1e3+1|0)},Yr=1,_(2))},sleep:function(){(h?cancelAnimationFrame:clearTimeout)(l),Yr=0,u=Ir},lagSmoothing:function(m,y){t=m||1/0,i=Math.min(y||33,t)},fps:function(m){n=1e3/(m||240),s=d.time*1e3+n},add:function(m,y,w){var b=y?function(v,T,P,x){m(v,T,P,x),d.remove(b)}:m;return d.remove(m),o[w?"unshift":"push"](b),ur(),b},remove:function(m,y){~(y=o.indexOf(m))&&o.splice(y,1)&&c>=y&&c--},_listeners:o},d})(),ur=function(){return!Yr&&ce.wake()},G={},ru=/^[\d.\-M][\d.\-,\s]/,nu=/["']/g,su=function(t){for(var i={},e=t.substr(1,t.length-3).split(":"),r=e[0],n=1,s=e.length,o,l,u;n<s;n++)l=e[n],o=n!==s-1?l.lastIndexOf(","):l.length,u=l.substr(0,o),i[r]=isNaN(u)?u.replace(nu,"").trim():+u,r=l.substr(o+1).trim();return i},ou=function(t){var i=t.indexOf("(")+1,e=t.indexOf(")"),r=t.indexOf("(",i);return t.substring(i,~r&&r<e?t.indexOf(")",e+1):e)},au=function(t){var i=(t+"").split("("),e=G[i[0]];return e&&i.length>1&&e.config?e.config.apply(null,~t.indexOf("{")?[su(i[1])]:ou(t).split(",").map(Xo)):G._CE&&ru.test(t)?G._CE("",t):e},lu=function(t){return function(i){return 1-t(1-i)}},Ii=function(t,i){return t&&(gt(t)?t:G[t]||au(t))||i},Xi=function(t,i,e,r){e===void 0&&(e=function(l){return 1-i(1-l)}),r===void 0&&(r=function(l){return l<.5?i(l*2)/2:1-i((1-l)*2)/2});var n={easeIn:i,easeOut:e,easeInOut:r},s;return ee(t,function(o){G[o]=we[o]=n,G[s=o.toLowerCase()]=e;for(var l in n)G[s+(l==="easeIn"?".in":l==="easeOut"?".out":".inOut")]=G[o+"."+l]=n[l]}),n},sa=function(t){return function(i){return i<.5?(1-t(1-i*2))/2:.5+t((i-.5)*2)/2}},os=function a(t,i,e){var r=i>=1?i:1,n=(e||(t?.3:.45))/(i<1?i:1),s=n/hs*(Math.asin(1/r)||0),o=function(h){return h===1?1:r*Math.pow(2,-10*h)*Dl((h-s)*n)+1},l=t==="out"?o:t==="in"?function(u){return 1-o(1-u)}:sa(o);return n=hs/n,l.config=function(u,h){return a(t,u,h)},l},as=function a(t,i){i===void 0&&(i=1.70158);var e=function(s){return s?--s*s*((i+1)*s+i)+1:0},r=t==="out"?e:t==="in"?function(n){return 1-e(1-n)}:sa(e);return r.config=function(n){return a(t,n)},r};ee("Linear,Quad,Cubic,Quart,Quint,Strong",function(a,t){var i=t<5?t+1:t;Xi(a+",Power"+(i-1),t?function(e){return Math.pow(e,i)}:function(e){return e},function(e){return 1-Math.pow(1-e,i)},function(e){return e<.5?Math.pow(e*2,i)/2:1-Math.pow((1-e)*2,i)/2})});G.Linear.easeNone=G.none=G.Linear.easeIn;Xi("Elastic",os("in"),os("out"),os());(function(a,t){var i=1/t,e=2*i,r=2.5*i,n=function(o){return o<i?a*o*o:o<e?a*Math.pow(o-1.5/t,2)+.75:o<r?a*(o-=2.25/t)*o+.9375:a*Math.pow(o-2.625/t,2)+.984375};Xi("Bounce",function(s){return 1-n(1-s)},n)})(7.5625,2.75);Xi("Expo",function(a){return Math.pow(2,10*(a-1))*a+a*a*a*a*a*a*(1-a)});Xi("Circ",function(a){return-(zo(1-a*a)-1)});Xi("Sine",function(a){return a===1?1:-Rl(a*Ml)+1});Xi("Back",as("in"),as("out"),as());G.SteppedEase=G.steps=we.SteppedEase={config:function(t,i){t===void 0&&(t=1);var e=1/t,r=t+(i?0:1),n=i?1:0,s=1-et;return function(o){return((r*Xr(0,s,o)|0)+n)*e}}};Nr.ease=G["quad.out"];ee("onComplete,onUpdate,onStart,onRepeat,onReverseComplete,onInterrupt",function(a){return bs+=a+","+a+"Params,"});var Ms=function(t,i){this.id=Ol++,t._gsap=this,this.target=t,this.harness=i,this.get=i?i.get:ks,this.set=i?i.getSetter:Mn},Br=(function(){function a(i){this.vars=i,this._delay=+i.delay||0,(this._repeat=i.repeat===1/0?-2:i.repeat||0)&&(this._rDelay=i.repeatDelay||0,this._yoyo=!!i.yoyo||!!i.yoyoEase),this._ts=1,lr(this,+i.duration,1,1),this.data=i.data,at&&(this._ctx=at,at.data.push(this)),Yr||ce.wake()}var t=a.prototype;return t.delay=function(e){return e||e===0?(this.parent&&this.parent.smoothChildTiming&&this.startTime(this._start+e-this._delay),this._delay=e,this):this._delay},t.duration=function(e){return arguments.length?this.totalDuration(this._repeat>0?e+(e+this._rDelay)*this._repeat:e):this.totalDuration()&&this._dur},t.totalDuration=function(e){return arguments.length?(this._dirty=0,lr(this,this._repeat<0?e:(e-this._repeat*this._rDelay)/(this._repeat+1))):this._tDur},t.totalTime=function(e,r){if(ur(),!arguments.length)return this._tTime;var n=this._dp;if(n&&n.smoothChildTiming&&this._ts){for(En(this,e),!n._dp||n.parent||Uo(n,this);n&&n.parent;)n.parent._time!==n._start+(n._ts>=0?n._tTime/n._ts:(n.totalDuration()-n._tTime)/-n._ts)&&n.totalTime(n._tTime,!0),n=n.parent;!this.parent&&this._dp.autoRemoveChildren&&(this._ts>0&&e<this._tDur||this._ts<0&&e>0||!this._tDur&&!e)&&Ue(this._dp,this,this._start-this._delay)}return(this._tTime!==e||!this._dur&&!r||this._initted&&Math.abs(this._zTime)===et||!this._initted&&this._dur&&e||!e&&!this._initted&&(this.add||this._ptLookup))&&(this._ts||(this._pTime=e),Wo(this,e,r)),this},t.time=function(e,r){return arguments.length?this.totalTime(Math.min(this.totalDuration(),e+Mo(this))%(this._dur+this._rDelay)||(e?this._dur:0),r):this._time},t.totalProgress=function(e,r){return arguments.length?this.totalTime(this.totalDuration()*e,r):this.totalDuration()?Math.min(1,this._tTime/this._tDur):this.rawTime()>=0&&this._initted?1:0},t.progress=function(e,r){return arguments.length?this.totalTime(this.duration()*(this._yoyo&&!(this.iteration()&1)?1-e:e)+Mo(this),r):this.duration()?Math.min(1,this._time/this._dur):this.rawTime()>0?1:0},t.iteration=function(e,r){var n=this.duration()+this._rDelay;return arguments.length?this.totalTime(this._time+(e-1)*n,r):this._repeat?ar(this._tTime,n)+1:1},t.timeScale=function(e,r){if(!arguments.length)return this._rts===-et?0:this._rts;if(this._rts===e)return this;var n=this.parent&&this._ts?wn(this.parent._time,this):this._tTime,s=this._rts<0;this._rts=+e||0,this._ts=this._ps||e===-et?0:this._rts;var o=this.totalDuration();return(s!==this._rts<0||n>0&&n<o)&&this.totalTime(Xr(-Math.abs(this._delay),o,n),r!==!1),Pn(this),Xl(this)},t.paused=function(e){if(!arguments.length)return this._ps;if(this._ps!==e)if(this._ps=e,e)this._pTime=this._tTime||Math.max(-this._delay,this.rawTime()),this._ts=this._act=0;else{ur(),this._ts=this._rts;var r=this.parent&&!this.parent.smoothChildTiming?this.rawTime():this._tTime||this._pTime,n=this.progress()===1&&Math.abs(this._zTime)!==et,s;if(n)for(this._tTime-=et,s=this._first;s;){if(!s._dur&&s._zTime<0&&s._ts&&s._start<=r+et){n=!1;break}s=s._next}this.totalTime(r,n)}return this},t.startTime=function(e){if(arguments.length){this._start=ut(e);var r=this.parent||this._dp;return r&&(r._sort||!this.parent)&&Ue(r,this,this._start-this._delay),this}return this._start},t.endTime=function(e){return this._start+(fe(e)?this.totalDuration():this.duration())/Math.abs(this._ts||1)},t.rawTime=function(e){var r=this.parent||this._dp;return r?e&&(!this._ts||this._repeat&&this._time&&this.totalProgress()<1)?this._tTime%(this._dur+this._rDelay):this._ts?wn(r.rawTime(e),this):this._tTime:this._tTime},t.revert=function(e){e===void 0&&(e=Il);var r=Nt;return Nt=e,Ps(this)&&(this.timeline&&this.timeline.revert(e),this.totalTime(-.01,e.suppressEvents)),this.data!=="nested"&&e.kill!==!1&&this.kill(),Nt=r,this},t.globalTime=function(e){for(var r=this,n=arguments.length?e:r.rawTime();r;)n=r._start+n/(Math.abs(r._ts)||1),r=r._dp;return!this.parent&&this._sat?this._sat.globalTime(e):n},t.repeat=function(e){return arguments.length?(this._repeat=e===1/0?-2:e,Oo(this)):this._repeat===-2?1/0:this._repeat},t.repeatDelay=function(e){if(arguments.length){var r=this._time;return this._rDelay=e,Oo(this),r?this.time(r):this}return this._rDelay},t.yoyo=function(e){return arguments.length?(this._yoyo=e,this):this._yoyo},t.seek=function(e,r){return this.totalTime(Pe(this,e),fe(r))},t.restart=function(e,r){return this.play().totalTime(e?-this._delay:0,fe(r)),this._dur||(this._zTime=-et),this},t.play=function(e,r){return e!=null&&this.seek(e,r),this.reversed(!1).paused(!1)},t.reverse=function(e,r){return e!=null&&this.seek(e||this.totalDuration(),r),this.reversed(!0).paused(!1)},t.pause=function(e,r){return e!=null&&this.seek(e,r),this.paused(!0)},t.resume=function(){return this.paused(!1)},t.reversed=function(e){return arguments.length?(!!e!==this.reversed()&&this.timeScale(-this._rts||(e?-et:0)),this):this._rts<0},t.invalidate=function(){return this._initted=this._act=0,this._zTime=-et,this},t.isActive=function(){var e=this.parent||this._dp,r=this._start,n;return!!(!e||this._ts&&this._initted&&e.isActive()&&(n=e.rawTime(!0))>=r&&n<this.endTime(!0)-et)},t.eventCallback=function(e,r,n){var s=this.vars;return arguments.length>1?(r?(s[e]=r,n&&(s[e+"Params"]=n),e==="onUpdate"&&(this._onUpdate=r)):delete s[e],this):s[e]},t.then=function(e){var r=this,n=r._prom;return new Promise(function(s){var o=gt(e)?e:Ho,l=function(){var h=r.then;r.then=null,n&&n(),gt(o)&&(o=o(r))&&(o.then||o===r)&&(r.then=h),s(o),r.then=h};r._initted&&r.totalProgress()===1&&r._ts>=0||!r._tTime&&r._ts<0?l():r._prom=l})},t.kill=function(){Rr(this)},a})();xe(Br.prototype,{_time:0,_start:0,_end:0,_tTime:0,_tDur:0,_dirty:0,_repeat:0,_yoyo:!1,parent:null,_initted:!1,_rDelay:0,_ts:1,_dp:0,ratio:0,_zTime:-et,_prom:0,_ps:!1,_rts:1});var Ut=(function(a){Lo(t,a);function t(e,r){var n;return e===void 0&&(e={}),n=a.call(this,e)||this,n.labels={},n.smoothChildTiming=!!e.smoothChildTiming,n.autoRemoveChildren=!!e.autoRemoveChildren,n._sort=fe(e.sortChildren),ht&&Ue(e.parent||ht,ei(n),r),e.reversed&&n.reverse(),e.paused&&n.paused(!0),e.scrollTrigger&&qo(ei(n),e.scrollTrigger),n}var i=t.prototype;return i.to=function(r,n,s){return Lr(0,arguments,this),this},i.from=function(r,n,s){return Lr(1,arguments,this),this},i.fromTo=function(r,n,s,o){return Lr(2,arguments,this),this},i.set=function(r,n,s){return n.duration=0,n.parent=this,Ar(n).repeatDelay||(n.repeat=0),n.immediateRender=!!n.immediateRender,new St(r,n,Pe(this,s),1),this},i.call=function(r,n,s){return Ue(this,St.delayedCall(0,r,n),s)},i.staggerTo=function(r,n,s,o,l,u,h){return s.duration=n,s.stagger=s.stagger||o,s.onComplete=u,s.onCompleteParams=h,s.parent=this,new St(r,s,Pe(this,l)),this},i.staggerFrom=function(r,n,s,o,l,u,h){return s.runBackwards=1,Ar(s).immediateRender=fe(s.immediateRender),this.staggerTo(r,n,s,o,l,u,h)},i.staggerFromTo=function(r,n,s,o,l,u,h,d){return o.startAt=s,Ar(o).immediateRender=fe(o.immediateRender),this.staggerTo(r,n,o,l,u,h,d)},i.render=function(r,n,s){var o=this._time,l=this._dirty?this.totalDuration():this._tDur,u=this._dur,h=r<=0?0:ut(r),d=this._zTime<0!=r<0&&(this._initted||!u),p,c,_,f,m,y,w,b,v,T,P,x;if(this!==ht&&h>l&&r>=0&&(h=l),h!==this._tTime||s||d){if(o!==this._time&&u&&(h+=this._time-o,r+=this._time-o),p=h,v=this._start,b=this._ts,y=!b,d&&(u||(o=this._zTime),(r||!n)&&(this._zTime=r)),this._repeat){if(P=this._yoyo,m=u+this._rDelay,this._repeat<-1&&r<0)return this.totalTime(m*100+r,n,s);if(p=ut(h%m),h===l?(f=this._repeat,p=u):(T=ut(h/m),f=~~T,f&&f===T&&(p=u,f--),p>u&&(p=u)),T=ar(this._tTime,m),!o&&this._tTime&&T!==f&&this._tTime-T*m-this._dur<=0&&(T=f),P&&f&1&&(p=u-p,x=1),f!==T&&!this._lock){var E=P&&T&1,k=E===(P&&f&1);if(f<T&&(E=!E),o=E?0:h%u?u:h,this._lock=1,this.render(o||(x?0:ut(f*m)),n,!u)._lock=0,this._tTime=h,!n&&this.parent&&ye(this,"onRepeat"),this.vars.repeatRefresh&&!x&&(this.invalidate()._lock=1,T=f),o&&o!==this._time||y!==!this._ts||this.vars.onRepeat&&!this.parent&&!this._act)return this;if(u=this._dur,l=this._tDur,k&&(this._lock=2,o=E?u:-1e-4,this.render(o,!0),this.vars.repeatRefresh&&!x&&this.invalidate()),this._lock=0,!this._ts&&!y)return this}}if(this._hasPause&&!this._forcing&&this._lock<2&&(w=ql(this,ut(o),ut(p)),w&&(h-=p-(p=w._start))),this._tTime=h,this._time=p,this._act=!!b,this._initted||(this._onUpdate=this.vars.onUpdate,this._initted=1,this._zTime=r,o=0),!o&&h&&u&&!n&&!T&&(ye(this,"onStart"),this._tTime!==h))return this;if(p>=o&&r>=0)for(c=this._first;c;){if(_=c._next,(c._act||p>=c._start)&&c._ts&&w!==c){if(c.parent!==this)return this.render(r,n,s);if(c.render(c._ts>0?(p-c._start)*c._ts:(c._dirty?c.totalDuration():c._tDur)+(p-c._start)*c._ts,n,s),p!==this._time||!this._ts&&!y){w=0,_&&(h+=this._zTime=-et);break}}c=_}else{c=this._last;for(var C=r<0?r:p;c;){if(_=c._prev,(c._act||C<=c._end)&&c._ts&&w!==c){if(c.parent!==this)return this.render(r,n,s);if(c.render(c._ts>0?(C-c._start)*c._ts:(c._dirty?c.totalDuration():c._tDur)+(C-c._start)*c._ts,n,s||Nt&&Ps(c)),p!==this._time||!this._ts&&!y){w=0,_&&(h+=this._zTime=C?-et:et);break}}c=_}}if(w&&!n&&(this.pause(),w.render(p>=o?0:-et)._zTime=p>=o?1:-1,this._ts))return this._start=v,Pn(this),this.render(r,n,s);this._onUpdate&&!n&&ye(this,"onUpdate",!0),(h===l&&this._tTime>=this.totalDuration()||!h&&o)&&(v===this._start||Math.abs(b)!==Math.abs(this._ts))&&(this._lock||((r||!u)&&(h===l&&this._ts>0||!h&&this._ts<0)&&xi(this,1),!n&&!(r<0&&!o)&&(h||o||!l)&&(ye(this,h===l&&r>=0?"onComplete":"onReverseComplete",!0),this._prom&&!(h<l&&this.timeScale()>0)&&this._prom())))}return this},i.add=function(r,n){var s=this;if(ri(n)||(n=Pe(this,n,r)),!(r instanceof Br)){if(qt(r))return r.forEach(function(o){return s.add(o,n)}),this;if(Pt(r))return this.addLabel(r,n);if(gt(r))r=St.delayedCall(0,r);else return this}return this!==r?Ue(this,r,n):this},i.getChildren=function(r,n,s,o){r===void 0&&(r=!0),n===void 0&&(n=!0),s===void 0&&(s=!0),o===void 0&&(o=-Ee);for(var l=[],u=this._first;u;)u._start>=o&&(u instanceof St?n&&l.push(u):(s&&l.push(u),r&&l.push.apply(l,u.getChildren(!0,n,s)))),u=u._next;return l},i.getById=function(r){for(var n=this.getChildren(1,1,1),s=n.length;s--;)if(n[s].vars.id===r)return n[s]},i.remove=function(r){return Pt(r)?this.removeLabel(r):gt(r)?this.killTweensOf(r):(r.parent===this&&kn(this,r),r===this._recent&&(this._recent=this._last),Fi(this))},i.totalTime=function(r,n){return arguments.length?(this._forcing=1,!this._dp&&this._ts&&(this._start=ut(ce.time-(this._ts>0?r/this._ts:(this.totalDuration()-r)/-this._ts))),a.prototype.totalTime.call(this,r,n),this._forcing=0,this):this._tTime},i.addLabel=function(r,n){return this.labels[r]=Pe(this,n),this},i.removeLabel=function(r){return delete this.labels[r],this},i.addPause=function(r,n,s){var o=St.delayedCall(0,n||Ir,s);return o.data="isPause",this._hasPause=1,Ue(this,o,Pe(this,r))},i.removePause=function(r){var n=this._first;for(r=Pe(this,r);n;)n._start===r&&n.data==="isPause"&&xi(n),n=n._next},i.killTweensOf=function(r,n,s){for(var o=this.getTweensOf(r,s),l=o.length;l--;)vi!==o[l]&&o[l].kill(r,n);return this},i.getTweensOf=function(r,n){for(var s=[],o=Me(r),l=this._first,u=ri(n),h;l;)l instanceof St?Yl(l._targets,o)&&(u?(!vi||l._initted&&l._ts)&&l.globalTime(0)<=n&&l.globalTime(l.totalDuration())>n:!n||l.isActive())&&s.push(l):(h=l.getTweensOf(o,n)).length&&s.push.apply(s,h),l=l._next;return s},i.tweenTo=function(r,n){n=n||{};var s=this,o=Pe(s,r),l=n,u=l.startAt,h=l.onStart,d=l.onStartParams,p=l.immediateRender,c,_=St.to(s,xe({ease:n.ease||"none",lazy:!1,immediateRender:!1,time:o,overwrite:"auto",duration:n.duration||Math.abs((o-(u&&"time"in u?u.time:s._time))/s.timeScale())||et,onStart:function(){if(s.pause(),!c){var m=n.duration||Math.abs((o-(u&&"time"in u?u.time:s._time))/s.timeScale());_._dur!==m&&lr(_,m,0,1).render(_._time,!0,!0),c=1}h&&h.apply(_,d||[])}},n));return p?_.render(0):_},i.tweenFromTo=function(r,n,s){return this.tweenTo(n,xe({startAt:{time:Pe(this,r)}},s))},i.recent=function(){return this._recent},i.nextLabel=function(r){return r===void 0&&(r=this._time),Ro(this,Pe(this,r))},i.previousLabel=function(r){return r===void 0&&(r=this._time),Ro(this,Pe(this,r),1)},i.currentLabel=function(r){return arguments.length?this.seek(r,!0):this.previousLabel(this._time+et)},i.shiftChildren=function(r,n,s){s===void 0&&(s=0);var o=this._first,l=this.labels,u;for(r=ut(r);o;)o._start>=s&&(o._start+=r,o._end+=r),o=o._next;if(n)for(u in l)l[u]>=s&&(l[u]+=r);return Fi(this)},i.invalidate=function(r){var n=this._first;for(this._lock=0;n;)n.invalidate(r),n=n._next;return a.prototype.invalidate.call(this,r)},i.clear=function(r){r===void 0&&(r=!0);for(var n=this._first,s;n;)s=n._next,this.remove(n),n=s;return this._dp&&(this._time=this._tTime=this._pTime=0),r&&(this.labels={}),Fi(this)},i.totalDuration=function(r){var n=0,s=this,o=s._last,l=Ee,u,h,d;if(arguments.length)return s.timeScale((s._repeat<0?s.duration():s.totalDuration())/(s.reversed()?-r:r));if(s._dirty){for(d=s.parent;o;)u=o._prev,o._dirty&&o.totalDuration(),h=o._start,h>l&&s._sort&&o._ts&&!s._lock?(s._lock=1,Ue(s,o,h-o._delay,1)._lock=0):l=h,h<0&&o._ts&&(n-=h,(!d&&!s._dp||d&&d.smoothChildTiming)&&(s._start+=ut(h/s._ts),s._time-=h,s._tTime-=h),s.shiftChildren(-h,!1,-1/0),l=0),o._end>n&&o._ts&&(n=o._end),o=u;lr(s,s===ht&&s._time>n?s._time:n,1,1),s._dirty=0}return s._tDur},t.updateRoot=function(r){if(ht._ts&&(Wo(ht,wn(r,ht)),Bo=ce.frame),ce.frame>=Po){Po+=de.autoSleep||120;var n=ht._first;if((!n||!n._ts)&&de.autoSleep&&ce._listeners.length<2){for(;n&&!n._ts;)n=n._next;n||ce.sleep()}}},t})(Br);xe(Ut.prototype,{_lock:0,_hasPause:0,_forcing:0});var uu=function(t,i,e,r,n,s,o){var l=new ie(this._pt,t,i,0,1,Ls,null,n),u=0,h=0,d,p,c,_,f,m,y,w;for(l.b=e,l.e=r,e+="",r+="",(y=~r.indexOf("random("))&&(r=hr(r)),s&&(w=[e,r],s(w,t,i),e=w[0],r=w[1]),p=e.match(rs)||[];d=rs.exec(r);)_=d[0],f=r.substring(u,d.index),c?c=(c+1)%5:f.substr(-5)==="rgba("&&(c=1),_!==p[h++]&&(m=parseFloat(p[h-1])||0,l._pt={_next:l._pt,p:f||h===1?f:",",s:m,c:_.charAt(1)==="="?Wi(m,_)-m:parseFloat(_)-m,m:c&&c<4?Math.round:0},u=rs.lastIndex);return l.c=u<r.length?r.substring(u,r.length):"",l.fp=o,(xs.test(r)||y)&&(l.e=0),this._pt=l,l},Os=function(t,i,e,r,n,s,o,l,u,h){gt(r)&&(r=r(n||0,t,s));var d=t[i],p=e!=="get"?e:gt(d)?u?t[i.indexOf("set")||!gt(t["get"+i.substr(3)])?i:"get"+i.substr(3)](u):t[i]():d,c=gt(d)?u?pu:aa:As,_;if(Pt(r)&&(~r.indexOf("random(")&&(r=hr(r)),r.charAt(1)==="="&&(_=Wi(p,r)+(Ft(p)||0),(_||_===0)&&(r=_))),!h||p!==r||ms)return!isNaN(p*r)&&r!==""?(_=new ie(this._pt,t,i,+p||0,r-(p||0),typeof d=="boolean"?gu:la,0,c),u&&(_.fp=u),o&&_.modifier(o,this,t),this._pt=_):(!d&&!(i in t)&&Cn(i,r),uu.call(this,t,i,p,r,c,l||de.stringFilter,u))},hu=function(t,i,e,r,n){if(gt(t)&&(t=zr(t,n,i,e,r)),!qe(t)||t.style&&t.nodeType||qt(t)||No(t))return Pt(t)?zr(t,n,i,e,r):t;var s={},o;for(o in t)s[o]=zr(t[o],n,i,e,r);return s},Rs=function(t,i,e,r,n,s){var o,l,u,h;if(he[t]&&(o=new he[t]).init(n,o.rawVars?i[t]:hu(i[t],r,n,s,e),e,r,s)!==!1&&(e._pt=l=new ie(e._pt,n,t,0,1,o.render,o,0,o.priority),e!==sr))for(u=e._ptLookup[e._targets.indexOf(n)],h=o._props.length;h--;)u[o._props[h]]=l;return o},vi,ms,Ds=function a(t,i,e){var r=t.vars,n=r.ease,s=r.startAt,o=r.immediateRender,l=r.lazy,u=r.onUpdate,h=r.runBackwards,d=r.yoyoEase,p=r.keyframes,c=r.autoRevert,_=t._dur,f=t._startAt,m=t._targets,y=t.parent,w=y&&y.data==="nested"?y.vars.targets:m,b=t._overwrite==="auto"&&!vs,v=t.timeline,T=r.easeReverse||d,P,x,E,k,C,F,O,Q,I,K,U,A,Z;if(v&&(!p||!n)&&(n="none"),t._ease=Ii(n,Nr.ease),t._rEase=T&&(Ii(T)||t._ease),t._from=!v&&!!r.runBackwards,t._from&&(t.ratio=1),!v||p&&!r.stagger){if(Q=m[0]?wi(m[0]).harness:0,A=Q&&r[Q.prop],P=yn(r,Ts),f&&(f._zTime<0&&f.progress(1),i<0&&h&&o&&!c?f.render(-1,!0):f.revert(h&&_?pn:Fl),f._lazy=0),s){if(xi(t._startAt=St.set(m,xe({data:"isStart",overwrite:!1,parent:y,immediateRender:!0,lazy:!f&&fe(l),startAt:null,delay:0,onUpdate:u&&function(){return ye(t,"onUpdate")},stagger:0},s))),t._startAt._dp=0,t._startAt._sat=t,i<0&&(Nt||!o&&!c)&&t._startAt.revert(pn),o&&_&&i<=0&&e<=0){i&&(t._zTime=i);return}}else if(h&&_&&!f){if(i&&(o=!1),E=xe({overwrite:!1,data:"isFromStart",lazy:o&&!f&&fe(l),immediateRender:o,stagger:0,parent:y},P),A&&(E[Q.prop]=A),xi(t._startAt=St.set(m,E)),t._startAt._dp=0,t._startAt._sat=t,i<0&&(Nt?t._startAt.revert(pn):t._startAt.render(-1,!0)),t._zTime=i,!o)a(t._startAt,et,et);else if(!i)return}for(t._pt=t._ptCache=0,l=_&&fe(l)||l&&!_,x=0;x<m.length;x++){if(C=m[x],O=C._gsap||Cs(m)[x]._gsap,t._ptLookup[x]=K={},fs[O.id]&&yi.length&&vn(),U=w===m?x:w.indexOf(C),Q&&(I=new Q).init(C,A||P,t,U,w)!==!1&&(t._pt=k=new ie(t._pt,C,I.name,0,1,I.render,I,0,I.priority),I._props.forEach(function(it){K[it]=k}),I.priority&&(F=1)),!Q||A)for(E in P)he[E]&&(I=Rs(E,P,t,U,C,w))?I.priority&&(F=1):K[E]=k=Os.call(t,C,E,"get",P[E],U,w,0,r.stringFilter);t._op&&t._op[x]&&t.kill(C,t._op[x]),b&&t._pt&&(vi=t,ht.killTweensOf(C,K,t.globalTime(i)),Z=!t.parent,vi=0),t._pt&&l&&(fs[O.id]=1)}F&&Ns(t),t._onInit&&t._onInit(t)}t._onUpdate=u,t._initted=(!t._op||t._pt)&&!Z,p&&i<=0&&v.render(Ee,!0,!0)},cu=function(t,i,e,r,n,s,o,l){var u=(t._pt&&t._ptCache||(t._ptCache={}))[i],h,d,p,c;if(!u)for(u=t._ptCache[i]=[],p=t._ptLookup,c=t._targets.length;c--;){if(h=p[c][i],h&&h.d&&h.d._pt)for(h=h.d._pt;h&&h.p!==i&&h.fp!==i;)h=h._next;if(!h)return ms=1,t.vars[i]="+=0",Ds(t,o),ms=0,l?Fr(i+" not eligible for reset. Try splitting into individual properties"):1;u.push(h)}for(c=u.length;c--;)d=u[c],h=d._pt||d,h.s=(r||r===0)&&!n?r:h.s+(r||0)+s*h.c,h.c=e-h.s,d.e&&(d.e=mt(e)+Ft(d.e)),d.b&&(d.b=h.s+Ft(d.b))},fu=function(t,i){var e=t[0]?wi(t[0]).harness:0,r=e&&e.aliases,n,s,o,l;if(!r)return i;n=or({},i);for(s in r)if(s in n)for(l=r[s].split(","),o=l.length;o--;)n[l[o]]=n[s];return n},du=function(t,i,e,r){var n=i.ease||r||"power1.inOut",s,o;if(qt(i))o=e[t]||(e[t]=[]),i.forEach(function(l,u){return o.push({t:u/(i.length-1)*100,v:l,e:n})});else for(s in i)o=e[s]||(e[s]=[]),s==="ease"||o.push({t:parseFloat(t),v:i[s],e:n})},zr=function(t,i,e,r,n){return gt(t)?t.call(i,e,r,n):Pt(t)&&~t.indexOf("random(")?hr(t):t},Sn=bs+"repeat,repeatDelay,yoyo,repeatRefresh,yoyoEase,easeReverse,autoRevert",oa={};ee(Sn+",id,stagger,delay,duration,paused,scrollTrigger",function(a){return oa[a]=1});Sn=Sn.split(",");var St=(function(a){Lo(t,a);function t(e,r,n,s){var o;typeof r=="number"&&(n.duration=r,r=n,n=null),o=a.call(this,s?r:Ar(r))||this;var l=o.vars,u=l.duration,h=l.delay,d=l.immediateRender,p=l.stagger,c=l.overwrite,_=l.keyframes,f=l.defaults,m=l.scrollTrigger,y=r.parent||ht,w=(qt(e)||No(e)?ri(e[0]):"length"in r)?[e]:Me(e),b,v,T,P,x,E,k,C;if(o._targets=w.length?Cs(w):Fr("GSAP target "+e+" not found. https://gsap.com",!de.nullTargetWarn)||[],o._ptLookup=[],o._overwrite=c,_||p||dn(u)||dn(h)){r=o.vars;var F=r.easeReverse||r.yoyoEase;if(b=o.timeline=new Ut({data:"nested",defaults:f||{},targets:y&&y.data==="nested"?y.vars.targets:w}),b.kill(),b.parent=b._dp=ei(o),b._start=0,p||dn(u)||dn(h)){if(P=w.length,k=p&&Zo(p),qe(p))for(x in p)~Sn.indexOf(x)&&(C||(C={}),C[x]=p[x]);for(v=0;v<P;v++)T=yn(r,oa),T.stagger=0,F&&(T.easeReverse=F),C&&or(T,C),E=w[v],T.duration=+zr(u,ei(o),v,E,w),T.delay=(+zr(h,ei(o),v,E,w)||0)-o._delay,!p&&P===1&&T.delay&&(o._delay=h=T.delay,o._start+=h,T.delay=0),b.to(E,T,k?k(v,E,w):0),b._ease=G.none;b.duration()?u=h=0:o.timeline=0}else if(_){Ar(xe(b.vars.defaults,{ease:"none"})),b._ease=Ii(_.ease||r.ease||"none");var O=0,Q,I,K;if(qt(_))_.forEach(function(U){return b.to(w,U,">")}),b.duration();else{T={};for(x in _)x==="ease"||x==="easeEach"||du(x,_[x],T,_.easeEach);for(x in T)for(Q=T[x].sort(function(U,A){return U.t-A.t}),O=0,v=0;v<Q.length;v++)I=Q[v],K={ease:I.e,duration:(I.t-(v?Q[v-1].t:0))/100*u},K[x]=I.v,b.to(w,K,O),O+=K.duration;b.duration()<u&&b.to({},{duration:u-b.duration()})}}u||o.duration(u=b.duration())}else o.timeline=0;return c===!0&&!vs&&(vi=ei(o),ht.killTweensOf(w),vi=0),Ue(y,ei(o),n),r.reversed&&o.reverse(),r.paused&&o.paused(!0),(d||!u&&!_&&o._start===ut(y._time)&&fe(d)&&Hl(ei(o))&&y.data!=="nested")&&(o._tTime=-et,o.render(Math.max(0,-h)||0)),m&&qo(ei(o),m),o}var i=t.prototype;return i.render=function(r,n,s){var o=this._time,l=this._tDur,u=this._dur,h=r<0,d=r>l-et&&!h?l:r<et?0:r,p,c,_,f,m,y,w,b;if(!u)Ul(this,r,n,s);else if(d!==this._tTime||!r||s||!this._initted&&this._tTime||this._startAt&&this._zTime<0!==h||this._lazy){if(p=d,b=this.timeline,this._repeat){if(f=u+this._rDelay,this._repeat<-1&&h)return this.totalTime(f*100+r,n,s);if(p=ut(d%f),d===l?(_=this._repeat,p=u):(m=ut(d/f),_=~~m,_&&_===m?(p=u,_--):p>u&&(p=u)),y=this._yoyo&&_&1,y&&(p=u-p),m=ar(this._tTime,f),p===o&&!s&&this._initted&&_===m)return this._tTime=d,this;_!==m&&this.vars.repeatRefresh&&!y&&!this._lock&&p!==f&&this._initted&&(this._lock=s=1,this.render(ut(f*_),!0).invalidate()._lock=0)}if(!this._initted){if(Go(this,h?r:p,s,n,d))return this._tTime=0,this;if(o!==this._time&&!(s&&this.vars.repeatRefresh&&_!==m))return this;if(u!==this._dur)return this.render(r,n,s)}if(this._rEase){var v=p<o;if(v!==this._inv){var T=v?o:u-o;this._inv=v,this._from&&(this.ratio=1-this.ratio),this._invRatio=this.ratio,this._invTime=o,this._invRecip=T?(v?-1:1)/T:0,this._invScale=v?-this.ratio:1-this.ratio,this._invEase=v?this._rEase:this._ease}this.ratio=w=this._invRatio+this._invScale*this._invEase((p-this._invTime)*this._invRecip)}else this.ratio=w=this._ease(p/u);if(this._from&&(this.ratio=w=1-w),this._tTime=d,this._time=p,!this._act&&this._ts&&(this._act=1,this._lazy=0),!o&&d&&!n&&!m&&(ye(this,"onStart"),this._tTime!==d))return this;for(c=this._pt;c;)c.r(w,c.d),c=c._next;b&&b.render(r<0?r:b._dur*b._ease(p/this._dur),n,s)||this._startAt&&(this._zTime=r),this._onUpdate&&!n&&(h&&ds(this,r,n,s),ye(this,"onUpdate")),this._repeat&&_!==m&&this.vars.onRepeat&&!n&&this.parent&&ye(this,"onRepeat"),(d===this._tDur||!d)&&this._tTime===d&&(h&&!this._onUpdate&&ds(this,r,!0,!0),(r||!u)&&(d===this._tDur&&this._ts>0||!d&&this._ts<0)&&xi(this,1),!n&&!(h&&!o)&&(d||o||y)&&(ye(this,d===l?"onComplete":"onReverseComplete",!0),this._prom&&!(d<l&&this.timeScale()>0)&&this._prom()))}return this},i.targets=function(){return this._targets},i.invalidate=function(r){return(!r||!this.vars.runBackwards)&&(this._startAt=0),this._pt=this._op=this._onUpdate=this._lazy=this.ratio=0,this._ptLookup=[],this.timeline&&this.timeline.invalidate(r),a.prototype.invalidate.call(this,r)},i.resetTo=function(r,n,s,o,l){Yr||ce.wake(),this._ts||this.play();var u=Math.min(this._dur,(this._dp._time-this._start)*this._ts),h;return this._initted||Ds(this,u),h=this._ease(u/this._dur),cu(this,r,n,s,o,h,u,l)?this.resetTo(r,n,s,o,1):(En(this,0),this.parent||Vo(this._dp,this,"_first","_last",this._dp._sort?"_start":0),this.render(0))},i.kill=function(r,n){if(n===void 0&&(n="all"),!r&&(!n||n==="all"))return this._lazy=this._pt=0,this.parent?Rr(this):this.scrollTrigger&&this.scrollTrigger.kill(!!Nt),this;if(this.timeline){var s=this.timeline.totalDuration();return this.timeline.killTweensOf(r,n,vi&&vi.vars.overwrite!==!0)._first||Rr(this),this.parent&&s!==this.timeline.totalDuration()&&lr(this,this._dur*this.timeline._tDur/s,0,1),this}var o=this._targets,l=r?Me(r):o,u=this._ptLookup,h=this._pt,d,p,c,_,f,m,y;if((!n||n==="all")&&Wl(o,l))return n==="all"&&(this._pt=0),Rr(this);for(d=this._op=this._op||[],n!=="all"&&(Pt(n)&&(f={},ee(n,function(w){return f[w]=1}),n=f),n=fu(o,n)),y=o.length;y--;)if(~l.indexOf(o[y])){p=u[y],n==="all"?(d[y]=n,_=p,c={}):(c=d[y]=d[y]||{},_=n);for(f in _)m=p&&p[f],m&&((!("kill"in m.d)||m.d.kill(f)===!0)&&kn(this,m,"_pt"),delete p[f]),c!=="all"&&(c[f]=1)}return this._initted&&!this._pt&&h&&Rr(this),this},t.to=function(r,n){return new t(r,n,arguments[2])},t.from=function(r,n){return Lr(1,arguments)},t.delayedCall=function(r,n,s,o){return new t(n,0,{immediateRender:!1,lazy:!1,overwrite:!1,delay:r,onComplete:n,onReverseComplete:n,onCompleteParams:s,onReverseCompleteParams:s,callbackScope:o})},t.fromTo=function(r,n,s){return Lr(2,arguments)},t.set=function(r,n){return n.duration=0,n.repeatDelay||(n.repeat=0),new t(r,n)},t.killTweensOf=function(r,n,s){return ht.killTweensOf(r,n,s)},t})(Br);xe(St.prototype,{_targets:[],_lazy:0,_startAt:0,_op:0,_onInit:0});ee("staggerTo,staggerFrom,staggerFromTo",function(a){St[a]=function(){var t=new Ut,i=ps.call(arguments,0);return i.splice(a==="staggerFromTo"?5:4,0,0),t[a].apply(t,i)}});var As=function(t,i,e){return t[i]=e},aa=function(t,i,e){return t[i](e)},pu=function(t,i,e,r){return t[i](r.fp,e)},_u=function(t,i,e){return t.setAttribute(i,e)},Mn=function(t,i){return gt(t[i])?aa:bn(t[i])&&t.setAttribute?_u:As},la=function(t,i){return i.set(i.t,i.p,Math.round((i.s+i.c*t)*1e6)/1e6,i)},gu=function(t,i){return i.set(i.t,i.p,!!(i.s+i.c*t),i)},Ls=function(t,i){var e=i._pt,r="";if(!t&&i.b)r=i.b;else if(t===1&&i.e)r=i.e;else{for(;e;)r=e.p+(e.m?e.m(e.s+e.c*t):Math.round((e.s+e.c*t)*1e4)/1e4)+r,e=e._next;r+=i.c}i.set(i.t,i.p,r,i)},zs=function(t,i){for(var e=i._pt;e;)e.r(t,e.d),e=e._next},mu=function(t,i,e,r){for(var n=this._pt,s;n;)s=n._next,n.p===r&&n.modifier(t,i,e),n=s},vu=function(t){for(var i=this._pt,e,r;i;)r=i._next,i.p===t&&!i.op||i.op===t?kn(this,i,"_pt"):i.dep||(e=1),i=r;return!e},yu=function(t,i,e,r){r.mSet(t,i,r.m.call(r.tween,e,r.mt),r)},Ns=function(t){for(var i=t._pt,e,r,n,s;i;){for(e=i._next,r=n;r&&r.pr>i.pr;)r=r._next;(i._prev=r?r._prev:s)?i._prev._next=i:n=i,(i._next=r)?r._prev=i:s=i,i=e}t._pt=n},ie=(function(){function a(i,e,r,n,s,o,l,u,h){this.t=e,this.s=n,this.c=s,this.p=r,this.r=o||la,this.d=l||this,this.set=u||As,this.pr=h||0,this._next=i,i&&(i._prev=this)}var t=a.prototype;return t.modifier=function(e,r,n){this.mSet=this.mSet||this.set,this.set=yu,this.m=e,this.mt=n,this.tween=r},a})();ee(bs+"parent,duration,ease,delay,overwrite,runBackwards,startAt,yoyo,immediateRender,repeat,repeatDelay,data,paused,reversed,lazy,callbackScope,stringFilter,id,yoyoEase,stagger,inherit,repeatRefresh,keyframes,autoRevert,scrollTrigger,easeReverse",function(a){return Ts[a]=1});we.TweenMax=we.TweenLite=St;we.TimelineLite=we.TimelineMax=Ut;ht=new Ut({sortChildren:!1,defaults:Nr,autoRemoveChildren:!0,id:"root",smoothChildTiming:!0});de.stringFilter=Es;var Yi=[],gn={},wu=[],Ao=0,xu=0,ls=function(t){return(gn[t]||wu).map(function(i){return i()})},Wr=function(){var t=Date.now(),i=[];t-Ao>2&&(ls("matchMediaInit"),Yi.forEach(function(e){var r=e.queries,n=e.conditions,s,o,l,u;for(o in r)s=Ve.matchMedia(r[o]).matches,s&&(l=1),s!==n[o]&&(n[o]=s,u=1);u&&(e.revert(),l&&i.push(e))}),ls("matchMediaRevert"),i.forEach(function(e){return e.onMatch(e,function(r){return e.add(null,r)})}),Ao=t,ls("matchMedia"))},ua=(function(){function a(i,e){this.selector=e&&_s(e),this.data=[],this._r=[],this.isReverted=!1,this.id=xu++,i&&this.add(i)}var t=a.prototype;return t.add=function(e,r,n){gt(e)&&(n=r,r=e,e=gt);var s=this,o=function(){var u=at,h=s.selector,d;return u&&u!==s&&u.data.push(s),n&&(s.selector=_s(n)),at=s,d=r.apply(s,arguments),gt(d)&&s._r.push(d),at=u,s.selector=h,s.isReverted=!1,d};return s.last=o,e===gt?o(s,function(l){return s.add(null,l)}):e?s[e]=o:o},t.ignore=function(e){var r=at;at=null,e(this),at=r},t.getTweens=function(){var e=[];return this.data.forEach(function(r){return r instanceof a?e.push.apply(e,r.getTweens()):r instanceof St&&!(r.parent&&r.parent.data==="nested")&&e.push(r)}),e},t.clear=function(){this._r.length=this.data.length=0},t.kill=function(e,r){var n=this;if(e?(function(){for(var o=n.getTweens(),l=n.data.length,u;l--;)u=n.data[l],u.data==="isFlip"&&(u.revert(),u.getChildren(!0,!0,!1).forEach(function(h){return o.splice(o.indexOf(h),1)}));for(o.map(function(h){return{g:h._dur||h._delay||h._sat&&!h._sat.vars.immediateRender?h.globalTime(0):-1/0,t:h}}).sort(function(h,d){return d.g-h.g||-1/0}).forEach(function(h){return h.t.revert(e)}),l=n.data.length;l--;)u=n.data[l],u instanceof Ut?u.data!=="nested"&&(u.scrollTrigger&&u.scrollTrigger.revert(),u.kill()):!(u instanceof St)&&u.revert&&u.revert(e);n._r.forEach(function(h){return h(e,n)}),n.isReverted=!0})():this.data.forEach(function(o){return o.kill&&o.kill()}),this.clear(),r){for(var s=Yi.length;s--;)Yi[s].id===this.id&&Yi.splice(s,1);this._mqs&&this._mqs.forEach(function(o){return o.removeListener?o.removeListener(Wr):o.removeEventListener("change",Wr)}),this._mqs=null}},t.revert=function(e){this.kill(e||{})},a})(),Su=(function(){function a(i){this.contexts=[],this.scope=i,at&&at.data.push(this)}var t=a.prototype;return t.add=function(e,r,n){qe(e)||(e={matches:e});var s=new ua(0,n||this.scope),o=s.conditions={},l,u,h;at&&!s.selector&&(s.selector=at.selector),this.contexts.push(s),r=s.add("onMatch",r),s.queries=e;for(u in e)u==="all"?h=1:(l=Ve.matchMedia(e[u]),l&&(Yi.indexOf(s)<0&&Yi.push(s),(o[u]=l.matches)&&(h=1),l.addListener?l.addListener(Wr):l.addEventListener("change",Wr),(s._mqs||(s._mqs=[])).push(l)));return h&&r(s,function(d){return s.add(null,d)}),this},t.revert=function(e){this.kill(e||{})},t.kill=function(e){this.contexts.forEach(function(r){return r.kill(e,!0)})},a})(),Tn={registerPlugin:function(){for(var t=arguments.length,i=new Array(t),e=0;e<t;e++)i[e]=arguments[e];i.forEach(function(r){return ia(r)})},timeline:function(t){return new Ut(t)},getTweensOf:function(t,i){return ht.getTweensOf(t,i)},getProperty:function(t,i,e,r){Pt(t)&&(t=Me(t)[0]);var n=wi(t||{}).get,s=e?Ho:Xo;return e==="native"&&(e=""),t&&(i?s((he[i]&&he[i].get||n)(t,i,e,r)):function(o,l,u){return s((he[o]&&he[o].get||n)(t,o,l,u))})},quickSetter:function(t,i,e){if(t=Me(t),t.length>1){var r=t.map(function(h){return Gt.quickSetter(h,i,e)}),n=r.length;return function(h){for(var d=n;d--;)r[d](h)}}t=t[0]||{};var s=he[i],o=wi(t),l=o.harness&&(o.harness.aliases||{})[i]||i,u=s?function(h){var d=new s;sr._pt=0,d.init(t,e?h+e:h,sr,0,[t]),d.render(1,d),sr._pt&&zs(1,sr)}:o.set(t,l);return s?u:function(h){return u(t,l,e?h+e:h,o,1)}},quickTo:function(t,i,e){var r,n=Gt.to(t,xe((r={},r[i]="+=0.1",r.paused=!0,r.stagger=0,r),e||{})),s=function(l,u,h){return n.resetTo(i,l,u,h)};return s.tween=n,s},isTweening:function(t){return ht.getTweensOf(t,!0).length>0},defaults:function(t){return t&&t.ease&&(t.ease=Ii(t.ease,Nr.ease)),Eo(Nr,t||{})},config:function(t){return Eo(de,t||{})},registerEffect:function(t){var i=t.name,e=t.effect,r=t.plugins,n=t.defaults,s=t.extendTimeline;(r||"").split(",").forEach(function(o){return o&&!he[o]&&!we[o]&&Fr(i+" effect requires "+o+" plugin.")}),ns[i]=function(o,l,u){return e(Me(o),xe(l||{},n),u)},s&&(Ut.prototype[i]=function(o,l,u){return this.add(ns[i](o,qe(l)?l:(u=l)&&{},this),u)})},registerEase:function(t,i){G[t]=Ii(i)},parseEase:function(t,i){return arguments.length?Ii(t,i):G},getById:function(t){return ht.getById(t)},exportRoot:function(t,i){t===void 0&&(t={});var e=new Ut(t),r,n;for(e.smoothChildTiming=fe(t.smoothChildTiming),ht.remove(e),e._dp=0,e._time=e._tTime=ht._time,r=ht._first;r;)n=r._next,(i||!(!r._dur&&r instanceof St&&r.vars.onComplete===r._targets[0]))&&Ue(e,r,r._start-r._delay),r=n;return Ue(ht,e,0),e},context:function(t,i){return t?new ua(t,i):at},matchMedia:function(t){return new Su(t)},matchMediaRefresh:function(){return Yi.forEach(function(t){var i=t.conditions,e,r;for(r in i)i[r]&&(i[r]=!1,e=1);e&&t.revert()})||Wr()},addEventListener:function(t,i){var e=gn[t]||(gn[t]=[]);~e.indexOf(i)||e.push(i)},removeEventListener:function(t,i){var e=gn[t],r=e&&e.indexOf(i);r>=0&&e.splice(r,1)},utils:{wrap:Jl,wrapYoyo:tu,distribute:Zo,random:jo,snap:$o,normalize:jl,getUnit:Ft,clamp:Ql,splitColor:ra,toArray:Me,selector:_s,mapRange:ta,pipe:Zl,unitize:$l,interpolate:eu,shuffle:Ko},install:Io,effects:ns,ticker:ce,updateRoot:Ut.updateRoot,plugins:he,globalTimeline:ht,core:{PropTween:ie,globals:Yo,Tween:St,Timeline:Ut,Animation:Br,getCache:wi,_removeLinkedListItem:kn,reverting:function(){return Nt},context:function(t){return t&&at&&(at.data.push(t),t._ctx=at),at},suppressOverwrites:function(t){return vs=t}}};ee("to,from,fromTo,delayedCall,set,killTweensOf",function(a){return Tn[a]=St[a]});ce.add(Ut.updateRoot);sr=Tn.to({},{duration:0});var Tu=function(t,i){for(var e=t._pt;e&&e.p!==i&&e.op!==i&&e.fp!==i;)e=e._next;return e},bu=function(t,i){var e=t._targets,r,n,s;for(r in i)for(n=e.length;n--;)s=t._ptLookup[n][r],s&&(s=s.d)&&(s._pt&&(s=Tu(s,r)),s&&s.modifier&&s.modifier(i[r],t,e[n],r))},us=function(t,i){return{name:t,headless:1,rawVars:1,init:function(r,n,s){s._onInit=function(o){var l,u;if(Pt(n)&&(l={},ee(n,function(h){return l[h]=1}),n=l),i){l={};for(u in n)l[u]=i(n[u]);n=l}bu(o,n)}}}},Gt=Tn.registerPlugin({name:"attr",init:function(t,i,e,r,n){var s,o,l;this.tween=e;for(s in i)l=t.getAttribute(s)||"",o=this.add(t,"setAttribute",(l||0)+"",i[s],r,n,0,0,s),o.op=s,o.b=l,this._props.push(s)},render:function(t,i){for(var e=i._pt;e;)Nt?e.set(e.t,e.p,e.b,e):e.r(t,e.d),e=e._next}},{name:"endArray",headless:1,init:function(t,i){for(var e=i.length;e--;)this.add(t,e,t[e]||0,i[e],0,0,0,0,0,1)}},us("roundProps",gs),us("modifiers"),us("snap",$o))||Tn;St.version=Ut.version=Gt.version="3.15.1";Fo=1;ys()&&ur();var Cu=G.Power0,ku=G.Power1,Pu=G.Power2,Eu=G.Power3,Mu=G.Power4,Ou=G.Linear,Ru=G.Quad,Du=G.Cubic,Au=G.Quart,Lu=G.Quint,zu=G.Strong,Nu=G.Elastic,Fu=G.Back,Iu=G.SteppedEase,Yu=G.Bounce,Bu=G.Sine,Wu=G.Expo,Xu=G.Circ;var ha,Ti,fr,Xs,qi,Hu,ca,Hs,Vu=function(){return typeof window<"u"},si={},Ui=180/Math.PI,dr=Math.PI/180,cr=Math.atan2,fa=1e8,Vs=/([A-Z])/g,Uu=/(left|right|width|margin|padding|x)/i,qu=/[\s,\(]\S/,Ge={autoAlpha:"opacity,visibility",scale:"scaleX,scaleY",alpha:"opacity"},Is=function(t,i){return i.set(i.t,i.p,Math.round((i.s+i.c*t)*1e4)/1e4+i.u,i)},Gu=function(t,i){return i.set(i.t,i.p,t===1?i.e:Math.round((i.s+i.c*t)*1e4)/1e4+i.u,i)},Qu=function(t,i){return i.set(i.t,i.p,t?Math.round((i.s+i.c*t)*1e4)/1e4+i.u:i.b,i)},Ku=function(t,i){return i.set(i.t,i.p,t===1?i.e:t?Math.round((i.s+i.c*t)*1e4)/1e4+i.u:i.b,i)},Zu=function(t,i){var e=i.s+i.c*t;i.set(i.t,i.p,~~(e+(e<0?-.5:.5))+i.u,i)},wa=function(t,i){return i.set(i.t,i.p,t?i.e:i.b,i)},xa=function(t,i){return i.set(i.t,i.p,t!==1?i.b:i.e,i)},$u=function(t,i,e){return t.style[i]=e},ju=function(t,i,e){return t.style.setProperty(i,e)},Ju=function(t,i,e){return t._gsap[i]=e},th=function(t,i,e){return t._gsap.scaleX=t._gsap.scaleY=e},eh=function(t,i,e,r,n){var s=t._gsap;s.scaleX=s.scaleY=e,s.renderTransform(n,s)},ih=function(t,i,e,r,n){var s=t._gsap;s[i]=e,s.renderTransform(n,s)},ct="transform",pe=ct+"Origin",rh=function a(t,i){var e=this,r=this.target,n=r.style,s=r._gsap;if(t in si&&n){if(this.tfm=this.tfm||{},t!=="transform")t=Ge[t]||t,~t.indexOf(",")?t.split(",").forEach(function(o){return e.tfm[o]=ni(r,o)}):this.tfm[t]=s.x?s[t]:ni(r,t),t===pe&&(this.tfm.zOrigin=s.zOrigin);else return Ge.transform.split(",").forEach(function(o){return a.call(e,o,i)});if(this.props.indexOf(ct)>=0)return;s.svg&&(this.svgo=r.getAttribute("data-svg-origin"),this.props.push(pe,i,"")),t=ct}(n||i)&&this.props.push(t,i,n[t])},Sa=function(t){t.translate&&(t.removeProperty("translate"),t.removeProperty("scale"),t.removeProperty("rotate"))},nh=function(){var t=this.props,i=this.target,e=i.style,r=i._gsap,n,s;for(n=0;n<t.length;n+=3)t[n+1]?t[n+1]===2?i[t[n]](t[n+2]):i[t[n]]=t[n+2]:t[n+2]?e[t[n]]=t[n+2]:e.removeProperty(t[n].substr(0,2)==="--"?t[n]:t[n].replace(Vs,"-$1").toLowerCase());if(this.tfm){for(s in this.tfm)r[s]=this.tfm[s];r.svg&&(r.renderTransform(),i.setAttribute("data-svg-origin",this.svgo||"")),n=Hs(),(!n||!n.isStart)&&!e[ct]&&(Sa(e),r.zOrigin&&e[pe]&&(e[pe]+=" "+r.zOrigin+"px",r.zOrigin=0,r.renderTransform()),r.uncache=1)}},Ta=function(t,i){var e={target:t,props:[],revert:nh,save:rh};return t._gsap||Gt.core.getCache(t),i&&t.style&&t.nodeType&&i.split(",").forEach(function(r){return e.save(r)}),e},ba,Ys=function(t,i){var e=Ti.createElementNS?Ti.createElementNS((i||"http://www.w3.org/1999/xhtml").replace(/^https/,"http"),t):Ti.createElement(t);return e&&e.style?e:Ti.createElement(t)},Se=function a(t,i,e){var r=getComputedStyle(t);return r[i]||r.getPropertyValue(i.replace(Vs,"-$1").toLowerCase())||r.getPropertyValue(i)||!e&&a(t,pr(i)||i,1)||""},da="O,Moz,ms,Ms,Webkit".split(","),pr=function(t,i,e){var r=i||qi,n=r.style,s=5;if(t in n&&!e)return t;for(t=t.charAt(0).toUpperCase()+t.substr(1);s--&&!(da[s]+t in n););return s<0?null:(s===3?"ms":s>=0?da[s]:"")+t},Bs=function(){Vu()&&window.document&&(ha=window,Ti=ha.document,fr=Ti.documentElement,qi=Ys("div")||{style:{}},Hu=Ys("div"),ct=pr(ct),pe=ct+"Origin",qi.style.cssText="border-width:0;line-height:0;position:absolute;padding:0",ba=!!pr("perspective"),Hs=Gt.core.reverting,Xs=1)},pa=function(t){var i=t.ownerSVGElement,e=Ys("svg",i&&i.getAttribute("xmlns")||"http://www.w3.org/2000/svg"),r=t.cloneNode(!0),n;r.style.display="block",e.appendChild(r),fr.appendChild(e);try{n=r.getBBox()}catch{}return e.removeChild(r),fr.removeChild(e),n},_a=function(t,i){for(var e=i.length;e--;)if(t.hasAttribute(i[e]))return t.getAttribute(i[e])},Ca=function(t){var i,e;try{i=t.getBBox()}catch{i=pa(t),e=1}return i&&(i.width||i.height)||e||(i=pa(t)),i&&!i.width&&!i.x&&!i.y?{x:+_a(t,["x","cx","x1"])||0,y:+_a(t,["y","cy","y1"])||0,width:0,height:0}:i},ka=function(t){return!!(t.getCTM&&(!t.parentNode||t.ownerSVGElement)&&Ca(t))},Ci=function(t,i){if(i){var e=t.style,r;i in si&&i!==pe&&(i=ct),e.removeProperty?(r=i.substr(0,2),(r==="ms"||i.substr(0,6)==="webkit")&&(i="-"+i),e.removeProperty(r==="--"?i:i.replace(Vs,"-$1").toLowerCase())):e.removeAttribute(i)}},bi=function(t,i,e,r,n,s){var o=new ie(t._pt,i,e,0,1,s?xa:wa);return t._pt=o,o.b=r,o.e=n,t._props.push(e),o},ga={deg:1,rad:1,turn:1},sh={grid:1,flex:1},ki=function a(t,i,e,r){var n=parseFloat(e)||0,s=(e+"").trim().substr((n+"").length)||"px",o=qi.style,l=Uu.test(i),u=t.tagName.toLowerCase()==="svg",h=(u?"client":"offset")+(l?"Width":"Height"),d=100,p=r==="px",c=r==="%",_,f,m,y;if(r===s||!n||ga[r]||ga[s])return n;if(s!=="px"&&!p&&(n=a(t,i,e,"px")),y=t.getCTM&&ka(t),(c||s==="%")&&(si[i]||~i.indexOf("adius")))return _=y?t.getBBox()[l?"width":"height"]:t[h],mt(c?n/_*d:n/100*_);if(o[l?"width":"height"]=d+(p?s:r),f=r!=="rem"&&~i.indexOf("adius")||r==="em"&&t.appendChild&&!u?t:t.parentNode,y&&(f=(t.ownerSVGElement||{}).parentNode),(!f||f===Ti||!f.appendChild)&&(f=Ti.body),m=f._gsap,m&&c&&m.width&&l&&m.time===ce.time&&!m.uncache)return mt(n/m.width*d);if(c&&(i==="height"||i==="width")){var w=t.style[i];t.style[i]=d+r,_=t[h],w?t.style[i]=w:Ci(t,i)}else(c||s==="%")&&!sh[Se(f,"display")]&&(o.position=Se(t,"position")),f===t&&(o.position="static"),f.appendChild(qi),_=qi[h],f.removeChild(qi),o.position="absolute";return l&&c&&(m=wi(f),m.time=ce.time,m.width=f[h]),mt(p?_*n/d:_&&n?d/_*n:0)},ni=function(t,i,e,r){var n;return Xs||Bs(),i in Ge&&i!=="transform"&&(i=Ge[i],~i.indexOf(",")&&(i=i.split(",")[0])),si[i]&&i!=="transform"?(n=Ur(t,r),n=i!=="transformOrigin"?n[i]:n.svg?n.origin:Rn(Se(t,pe))+" "+n.zOrigin+"px"):(n=t.style[i],(!n||n==="auto"||r||~(n+"").indexOf("calc("))&&(n=On[i]&&On[i](t,i,e)||Se(t,i)||ks(t,i)||(i==="opacity"?1:0))),e&&!~(n+"").trim().indexOf(" ")?ki(t,i,n,e)+e:n},oh=function(t,i,e,r){if(!e||e==="none"){var n=pr(i,t,1),s=n&&Se(t,n,1);s&&s!==e?(i=n,e=s):i==="borderColor"&&(e=Se(t,"borderTopColor"))}var o=new ie(this._pt,t.style,i,0,1,Ls),l=0,u=0,h,d,p,c,_,f,m,y,w,b,v,T;if(o.b=e,o.e=r,e+="",r+="",r.substring(0,6)==="var(--"&&(r=Se(t,r.substring(4,r.indexOf(")")))),r==="auto"&&(f=t.style[i],t.style[i]=r,r=Se(t,i)||r,f?t.style[i]=f:Ci(t,i)),h=[e,r],Es(h),e=h[0],r=h[1],p=e.match(Bi)||[],T=r.match(Bi)||[],T.length){for(;d=Bi.exec(r);)m=d[0],w=r.substring(l,d.index),_?_=(_+1)%5:(w.substr(-5)==="rgba("||w.substr(-5)==="hsla(")&&(_=1),m!==(f=p[u++]||"")&&(c=parseFloat(f)||0,v=f.substr((c+"").length),m.charAt(1)==="="&&(m=Wi(c,m)+v),y=parseFloat(m),b=m.substr((y+"").length),l=Bi.lastIndex-b.length,b||(b=b||de.units[i]||v,l===r.length&&(r+=b,o.e+=b)),v!==b&&(c=ki(t,i,f,b)||0),o._pt={_next:o._pt,p:w||u===1?w:",",s:c,c:y-c,m:_&&_<4||i==="zIndex"?Math.round:0});o.c=l<r.length?r.substring(l,r.length):""}else o.r=i==="display"&&r==="none"?xa:wa;return xs.test(r)&&(o.e=0),this._pt=o,o},ma={top:"0%",bottom:"100%",left:"0%",right:"100%",center:"50%"},ah=function(t){var i=t.split(" "),e=i[0],r=i[1]||"50%";return(e==="top"||e==="bottom"||r==="left"||r==="right")&&(t=e,e=r,r=t),i[0]=ma[e]||e,i[1]=ma[r]||r,i.join(" ")},lh=function(t,i){if(i.tween&&i.tween._time===i.tween._dur){var e=i.t,r=e.style,n=i.u,s=e._gsap,o,l,u;if(n==="all"||n===!0)r.cssText="",l=1;else for(n=n.split(","),u=n.length;--u>-1;)o=n[u],si[o]&&(l=1,o=o==="transformOrigin"?pe:ct),Ci(e,o);l&&(Ci(e,ct),s&&(s.svg&&e.removeAttribute("transform"),r.scale=r.rotate=r.translate="none",Ur(e,1),s.uncache=1,Sa(r)))}},On={clearProps:function(t,i,e,r,n){if(n.data!=="isFromStart"){var s=t._pt=new ie(t._pt,i,e,0,0,lh);return s.u=r,s.pr=-10,s.tween=n,t._props.push(e),1}}},Vr=[1,0,0,1,0,0],Pa={},Ea=function(t){return t==="matrix(1, 0, 0, 1, 0, 0)"||t==="none"||!t},va=function(t){var i=Se(t,ct);return Ea(i)?Vr:i.substr(7).match(ws).map(mt)},Us=function(t,i){var e=t._gsap||wi(t),r=t.style,n=va(t),s,o,l,u;return e.svg&&t.getAttribute("transform")?(l=t.transform.baseVal.consolidate().matrix,n=[l.a,l.b,l.c,l.d,l.e,l.f],n.join(",")==="1,0,0,1,0,0"?Vr:n):(n===Vr&&!t.offsetParent&&t!==fr&&!e.svg&&(l=r.display,r.display="block",s=t.parentNode,(!s||!t.offsetParent&&!t.getBoundingClientRect().width)&&(u=1,o=t.nextElementSibling,fr.appendChild(t)),n=va(t),l?r.display=l:Ci(t,"display"),u&&(o?s.insertBefore(t,o):s?s.appendChild(t):fr.removeChild(t))),i&&n.length>6?[n[0],n[1],n[4],n[5],n[12],n[13]]:n)},Ws=function(t,i,e,r,n,s){var o=t._gsap,l=n||Us(t,!0),u=o.xOrigin||0,h=o.yOrigin||0,d=o.xOffset||0,p=o.yOffset||0,c=l[0],_=l[1],f=l[2],m=l[3],y=l[4],w=l[5],b=i.split(" "),v=parseFloat(b[0])||0,T=parseFloat(b[1])||0,P,x,E,k;e?l!==Vr&&(x=c*m-_*f)&&(E=v*(m/x)+T*(-f/x)+(f*w-m*y)/x,k=v*(-_/x)+T*(c/x)-(c*w-_*y)/x,v=E,T=k):(P=Ca(t),v=P.x+(~b[0].indexOf("%")?v/100*P.width:v),T=P.y+(~(b[1]||b[0]).indexOf("%")?T/100*P.height:T)),r||r!==!1&&o.smooth?(y=v-u,w=T-h,o.xOffset=d+(y*c+w*f)-y,o.yOffset=p+(y*_+w*m)-w):o.xOffset=o.yOffset=0,o.xOrigin=v,o.yOrigin=T,o.smooth=!!r,o.origin=i,o.originIsAbsolute=!!e,t.style[pe]="0px 0px",s&&(bi(s,o,"xOrigin",u,v),bi(s,o,"yOrigin",h,T),bi(s,o,"xOffset",d,o.xOffset),bi(s,o,"yOffset",p,o.yOffset)),t.setAttribute("data-svg-origin",v+" "+T)},Ur=function(t,i){var e=t._gsap||new Ms(t);if("x"in e&&!i&&!e.uncache)return e;var r=t.style,n=e.scaleX<0,s="px",o="deg",l=getComputedStyle(t),u=Se(t,pe)||"0",h,d,p,c,_,f,m,y,w,b,v,T,P,x,E,k,C,F,O,Q,I,K,U,A,Z,it,g,st,jt,Ae,ft,At;return h=d=p=f=m=y=w=b=v=0,c=_=1,e.svg=!!(t.getCTM&&ka(t)),l.translate&&((l.translate!=="none"||l.scale!=="none"||l.rotate!=="none")&&(r[ct]=(l.translate!=="none"?"translate3d("+(l.translate+" 0 0").split(" ").slice(0,3).join(", ")+") ":"")+(l.rotate!=="none"?"rotate("+l.rotate+") ":"")+(l.scale!=="none"?"scale("+l.scale.split(" ").join(",")+") ":"")+(l[ct]!=="none"?l[ct]:"")),r.scale=r.rotate=r.translate="none"),x=Us(t,e.svg),e.svg&&(e.uncache?(Z=t.getBBox(),u=e.xOrigin-Z.x+"px "+(e.yOrigin-Z.y)+"px",A=""):A=!i&&t.getAttribute("data-svg-origin"),Ws(t,A||u,!!A||e.originIsAbsolute,e.smooth!==!1,x)),T=e.xOrigin||0,P=e.yOrigin||0,x!==Vr&&(F=x[0],O=x[1],Q=x[2],I=x[3],h=K=x[4],d=U=x[5],x.length===6?(c=Math.sqrt(F*F+O*O),_=Math.sqrt(I*I+Q*Q),f=F||O?cr(O,F)*Ui:0,w=Q||I?cr(Q,I)*Ui+f:0,w&&(_*=Math.abs(Math.cos(w*dr))),e.svg&&(h-=T-(T*F+P*Q),d-=P-(T*O+P*I))):(At=x[6],Ae=x[7],g=x[8],st=x[9],jt=x[10],ft=x[11],h=x[12],d=x[13],p=x[14],E=cr(At,jt),m=E*Ui,E&&(k=Math.cos(-E),C=Math.sin(-E),A=K*k+g*C,Z=U*k+st*C,it=At*k+jt*C,g=K*-C+g*k,st=U*-C+st*k,jt=At*-C+jt*k,ft=Ae*-C+ft*k,K=A,U=Z,At=it),E=cr(-Q,jt),y=E*Ui,E&&(k=Math.cos(-E),C=Math.sin(-E),A=F*k-g*C,Z=O*k-st*C,it=Q*k-jt*C,ft=I*C+ft*k,F=A,O=Z,Q=it),E=cr(O,F),f=E*Ui,E&&(k=Math.cos(E),C=Math.sin(E),A=F*k+O*C,Z=K*k+U*C,O=O*k-F*C,U=U*k-K*C,F=A,K=Z),m&&Math.abs(m)+Math.abs(f)>359.9&&(m=f=0,y=180-y),c=mt(Math.sqrt(F*F+O*O+Q*Q)),_=mt(Math.sqrt(U*U+At*At)),E=cr(K,U),w=Math.abs(E)>2e-4?E*Ui:0,v=ft?1/(ft<0?-ft:ft):0),e.svg&&(A=t.getAttribute("transform"),e.forceCSS=t.setAttribute("transform","")||!Ea(Se(t,ct)),A&&t.setAttribute("transform",A))),Math.abs(w)>90&&Math.abs(w)<270&&(n?(c*=-1,w+=f<=0?180:-180,f+=f<=0?180:-180):(_*=-1,w+=w<=0?180:-180)),i=i||e.uncache,e.x=h-((e.xPercent=h&&(!i&&e.xPercent||(Math.round(t.offsetWidth/2)===Math.round(-h)?-50:0)))?t.offsetWidth*e.xPercent/100:0)+s,e.y=d-((e.yPercent=d&&(!i&&e.yPercent||(Math.round(t.offsetHeight/2)===Math.round(-d)?-50:0)))?t.offsetHeight*e.yPercent/100:0)+s,e.z=p+s,e.scaleX=mt(c),e.scaleY=mt(_),e.rotation=mt(f)+o,e.rotationX=mt(m)+o,e.rotationY=mt(y)+o,e.skewX=w+o,e.skewY=b+o,e.transformPerspective=v+s,(e.zOrigin=parseFloat(u.split(" ")[2])||!i&&e.zOrigin||0)&&(r[pe]=Rn(u)),e.xOffset=e.yOffset=0,e.force3D=de.force3D,e.renderTransform=e.svg?hh:ba?Ma:uh,e.uncache=0,e},Rn=function(t){return(t=t.split(" "))[0]+" "+t[1]},Fs=function(t,i,e){var r=Ft(i);return mt(parseFloat(i)+parseFloat(ki(t,"x",e+"px",r)))+r},uh=function(t,i){i.z="0px",i.rotationY=i.rotationX="0deg",i.force3D=0,Ma(t,i)},Hi="0deg",Hr="0px",Vi=") ",Ma=function(t,i){var e=i||this,r=e.xPercent,n=e.yPercent,s=e.x,o=e.y,l=e.z,u=e.rotation,h=e.rotationY,d=e.rotationX,p=e.skewX,c=e.skewY,_=e.scaleX,f=e.scaleY,m=e.transformPerspective,y=e.force3D,w=e.target,b=e.zOrigin,v="",T=y==="auto"&&t&&t!==1||y===!0;if(b&&(d!==Hi||h!==Hi)){var P=parseFloat(h)*dr,x=Math.sin(P),E=Math.cos(P),k;P=parseFloat(d)*dr,k=Math.cos(P),s=Fs(w,s,x*k*-b),o=Fs(w,o,-Math.sin(P)*-b),l=Fs(w,l,E*k*-b+b)}m!==Hr&&(v+="perspective("+m+Vi),(r||n)&&(v+="translate("+r+"%, "+n+"%) "),(T||s!==Hr||o!==Hr||l!==Hr)&&(v+=l!==Hr||T?"translate3d("+s+", "+o+", "+l+") ":"translate("+s+", "+o+Vi),u!==Hi&&(v+="rotate("+u+Vi),h!==Hi&&(v+="rotateY("+h+Vi),d!==Hi&&(v+="rotateX("+d+Vi),(p!==Hi||c!==Hi)&&(v+="skew("+p+", "+c+Vi),(_!==1||f!==1)&&(v+="scale("+_+", "+f+Vi),w.style[ct]=v||"translate(0, 0)"},hh=function(t,i){var e=i||this,r=e.xPercent,n=e.yPercent,s=e.x,o=e.y,l=e.rotation,u=e.skewX,h=e.skewY,d=e.scaleX,p=e.scaleY,c=e.target,_=e.xOrigin,f=e.yOrigin,m=e.xOffset,y=e.yOffset,w=e.forceCSS,b=parseFloat(s),v=parseFloat(o),T,P,x,E,k;l=parseFloat(l),u=parseFloat(u),h=parseFloat(h),h&&(h=parseFloat(h),u+=h,l+=h),l||u?(l*=dr,u*=dr,T=Math.cos(l)*d,P=Math.sin(l)*d,x=Math.sin(l-u)*-p,E=Math.cos(l-u)*p,u&&(h*=dr,k=Math.tan(u-h),k=Math.sqrt(1+k*k),x*=k,E*=k,h&&(k=Math.tan(h),k=Math.sqrt(1+k*k),T*=k,P*=k)),T=mt(T),P=mt(P),x=mt(x),E=mt(E)):(T=d,E=p,P=x=0),(b&&!~(s+"").indexOf("px")||v&&!~(o+"").indexOf("px"))&&(b=ki(c,"x",s,"px"),v=ki(c,"y",o,"px")),(_||f||m||y)&&(b=mt(b+_-(_*T+f*x)+m),v=mt(v+f-(_*P+f*E)+y)),(r||n)&&(k=c.getBBox(),b=mt(b+r/100*k.width),v=mt(v+n/100*k.height)),k="matrix("+T+","+P+","+x+","+E+","+b+","+v+")",c.setAttribute("transform",k),w&&(c.style[ct]=k)},ch=function(t,i,e,r,n){var s=360,o=Pt(n),l=parseFloat(n)*(o&&~n.indexOf("rad")?Ui:1),u=l-r,h=r+u+"deg",d,p;return o&&(d=n.split("_")[1],d==="short"&&(u%=s,u!==u%(s/2)&&(u+=u<0?s:-s)),d==="cw"&&u<0?u=(u+s*fa)%s-~~(u/s)*s:d==="ccw"&&u>0&&(u=(u-s*fa)%s-~~(u/s)*s)),t._pt=p=new ie(t._pt,i,e,r,u,Gu),p.e=h,p.u="deg",t._props.push(e),p},ya=function(t,i){for(var e in i)t[e]=i[e];return t},fh=function(t,i,e){var r=ya({},e._gsap),n="perspective,force3D,transformOrigin,svgOrigin",s=e.style,o,l,u,h,d,p,c,_;r.svg?(u=e.getAttribute("transform"),e.setAttribute("transform",""),s[ct]=i,o=Ur(e,1),Ci(e,ct),e.setAttribute("transform",u)):(u=getComputedStyle(e)[ct],s[ct]=i,o=Ur(e,1),s[ct]=u);for(l in si)u=r[l],h=o[l],u!==h&&n.indexOf(l)<0&&(c=Ft(u),_=Ft(h),d=c!==_?ki(e,l,u,_):parseFloat(u),p=parseFloat(h),t._pt=new ie(t._pt,o,l,d,p-d,Is),t._pt.u=_||0,t._props.push(l));ya(o,r)};ee("padding,margin,Width,Radius",function(a,t){var i="Top",e="Right",r="Bottom",n="Left",s=(t<3?[i,e,r,n]:[i+n,i+e,r+e,r+n]).map(function(o){return t<2?a+o:"border"+o+a});On[t>1?"border"+a:a]=function(o,l,u,h,d){var p,c;if(arguments.length<4)return p=s.map(function(_){return ni(o,_,u)}),c=p.join(" "),c.split(p[0]).length===5?p[0]:c;p=(h+"").split(" "),c={},s.forEach(function(_,f){return c[_]=p[f]=p[f]||p[(f-1)/2|0]}),o.init(l,c,d)}});var qs={name:"css",register:Bs,targetTest:function(t){return t.style&&t.nodeType},init:function(t,i,e,r,n){var s=this._props,o=t.style,l=e.vars.startAt,u,h,d,p,c,_,f,m,y,w,b,v,T,P,x,E,k;Xs||Bs(),this.styles=this.styles||Ta(t),E=this.styles.props,this.tween=e;for(f in i)if(f!=="autoRound"&&(h=i[f],!(he[f]&&Rs(f,i,e,r,t,n)))){if(c=typeof h,_=On[f],c==="function"&&(h=h.call(e,r,t,n),c=typeof h),c==="string"&&~h.indexOf("random(")&&(h=hr(h)),_)_(this,t,f,h,e)&&(x=1);else if(f.substr(0,2)==="--")u=(getComputedStyle(t).getPropertyValue(f)+"").trim(),h+="",ii.lastIndex=0,ii.test(u)||(m=Ft(u),y=Ft(h),y?m!==y&&(u=ki(t,f,u,y)+y):m&&(h+=m)),this.add(o,"setProperty",u,h,r,n,0,0,f),s.push(f),E.push(f,0,o[f]);else if(c!=="undefined"){if(l&&f in l?(u=typeof l[f]=="function"?l[f].call(e,r,t,n):l[f],Pt(u)&&~u.indexOf("random(")&&(u=hr(u)),Ft(u+"")||u==="auto"||(u+=de.units[f]||Ft(ni(t,f))||""),(u+"").charAt(1)==="="&&(u=ni(t,f))):u=ni(t,f),p=parseFloat(u),w=c==="string"&&h.charAt(1)==="="&&h.substr(0,2),w&&(h=h.substr(2)),d=parseFloat(h),f in Ge&&(f==="autoAlpha"&&(p===1&&ni(t,"visibility")==="hidden"&&d&&(p=0),E.push("visibility",0,o.visibility),bi(this,o,"visibility",p?"inherit":"hidden",d?"inherit":"hidden",!d)),f!=="scale"&&f!=="transform"&&(f=Ge[f],~f.indexOf(",")&&(f=f.split(",")[0]))),b=f in si,b){if(this.styles.save(f),k=h,c==="string"&&h.substring(0,6)==="var(--"){if(h=Se(t,h.substring(4,h.indexOf(")"))),h.substring(0,5)==="calc("){var C=t.style.perspective;t.style.perspective=h,h=Se(t,"perspective"),C?t.style.perspective=C:Ci(t,"perspective")}d=parseFloat(h)}if(v||(T=t._gsap,T.renderTransform&&!i.parseTransform||Ur(t,i.parseTransform),P=i.smoothOrigin!==!1&&T.smooth,v=this._pt=new ie(this._pt,o,ct,0,1,T.renderTransform,T,0,-1),v.dep=1),f==="scale")this._pt=new ie(this._pt,T,"scaleY",T.scaleY,(w?Wi(T.scaleY,w+d):d)-T.scaleY||0,Is),this._pt.u=0,s.push("scaleY",f),f+="X";else if(f==="transformOrigin"){E.push(pe,0,o[pe]),h=ah(h),T.svg?Ws(t,h,0,P,0,this):(y=parseFloat(h.split(" ")[2])||0,y!==T.zOrigin&&bi(this,T,"zOrigin",T.zOrigin,y),bi(this,o,f,Rn(u),Rn(h)));continue}else if(f==="svgOrigin"){Ws(t,h,1,P,0,this);continue}else if(f in Pa){ch(this,T,f,p,w?Wi(p,w+h):h);continue}else if(f==="smoothOrigin"){bi(this,T,"smooth",T.smooth,h);continue}else if(f==="force3D"){T[f]=h;continue}else if(f==="transform"){fh(this,h,t);continue}}else f in o||(f=pr(f)||f);if(b||(d||d===0)&&(p||p===0)&&!qu.test(h)&&f in o)m=(u+"").substr((p+"").length),d||(d=0),y=Ft(h)||(f in de.units?de.units[f]:m),m!==y&&(p=ki(t,f,u,y)),this._pt=new ie(this._pt,b?T:o,f,p,(w?Wi(p,w+d):d)-p,!b&&(y==="px"||f==="zIndex")&&i.autoRound!==!1?Zu:Is),this._pt.u=y||0,b&&k!==h?(this._pt.b=u,this._pt.e=k,this._pt.r=Ku):m!==y&&y!=="%"&&(this._pt.b=u,this._pt.r=Qu);else if(f in o)oh.call(this,t,f,u,w?w+h:h);else if(f in t)this.add(t,f,u||t[f],w?w+h:h,r,n);else if(f!=="parseTransform"){Cn(f,h);continue}b||(f in o?E.push(f,0,o[f]):typeof t[f]=="function"?E.push(f,2,t[f]()):E.push(f,1,u||t[f])),s.push(f)}}x&&Ns(this)},render:function(t,i){if(i.tween._time||!Hs())for(var e=i._pt;e;)e.r(t,e.d),e=e._next;else i.styles.revert()},get:ni,aliases:Ge,getSetter:function(t,i,e){var r=Ge[i];return r&&r.indexOf(",")<0&&(i=r),i in si&&i!==pe&&(t._gsap.x||ni(t,"x"))?e&&ca===e?i==="scale"?th:Ju:(ca=e||{})&&(i==="scale"?eh:ih):t.style&&!bn(t.style[i])?$u:~i.indexOf("-")?ju:Mn(t,i)},core:{_removeProperty:Ci,_getMatrix:Us}};Gt.utils.checkPrefix=pr;Gt.core.getStyleSaver=Ta;(function(a,t,i,e){var r=ee(a+","+t+","+i,function(n){si[n]=1});ee(t,function(n){de.units[n]="deg",Pa[n]=1}),Ge[r[13]]=a+","+t,ee(e,function(n){var s=n.split(":");Ge[s[1]]=r[s[0]]})})("x,y,z,scale,scaleX,scaleY,xPercent,yPercent","rotation,rotationX,rotationY,skewX,skewY","transform,transformOrigin,svgOrigin,force3D,smoothOrigin,transformPerspective","0:translateX,1:translateY,2:translateZ,8:rotate,8:rotationZ,8:rotateZ,9:rotateX,10:rotateY");ee("x,y,z,top,right,bottom,left,width,height,fontSize,padding,margin,perspective",function(a){de.units[a]="px"});Gt.registerPlugin(qs);var Pi=Gt.registerPlugin(qs)||Gt,Uh=Pi.core.Tween;function Oa(a,t){for(var i=0;i<t.length;i++){var e=t[i];e.enumerable=e.enumerable||!1,e.configurable=!0,"value"in e&&(e.writable=!0),Object.defineProperty(a,e.key,e)}}function dh(a,t,i){return t&&Oa(a.prototype,t),i&&Oa(a,i),a}var It,Ln,ph,_e,Ei,Mi,gr,Da,Gi,mr,Aa,oi,Ye,La,za=function(){return It||typeof window<"u"&&(It=window.gsap)&&It.registerPlugin&&It},Na=1,_r=[],B=[],Be=[],Gr=Date.now,Gs=function(t,i){return i},_h=function(){var t=mr.core,i=t.bridge||{},e=t._scrollers,r=t._proxies;e.push.apply(e,B),r.push.apply(r,Be),B=e,Be=r,Gs=function(s,o){return i[s](o)}},li=function(t,i){return~Be.indexOf(t)&&Be[Be.indexOf(t)+1][i]},Qr=function(t){return!!~Aa.indexOf(t)},ne=function(t,i,e,r,n){return t.addEventListener(i,e,{passive:r!==!1,capture:!!n})},re=function(t,i,e,r){return t.removeEventListener(i,e,!!r)},Dn="scrollLeft",An="scrollTop",Qs=function(){return oi&&oi.isPressed||B.cache++},zn=function(t,i){var e=function r(n){if(n||n===0){Na&&_e.history.scrollRestoration!=="manual"&&(_e.history.scrollRestoration="manual");var s=oi&&oi.isPressed;n=r.v=Math.round(n)||(oi&&oi.iOS?1:0),t(n),r.cacheID=B.cache,s&&Gs("ss",n)}else(i||B.cache!==r.cacheID||Gs("ref"))&&(r.cacheID=B.cache,r.v=t());return r.v+r.offset};return e.offset=0,t&&e},Qt={s:Dn,p:"left",p2:"Left",os:"right",os2:"Right",d:"width",d2:"Width",a:"x",sc:zn(function(a){return arguments.length?_e.scrollTo(a,bt.sc()):_e.pageXOffset||Ei[Dn]||Mi[Dn]||gr[Dn]||0})},bt={s:An,p:"top",p2:"Top",os:"bottom",os2:"Bottom",d:"height",d2:"Height",a:"y",op:Qt,sc:zn(function(a){return arguments.length?_e.scrollTo(Qt.sc(),a):_e.pageYOffset||Ei[An]||Mi[An]||gr[An]||0})},se=function(t,i){return(i&&i._ctx&&i._ctx.selector||It.utils.toArray)(t)[0]||(typeof t=="string"&&It.config().nullTargetWarn!==!1?console.warn("Element not found:",t):null)},gh=function(t,i){for(var e=i.length;e--;)if(i[e]===t||i[e].contains(t))return!0;return!1},ai=function(t,i){var e=i.s,r=i.sc;Qr(t)&&(t=Ei.scrollingElement||Mi);var n=B.indexOf(t),s=r===bt.sc?1:2;!~n&&(n=B.push(t)-1),B[n+s]||ne(t,"scroll",Qs);var o=B[n+s],l=o||(B[n+s]=zn(li(t,e),!0)||(Qr(t)?r:zn(function(u){return arguments.length?t[e]=u:t[e]})));return l.target=t,o||(l.smooth=It.getProperty(t,"scrollBehavior")==="smooth"),l},Nn=function(t,i,e){var r=t,n=t,s=Gr(),o=s,l=i||50,u=Math.max(500,l*3),h=function(_,f){var m=Gr();f||m-s>l?(n=r,r=_,o=s,s=m):e?r+=_:r=n+(_-n)/(m-o)*(s-o)},d=function(){n=r=e?0:r,o=s=0},p=function(_){var f=o,m=n,y=Gr();return(_||_===0)&&_!==r&&h(_),s===o||y-o>u?0:(r+(e?m:-m))/((e?y:s)-f)*1e3};return{update:h,reset:d,getVelocity:p}},qr=function(t,i){return i&&!t._gsapAllow&&t.cancelable!==!1&&t.preventDefault(),t.changedTouches?t.changedTouches[0]:t},Ra=function(t){var i=Math.max.apply(Math,t),e=Math.min.apply(Math,t);return Math.abs(i)>=Math.abs(e)?i:e},Fa=function(){mr=It.core.globals().ScrollTrigger,mr&&mr.core&&_h()},Ia=function(t){return It=t||za(),!Ln&&It&&typeof document<"u"&&document.body&&(_e=window,Ei=document,Mi=Ei.documentElement,gr=Ei.body,Aa=[_e,Ei,Mi,gr],ph=It.utils.clamp,La=It.core.context||function(){},Gi="onpointerenter"in gr?"pointer":"mouse",Da=vt.isTouch=_e.matchMedia&&_e.matchMedia("(hover: none), (pointer: coarse)").matches?1:"ontouchstart"in _e||navigator.maxTouchPoints>0||navigator.msMaxTouchPoints>0?2:0,Ye=vt.eventTypes=("ontouchstart"in Mi?"touchstart,touchmove,touchcancel,touchend":"onpointerdown"in Mi?"pointerdown,pointermove,pointercancel,pointerup":"mousedown,mousemove,mouseup,mouseup").split(","),setTimeout(function(){return Na=0},500),Ln=1),mr||Fa(),Ln};Qt.op=bt;B.cache=0;var vt=(function(){function a(i){this.init(i)}var t=a.prototype;return t.init=function(e){Ln||Ia(It)||console.warn("Please gsap.registerPlugin(Observer)"),mr||Fa();var r=e.tolerance,n=e.dragMinimum,s=e.type,o=e.target,l=e.lineHeight,u=e.debounce,h=e.preventDefault,d=e.onStop,p=e.onStopDelay,c=e.ignore,_=e.wheelSpeed,f=e.event,m=e.onDragStart,y=e.onDragEnd,w=e.onDrag,b=e.onPress,v=e.onRelease,T=e.onRight,P=e.onLeft,x=e.onUp,E=e.onDown,k=e.onChangeX,C=e.onChangeY,F=e.onChange,O=e.onToggleX,Q=e.onToggleY,I=e.onHover,K=e.onHoverEnd,U=e.onMove,A=e.ignoreCheck,Z=e.isNormalizer,it=e.onGestureStart,g=e.onGestureEnd,st=e.onWheel,jt=e.onEnable,Ae=e.onDisable,ft=e.onClick,At=e.scrollSpeed,Yt=e.capture,dt=e.allowClicks,Jt=e.lockAxis,Bt=e.onLockAxis;this.target=o=se(o)||Mi,this.vars=e,c&&(c=It.utils.toArray(c)),r=r||1e-9,n=n||0,_=_||1,At=At||1,s=s||"wheel,touch,pointer",u=u!==!1,l||(l=parseFloat(_e.getComputedStyle(gr).lineHeight)||22);var ci,Wt,te,$,yt,ue,ge,S=this,me=0,Ze=0,fi=e.passive||!h&&e.passive!==!1,pt=ai(o,Qt),$e=ai(o,bt),di=pt(),Di=$e(),Mt=~s.indexOf("touch")&&!~s.indexOf("pointer")&&Ye[0]==="pointerdown",pi=Qr(o),wt=o.ownerDocument||Ei,Le=[0,0,0],ke=[0,0,0],je=0,kr=function(){return je=Gr()},Tt=function(L,j){return(S.event=L)&&c&&gh(L.target,c)||j&&Mt&&L.pointerType!=="touch"||A&&A(L,j)},hn=function(){S._vx.reset(),S._vy.reset(),Wt.pause(),d&&d(S)},Je=function(){var L=S.deltaX=Ra(Le),j=S.deltaY=Ra(ke),M=Math.abs(L)>=r,z=Math.abs(j)>=r;F&&(M||z)&&F(S,L,j,Le,ke),M&&(T&&S.deltaX>0&&T(S),P&&S.deltaX<0&&P(S),k&&k(S),O&&S.deltaX<0!=me<0&&O(S),me=S.deltaX,Le[0]=Le[1]=Le[2]=0),z&&(E&&S.deltaY>0&&E(S),x&&S.deltaY<0&&x(S),C&&C(S),Q&&S.deltaY<0!=Ze<0&&Q(S),Ze=S.deltaY,ke[0]=ke[1]=ke[2]=0),($||te)&&(U&&U(S),te&&(m&&te===1&&m(S),w&&w(S),te=0),$=!1),ue&&!(ue=!1)&&Bt&&Bt(S),yt&&(st(S),yt=!1),ci=0},ir=function(L,j,M){Le[M]+=L,ke[M]+=j,S._vx.update(L),S._vy.update(j),u?ci||(ci=requestAnimationFrame(Je)):Je()},rr=function(L,j){Jt&&!ge&&(S.axis=ge=Math.abs(L)>Math.abs(j)?"x":"y",ue=!0),ge!=="y"&&(Le[2]+=L,S._vx.update(L,!0)),ge!=="x"&&(ke[2]+=j,S._vy.update(j,!0)),u?ci||(ci=requestAnimationFrame(Je)):Je()},_i=function(L){if(!Tt(L,1)){L=qr(L,h);var j=L.clientX,M=L.clientY,z=j-S.x,D=M-S.y,N=S.isDragging;S.x=j,S.y=M,(N||(z||D)&&(Math.abs(S.startX-j)>=n||Math.abs(S.startY-M)>=n))&&(te||(te=N?2:1),N||(S.isDragging=!0),rr(z,D))}},Ai=S.onPress=function(Y){Tt(Y,1)||Y&&Y.button||(S.axis=ge=null,Wt.pause(),S.isPressed=!0,Y=qr(Y),me=Ze=0,S.startX=S.x=Y.clientX,S.startY=S.y=Y.clientY,S._vx.reset(),S._vy.reset(),ne(Z?o:wt,Ye[1],_i,fi,!0),S.deltaX=S.deltaY=0,b&&b(S))},V=S.onRelease=function(Y){if(!Tt(Y,1)){re(Z?o:wt,Ye[1],_i,!0);var L=!isNaN(S.y-S.startY),j=S.isDragging,M=j&&(Math.abs(S.x-S.startX)>3||Math.abs(S.y-S.startY)>3),z=qr(Y);!M&&L&&(S._vx.reset(),S._vy.reset(),h&&dt&&It.delayedCall(.08,function(){if(Gr()-je>300&&!Y.defaultPrevented){if(Y.target.click)Y.target.click();else if(wt.createEvent){var D=wt.createEvent("MouseEvents");D.initMouseEvent("click",!0,!0,_e,1,z.screenX,z.screenY,z.clientX,z.clientY,!1,!1,!1,!1,0,null),Y.target.dispatchEvent(D)}}})),S.isDragging=S.isGesturing=S.isPressed=!1,d&&j&&!Z&&Wt.restart(!0),te&&Je(),y&&j&&y(S),v&&v(S,M)}},Li=function(L){return L.touches&&L.touches.length>1&&(S.isGesturing=!0)&&it(L,S.isDragging)},ze=function(){return(S.isGesturing=!1)||g(S)},Ne=function(L){if(!Tt(L)){var j=pt(),M=$e();ir((j-di)*At,(M-Di)*At,1),di=j,Di=M,d&&Wt.restart(!0)}},Fe=function(L){if(!Tt(L)){L=qr(L,h),st&&(yt=!0);var j=(L.deltaMode===1?l:L.deltaMode===2?_e.innerHeight:1)*_;ir(L.deltaX*j,L.deltaY*j,0),d&&!Z&&Wt.restart(!0)}},zi=function(L){if(!Tt(L)){var j=L.clientX,M=L.clientY,z=j-S.x,D=M-S.y;S.x=j,S.y=M,$=!0,d&&Wt.restart(!0),(z||D)&&rr(z,D)}},nr=function(L){S.event=L,I(S)},ti=function(L){S.event=L,K(S)},Pr=function(L){return Tt(L)||qr(L,h)&&ft(S)};Wt=S._dc=It.delayedCall(p||.25,hn).pause(),S.deltaX=S.deltaY=0,S._vx=Nn(0,50,!0),S._vy=Nn(0,50,!0),S.scrollX=pt,S.scrollY=$e,S.isDragging=S.isGesturing=S.isPressed=!1,La(this),S.enable=function(Y){return S.isEnabled||(ne(pi?wt:o,"scroll",Qs),s.indexOf("scroll")>=0&&ne(pi?wt:o,"scroll",Ne,fi,Yt),s.indexOf("wheel")>=0&&ne(o,"wheel",Fe,fi,Yt),(s.indexOf("touch")>=0&&Da||s.indexOf("pointer")>=0)&&(ne(o,Ye[0],Ai,fi,Yt),ne(wt,Ye[2],V),ne(wt,Ye[3],V),dt&&ne(o,"click",kr,!0,!0),ft&&ne(o,"click",Pr),it&&ne(wt,"gesturestart",Li),g&&ne(wt,"gestureend",ze),I&&ne(o,Gi+"enter",nr),K&&ne(o,Gi+"leave",ti),U&&ne(o,Gi+"move",zi)),S.isEnabled=!0,S.isDragging=S.isGesturing=S.isPressed=$=te=!1,S._vx.reset(),S._vy.reset(),di=pt(),Di=$e(),Y&&Y.type&&Ai(Y),jt&&jt(S)),S},S.disable=function(){S.isEnabled&&(_r.filter(function(Y){return Y!==S&&Qr(Y.target)}).length||re(pi?wt:o,"scroll",Qs),S.isPressed&&(S._vx.reset(),S._vy.reset(),re(Z?o:wt,Ye[1],_i,!0)),re(pi?wt:o,"scroll",Ne,Yt),re(o,"wheel",Fe,Yt),re(o,Ye[0],Ai,Yt),re(wt,Ye[2],V),re(wt,Ye[3],V),re(o,"click",kr,!0),re(o,"click",Pr),re(wt,"gesturestart",Li),re(wt,"gestureend",ze),re(o,Gi+"enter",nr),re(o,Gi+"leave",ti),re(o,Gi+"move",zi),S.isEnabled=S.isPressed=S.isDragging=!1,Ae&&Ae(S))},S.kill=S.revert=function(){S.disable();var Y=_r.indexOf(S);Y>=0&&_r.splice(Y,1),oi===S&&(oi=0)},_r.push(S),Z&&Qr(o)&&(oi=S),S.enable(f)},dh(a,[{key:"velocityX",get:function(){return this._vx.getVelocity()}},{key:"velocityY",get:function(){return this._vy.getVelocity()}}]),a})();vt.version="3.15.1";vt.create=function(a){return new vt(a)};vt.register=Ia;vt.getAll=function(){return _r.slice()};vt.getById=function(a){return _r.filter(function(t){return t.vars.id===a})[0]};za()&&It.registerPlugin(vt);var R,xr,X,tt,Ce,J,lo,jn,ln,en,Zr,Fn,Kt,es,eo,ae,Ya,Ba,Sr,il,Ks,rl,oe,io,nl,sl,Oi,ro,uo,Tr,ho,Ri,no,Zs,In=1,Zt=Date.now,$s=Zt(),De=0,$r=0,Wa=function(t,i,e){var r=be(t)&&(t.substr(0,6)==="clamp("||t.indexOf("max")>-1);return e["_"+i+"Clamp"]=r,r?t.substr(6,t.length-7):t},Xa=function(t,i){return i&&(!be(t)||t.substr(0,6)!=="clamp(")?"clamp("+t+")":t},mh=function a(){return $r&&requestAnimationFrame(a)},Ha=function(){return es=1},Va=function(){return es=0},Qe=function(t){return t},jr=function(t){return Math.round(t*1e5)/1e5||0},ol=function(){return typeof window<"u"},al=function(){return R||ol()&&(R=window.gsap)&&R.registerPlugin&&R},Ji=function(t){return!!~lo.indexOf(t)},ll=function(t){return(t==="Height"?ho:X["inner"+t])||Ce["client"+t]||J["client"+t]},ul=function(t){return li(t,"getBoundingClientRect")||(Ji(t)?function(){return $n.width=X.innerWidth,$n.height=ho,$n}:function(){return ui(t)})},vh=function(t,i,e){var r=e.d,n=e.d2,s=e.a;return(s=li(t,"getBoundingClientRect"))?function(){return s()[r]}:function(){return(i?ll(n):t["client"+n])||0}},yh=function(t,i){return!i||~Be.indexOf(t)?ul(t):function(){return $n}},Ke=function(t,i){var e=i.s,r=i.d2,n=i.d,s=i.a;return Math.max(0,(e="scroll"+r)&&(s=li(t,e))?s()-ul(t)()[n]:Ji(t)?(Ce[e]||J[e])-ll(r):t[e]-t["offset"+r])},Yn=function(t,i){for(var e=0;e<Sr.length;e+=3)(!i||~i.indexOf(Sr[e+1]))&&t(Sr[e],Sr[e+1],Sr[e+2])},be=function(t){return typeof t=="string"},$t=function(t){return typeof t=="function"},Jr=function(t){return typeof t=="number"},Qi=function(t){return typeof t=="object"},Kr=function(t,i,e){return t&&t.progress(i?0:1)&&e&&t.pause()},vr=function(t,i,e){if(t.enabled){var r=t._ctx?t._ctx.add(function(){return i(t,e)}):i(t,e);r&&r.totalTime&&(t.callbackAnimation=r)}},yr=Math.abs,hl="left",cl="top",co="right",fo="bottom",Zi="width",$i="height",rn="Right",nn="Left",sn="Top",on="Bottom",Ct="padding",Oe="margin",Cr="Width",po="Height",Et="px",Re=function(t){return X.getComputedStyle(t.nodeType===Node.DOCUMENT_NODE?t.scrollingElement:t)},wh=function(t){var i=Re(t).position;t.style.position=i==="absolute"||i==="fixed"?i:"relative"},Ua=function(t,i){for(var e in i)e in t||(t[e]=i[e]);return t},ui=function(t,i){var e=i&&Re(t)[eo]!=="matrix(1, 0, 0, 1, 0, 0)"&&R.to(t,{x:0,y:0,xPercent:0,yPercent:0,rotation:0,rotationX:0,rotationY:0,scale:1,skewX:0,skewY:0}).progress(1),r=t.getBoundingClientRect?t.getBoundingClientRect():t.scrollingElement.getBoundingClientRect();return e&&e.progress(0).kill(),r},Jn=function(t,i){var e=i.d2;return t["offset"+e]||t["client"+e]||0},fl=function(t){var i=[],e=t.labels,r=t.duration(),n;for(n in e)i.push(e[n]/r);return i},xh=function(t){return function(i){return R.utils.snap(fl(t),i)}},_o=function(t){var i=R.utils.snap(t),e=Array.isArray(t)&&t.slice(0).sort(function(r,n){return r-n});return e?function(r,n,s){s===void 0&&(s=.001);var o;if(!n)return i(r);if(n>0){for(r-=s,o=0;o<e.length;o++)if(e[o]>=r)return e[o];return e[o-1]}else for(o=e.length,r+=s;o--;)if(e[o]<=r)return e[o];return e[0]}:function(r,n,s){s===void 0&&(s=.001);var o=i(r);return!n||Math.abs(o-r)<s||o-r<0==n<0?o:i(n<0?r-t:r+t)}},Sh=function(t){return function(i,e){return _o(fl(t))(i,e.direction)}},Bn=function(t,i,e,r){return e.split(",").forEach(function(n){return t(i,n,r)})},Dt=function(t,i,e,r,n){return t.addEventListener(i,e,{passive:!r,capture:!!n})},Rt=function(t,i,e,r){return t.removeEventListener(i,e,!!r)},Wn=function(t,i,e){e=e&&e.wheelHandler,e&&(t(i,"wheel",e),t(i,"touchmove",e))},qa={startColor:"green",endColor:"red",indent:0,fontSize:"16px",fontWeight:"normal"},Xn={toggleActions:"play",anticipatePin:0},ts={top:0,left:0,center:.5,bottom:1,right:1},Gn=function(t,i){if(be(t)){var e=t.indexOf("="),r=~e?+(t.charAt(e-1)+1)*parseFloat(t.substr(e+1)):0;~e&&(t.indexOf("%")>e&&(r*=i/100),t=t.substr(0,e-1)),t=r+(t in ts?ts[t]*i:~t.indexOf("%")?parseFloat(t)*i/100:parseFloat(t)||0)}return t},Hn=function(t,i,e,r,n,s,o,l){var u=n.startColor,h=n.endColor,d=n.fontSize,p=n.indent,c=n.fontWeight,_=tt.createElement("div"),f=Ji(e)||li(e,"pinType")==="fixed",m=t.indexOf("scroller")!==-1,y=f?J:e.tagName==="IFRAME"?e.contentDocument.body:e,w=t.indexOf("start")!==-1,b=w?u:h,v="border-color:"+b+";font-size:"+d+";color:"+b+";font-weight:"+c+";pointer-events:none;white-space:nowrap;font-family:sans-serif,Arial;z-index:1000;padding:4px 8px;border-width:0;border-style:solid;";return v+="position:"+((m||l)&&f?"fixed;":"absolute;"),(m||l||!f)&&(v+=(r===bt?co:fo)+":"+(s+parseFloat(p))+"px;"),o&&(v+="box-sizing:border-box;text-align:left;width:"+o.offsetWidth+"px;"),_._isStart=w,_.setAttribute("class","gsap-marker-"+t+(i?" marker-"+i:"")),_.style.cssText=v,_.innerText=i||i===0?t+"-"+i:t,y.children[0]?y.insertBefore(_,y.children[0]):y.appendChild(_),_._offset=_["offset"+r.op.d2],Qn(_,0,r,w),_},Qn=function(t,i,e,r){var n={display:"block"},s=e[r?"os2":"p2"],o=e[r?"p2":"os2"];t._isFlipped=r,n[e.a+"Percent"]=r?-100:0,n[e.a]=r?"1px":0,n["border"+s+Cr]=1,n["border"+o+Cr]=0,n[e.p]=i+"px",R.set(t,n)},W=[],so={},un,Ga=function(){return Zt()-De>34&&(un||(un=requestAnimationFrame(hi)))},wr=function(){(!oe||!oe.isPressed||oe.startX>J.clientWidth)&&(B.cache++,oe?un||(un=requestAnimationFrame(hi)):hi(),De||er("scrollStart"),De=Zt())},js=function(){sl=X.innerWidth,nl=X.innerHeight},tn=function(t){B.cache++,(t===!0||!Kt&&!rl&&!tt.fullscreenElement&&!tt.webkitFullscreenElement&&(!io||sl!==X.innerWidth||Math.abs(X.innerHeight-nl)>X.innerHeight*.25))&&jn.restart(!0)},tr={},Th=[],dl=function a(){return Rt(H,"scrollEnd",a)||Ki(!0)},er=function(t){return tr[t]&&tr[t].map(function(i){return i()})||Th},Te=[],pl=function(t){for(var i=0;i<Te.length;i+=5)(!t||Te[i+4]&&Te[i+4].query===t)&&(Te[i].style.cssText=Te[i+1],Te[i].getBBox&&Te[i].setAttribute("transform",Te[i+2]||""),Te[i+3].uncache=1)},_l=function(){B.cache++,B.forEach(function(t){return $t(t)&&(t.rec=t())})},go=function(t,i){var e;for(ae=0;ae<W.length;ae++)e=W[ae],e&&(!i||e._ctx===i)&&(t?e.kill(1):e.revert(!0,!0));Ri=!0,i&&pl(i),i||er("revert")},gl=function(t,i){B.cache++,(i||!le)&&B.forEach(function(e){return $t(e)&&e.cacheID++&&(e.rec=0)}),be(t)&&(uo=t,X.history.scrollRestoration!==t&&(X.history.scrollRestoration=t))},le,ji=0,Qa,bh=function(){if(Qa!==ji){var t=Qa=ji;requestAnimationFrame(function(){return t===ji&&Ki(!0)})}},ml=function(){J.appendChild(Tr),ho=!oe&&Tr.offsetHeight||X.innerHeight,J.removeChild(Tr)},Ka=function(t){return ln(".gsap-marker-start, .gsap-marker-end, .gsap-marker-scroller-start, .gsap-marker-scroller-end").forEach(function(i){return i.style.display=t?"none":"block"})},Ki=function(t,i){if(Ce=tt.documentElement,J=tt.body,lo=[X,tt,Ce,J],De&&!t&&!Ri){Dt(H,"scrollEnd",dl);return}ml(),le=H.isRefreshing=!0,Ri||_l();var e=er("refreshInit");il&&H.sort(),i||go(),B.forEach(function(r){$t(r)&&(r.smooth&&(r.target.style.scrollBehavior="auto"),r(0))}),W.slice(0).forEach(function(r){return r.refresh()}),Ri=!1,W.forEach(function(r){if(r._subPinOffset&&r.pin){var n=r.vars.horizontal?"offsetWidth":"offsetHeight",s=r.pin[n];r.revert(!0,1),r.adjustPinSpacing(r.pin[n]-s),r.refresh()}}),no=1,Ka(!0),W.forEach(function(r){var n=Ke(r.scroller,r._dir),s=r.vars.end==="max"||r._endClamp&&r.end>n,o=r._startClamp&&r.start>=n;(s||o)&&r.setPositions(o?n-1:r.start,s?Math.max(o?n:r.start+1,n):r.end,!0)}),Ka(!1),no=0,e.forEach(function(r){return r&&r.render&&r.render(-1)}),B.forEach(function(r){$t(r)&&(r.smooth&&requestAnimationFrame(function(){return r.target.style.scrollBehavior="smooth"}),r.rec&&r(r.rec))}),gl(uo,1),jn.pause(),ji++,le=2,hi(2),W.forEach(function(r){return $t(r.vars.onRefresh)&&r.vars.onRefresh(r)}),le=H.isRefreshing=!1,er("refresh")},oo=0,Kn=1,an,hi=function(t){if(t===2||!le&&!Ri){H.isUpdating=!0,an&&an.update(0);var i=W.length,e=Zt(),r=e-$s>=50,n=i&&W[0].scroll();if(Kn=oo>n?-1:1,le||(oo=n),r&&(De&&!es&&e-De>200&&(De=0,er("scrollEnd")),Zr=$s,$s=e),Kn<0){for(ae=i;ae-- >0;)W[ae]&&W[ae].update(0,r);Kn=1}else for(ae=0;ae<i;ae++)W[ae]&&W[ae].update(0,r);H.isUpdating=!1}un=0},ao=[hl,cl,fo,co,Oe+on,Oe+rn,Oe+sn,Oe+nn,"display","flexShrink","float","zIndex","gridColumnStart","gridColumnEnd","gridRowStart","gridRowEnd","gridArea","justifySelf","alignSelf","placeSelf","order"],Zn=ao.concat([Zi,$i,"boxSizing","max"+Cr,"max"+po,"position",Oe,Ct,Ct+sn,Ct+rn,Ct+on,Ct+nn]),Ch=function(t,i,e){br(e);var r=t._gsap;if(r.spacerIsNative)br(r.spacerState);else if(t._gsap.swappedIn){var n=i.parentNode;n&&(n.insertBefore(t,i),n.removeChild(i))}t._gsap.swappedIn=!1},Js=function(t,i,e,r){if(!t._gsap.swappedIn){for(var n=ao.length,s=i.style,o=t.style,l;n--;)l=ao[n],s[l]=e[l];s.position=e.position==="absolute"?"absolute":"relative",e.display==="inline"&&(s.display="inline-block"),o[fo]=o[co]="auto",s.flexBasis=e.flexBasis||"auto",s.overflow="visible",s.boxSizing="border-box",s[Zi]=Jn(t,Qt)+Et,s[$i]=Jn(t,bt)+Et,s[Ct]=o[Oe]=o[cl]=o[hl]="0",br(r),o[Zi]=o["max"+Cr]=e[Zi],o[$i]=o["max"+po]=e[$i],o[Ct]=e[Ct],t.parentNode!==i&&(t.parentNode.insertBefore(i,t),i.appendChild(t)),t._gsap.swappedIn=!0}},kh=/([A-Z])/g,br=function(t){if(t){var i=t.t.style,e=t.length,r=0,n,s;for((t.t._gsap||R.core.getCache(t.t)).uncache=1;r<e;r+=2)s=t[r+1],n=t[r],s?i[n]=s:i[n]&&i.removeProperty(n.replace(kh,"-$1").toLowerCase())}},Vn=function(t){for(var i=Zn.length,e=t.style,r=[],n=0;n<i;n++)r.push(Zn[n],e[Zn[n]]);return r.t=t,r},Ph=function(t,i,e){for(var r=[],n=t.length,s=e?8:0,o;s<n;s+=2)o=t[s],r.push(o,o in i?i[o]:t[s+1]);return r.t=t.t,r},$n={left:0,top:0},Za=function(t,i,e,r,n,s,o,l,u,h,d,p,c,_){$t(t)&&(t=t(l)),be(t)&&t.substr(0,3)==="max"&&(t=p+(t.charAt(4)==="="?Gn("0"+t.substr(3),e):0));var f=c?c.time():0,m,y,w;if(c&&c.seek(0),isNaN(t)||(t=+t),Jr(t))c&&(t=R.utils.mapRange(c.scrollTrigger.start,c.scrollTrigger.end,0,p,t)),o&&Qn(o,e,r,!0);else{$t(i)&&(i=i(l));var b=(t||"0").split(" "),v,T,P,x;w=se(i,l)||J,v=ui(w)||{},(!v||!v.left&&!v.top)&&Re(w).display==="none"&&(x=w.style.display,w.style.display="block",v=ui(w),x?w.style.display=x:w.style.removeProperty("display")),T=Gn(b[0],v[r.d]),P=Gn(b[1]||"0",e),t=v[r.p]-u[r.p]-h+T+n-P,o&&Qn(o,P,r,e-P<20||o._isStart&&P>20),e-=e-P}if(_&&(l[_]=t||-.001,t<0&&(t=0)),s){var E=t+e,k=s._isStart;m="scroll"+r.d2,Qn(s,E,r,k&&E>20||!k&&(d?Math.max(J[m],Ce[m]):s.parentNode[m])<=E+1),d&&(u=ui(o),d&&(s.style[r.op.p]=u[r.op.p]-r.op.m-s._offset+Et))}return c&&w&&(m=ui(w),c.seek(p),y=ui(w),c._caScrollDist=m[r.p]-y[r.p],t=t/c._caScrollDist*p),c&&c.seek(f),c?t:Math.round(t)},Eh=/(webkit|moz|length|cssText|inset)/i,$a=function(t,i,e,r){if(t.parentNode!==i){var n=t.style,s,o;if(i===J){t._stOrig=n.cssText,o=Re(t);for(s in o)!+s&&!Eh.test(s)&&o[s]&&typeof n[s]=="string"&&s!=="0"&&(n[s]=o[s]);n.top=e,n.left=r}else n.cssText=t._stOrig;R.core.getCache(t).uncache=1,i.appendChild(t)}},vl=function(t,i,e){var r=i,n=r;return function(s){var o=Math.round(t());return o!==r&&o!==n&&Math.abs(o-r)>3&&Math.abs(o-n)>3&&(s=o,e&&e()),n=r,r=Math.round(s),r}},Un=function(t,i,e){var r={};r[i.p]="+="+e,R.set(t,r)},ja=function(t,i){var e=ai(t,i),r="_scroll"+i.p2,n=function s(o,l,u,h,d){var p=s.tween,c=l.onComplete,_={};u=u||e();var f=vl(e,u,function(){p.kill(),s.tween=0});return d=h&&d||0,h=h||o-u,p&&p.kill(),l[r]=o,l.inherit=!1,l.modifiers=_,_[r]=function(){return f(u+h*p.ratio+d*p.ratio*p.ratio)},l.onUpdate=function(){B.cache++,s.tween&&hi()},l.onComplete=function(){s.tween=0,c&&c.call(p)},p=s.tween=R.to(t,l),p};return t[r]=e,e.wheelHandler=function(){return n.tween&&n.tween.kill()&&(n.tween=0)},Dt(t,"wheel",e.wheelHandler),H.isTouch&&Dt(t,"touchmove",e.wheelHandler),n},H=(function(){function a(i,e){xr||a.register(R)||console.warn("Please gsap.registerPlugin(ScrollTrigger)"),ro(this),this.init(i,e)}var t=a.prototype;return t.init=function(e,r){if(this.progress=this.start=0,this.vars&&this.kill(!0,!0),!$r){this.update=this.refresh=this.kill=Qe;return}e=Ua(be(e)||Jr(e)||e.nodeType?{trigger:e}:e,Xn);var n=e,s=n.onUpdate,o=n.toggleClass,l=n.id,u=n.onToggle,h=n.onRefresh,d=n.scrub,p=n.trigger,c=n.pin,_=n.pinSpacing,f=n.invalidateOnRefresh,m=n.anticipatePin,y=n.onScrubComplete,w=n.onSnapComplete,b=n.once,v=n.snap,T=n.pinReparent,P=n.pinSpacer,x=n.containerAnimation,E=n.fastScrollEnd,k=n.preventOverlaps,C=e.horizontal||e.containerAnimation&&e.horizontal!==!1?Qt:bt,F=!d&&d!==0,O=se(e.scroller||X),Q=R.core.getCache(O),I=Ji(O),K=("pinType"in e?e.pinType:li(O,"pinType")||I&&"fixed")==="fixed",U=[e.onEnter,e.onLeave,e.onEnterBack,e.onLeaveBack],A=F&&e.toggleActions.split(" "),Z="markers"in e?e.markers:Xn.markers,it=I?0:parseFloat(Re(O)["border"+C.p2+Cr])||0,g=this,st=e.onRefreshInit&&function(){return e.onRefreshInit(g)},jt=vh(O,I,C),Ae=yh(O,I),ft=0,At=0,Yt=0,dt=ai(O,C),Jt,Bt,ci,Wt,te,$,yt,ue,ge,S,me,Ze,fi,pt,$e,di,Di,Mt,pi,wt,Le,ke,je,kr,Tt,hn,Je,ir,rr,_i,Ai,V,Li,ze,Ne,Fe,zi,nr,ti;if(g._startClamp=g._endClamp=!1,g._dir=C,m*=45,g.scroller=O,g.scroll=x?x.time.bind(x):dt,Wt=dt(),Ri&&dt.rec==null&&(dt.rec=Wt),g.vars=e,r=r||e.animation,"refreshPriority"in e&&(il=1,e.refreshPriority===-9999&&(an=g)),Q.tweenScroll=Q.tweenScroll||{top:ja(O,bt),left:ja(O,Qt)},g.tweenTo=Jt=Q.tweenScroll[C.p],g.scrubDuration=function(M){Li=Jr(M)&&M,Li?V?V.duration(M):V=R.to(r,{ease:"expo",totalProgress:"+=0",inherit:!1,duration:Li,paused:!0,onComplete:function(){return y&&y(g)}}):(V&&V.progress(1).kill(),V=0)},r&&(r.vars.lazy=!1,r._initted&&!g.isReverted||r.vars.immediateRender!==!1&&e.immediateRender!==!1&&r.duration()&&r.render(0,!0,!0),g.animation=r.pause(),r.scrollTrigger=g,g.scrubDuration(d),_i=0,l||(l=r.vars.id)),v&&((!Qi(v)||v.push)&&(v={snapTo:v}),"scrollBehavior"in J.style&&R.set(I?[J,Ce]:O,{scrollBehavior:"auto"}),B.forEach(function(M){return $t(M)&&M.target===(I?tt.scrollingElement||Ce:O)&&(M.smooth=!1)}),ci=$t(v.snapTo)?v.snapTo:v.snapTo==="labels"?xh(r):v.snapTo==="labelsDirectional"?Sh(r):v.directional!==!1?function(M,z){return _o(v.snapTo)(M,Zt()-At<500?0:z.direction)}:R.utils.snap(v.snapTo),ze=v.duration||{min:.1,max:2},ze=Qi(ze)?en(ze.min,ze.max):en(ze,ze),Ne=R.delayedCall(v.delay||Li/2||.1,function(){var M=dt(),z=Zt()-At<500,D=Jt.tween;if((z||Math.abs(g.getVelocity())<10)&&!D&&!es&&ft!==M){var N=(M-$)/pt,Ot=r&&!F?r.totalProgress():N,q=z?0:(Ot-Ai)/(Zt()-Zr)*1e3||0,xt=R.utils.clamp(-N,1-N,yr(q/2)*q/.185),Xt=N+(v.inertia===!1?0:xt),_t,ot,rt=v,Ie=rt.onStart,lt=rt.onInterrupt,ve=rt.onComplete;if(_t=ci(Xt,g),Jr(_t)||(_t=Xt),ot=Math.max(0,Math.round($+_t*pt)),M<=yt&&M>=$&&ot!==M){if(D&&!D._initted&&D.data<=yr(ot-M))return;v.inertia===!1&&(xt=_t-N),Jt(ot,{duration:ze(yr(Math.max(yr(Xt-Ot),yr(_t-Ot))*.185/q/.05||0)),ease:v.ease||"power3",data:yr(ot-M),onInterrupt:function(){return Ne.restart(!0)&&lt&&vr(g,lt)},onComplete:function(){g.update(),ft=dt(),r&&!F&&(V?V.resetTo("totalProgress",_t,r._tTime/r._tDur):r.progress(_t)),_i=Ai=r&&!F?r.totalProgress():g.progress,w&&w(g),ve&&vr(g,ve)}},M,xt*pt,ot-M-xt*pt),Ie&&vr(g,Ie,Jt.tween)}}else g.isActive&&ft!==M&&Ne.restart(!0)}).pause()),l&&(so[l]=g),p=g.trigger=se(p||c!==!0&&c),ti=p&&p._gsap&&p._gsap.stRevert,ti&&(ti=ti(g)),c=c===!0?p:se(c),be(o)&&(o={targets:p,className:o}),c&&(_===!1||_===Oe||(_=!_&&c.parentNode&&c.parentNode.style&&Re(c.parentNode).display==="flex"?!1:Ct),g.pin=c,Bt=R.core.getCache(c),Bt.spacer?$e=Bt.pinState:(P&&(P=se(P),P&&!P.nodeType&&(P=P.current||P.nativeElement),Bt.spacerIsNative=!!P,P&&(Bt.spacerState=Vn(P))),Bt.spacer=Mt=P||tt.createElement("div"),Mt.classList.add("pin-spacer"),l&&Mt.classList.add("pin-spacer-"+l),Bt.pinState=$e=Vn(c)),e.force3D!==!1&&R.set(c,{force3D:!0}),g.spacer=Mt=Bt.spacer,rr=Re(c),kr=rr[_+C.os2],wt=R.getProperty(c),Le=R.quickSetter(c,C.a,Et),Js(c,Mt,rr),Di=Vn(c)),Z){Ze=Qi(Z)?Ua(Z,qa):qa,S=Hn("scroller-start",l,O,C,Ze,0),me=Hn("scroller-end",l,O,C,Ze,0,S),pi=S["offset"+C.op.d2];var Pr=se(li(O,"content")||O);ue=this.markerStart=Hn("start",l,Pr,C,Ze,pi,0,x),ge=this.markerEnd=Hn("end",l,Pr,C,Ze,pi,0,x),x&&(nr=R.quickSetter([ue,ge],C.a,Et)),!K&&!(Be.length&&li(O,"fixedMarkers")===!0)&&(wh(I?J:O),R.set([S,me],{force3D:!0}),hn=R.quickSetter(S,C.a,Et),ir=R.quickSetter(me,C.a,Et))}if(x){var Y=x.vars.onUpdate,L=x.vars.onUpdateParams;x.eventCallback("onUpdate",function(){g.update(0,0,1),Y&&Y.apply(x,L||[])})}if(g.previous=function(){return W[W.indexOf(g)-1]},g.next=function(){return W[W.indexOf(g)+1]},g.revert=function(M,z){if(!z)return g.kill(!0);var D=M!==!1||!g.enabled,N=Kt;D!==g.isReverted&&(D&&(Fe=Math.max(dt(),g.scroll.rec||0),Yt=g.progress,zi=r&&r.progress()),ue&&[ue,ge,S,me].forEach(function(Ot){return Ot.style.display=D?"none":"block"}),D&&(Kt=g,g.update(D)),c&&(!T||!g.isActive)&&(D?Ch(c,Mt,$e):Js(c,Mt,Re(c),Tt)),D||g.update(D),Kt=N,g.isReverted=D)},g.refresh=function(M,z,D,N){if(!((Kt||!g.enabled)&&!z)){if(c&&M&&De){Dt(a,"scrollEnd",dl);return}!le&&st&&st(g),Kt=g,Jt.tween&&!D&&(Jt.tween.kill(),Jt.tween=0),V&&V.pause(),f&&r&&(r.revert({kill:!1}).invalidate(),r.getChildren?r.getChildren(!0,!0,!1).forEach(function(gi){return gi.vars.immediateRender&&gi.render(0,!0,!0)}):r.vars.immediateRender&&r.render(0,!0,!0)),g.isReverted||g.revert(!0,!0),g._subPinOffset=!1;var Ot=jt(),q=Ae(),xt=x?x.duration():Ke(O,C),Xt=pt<=.01||!pt,_t=0,ot=N||0,rt=Qi(D)?D.end:e.end,Ie=e.endTrigger||p,lt=Qi(D)?D.start:e.start||(e.start===0||!p?0:c?"0 0":"0 100%"),ve=g.pinnedContainer=e.pinnedContainer&&se(e.pinnedContainer,g),We=p&&Math.max(0,W.indexOf(g))||0,Lt=We,zt,Ht,Ni,cn,Vt,kt,Xe,is,vo,Er,He,Mr,fn;for(Z&&Qi(D)&&(Mr=R.getProperty(S,C.p),fn=R.getProperty(me,C.p));Lt-- >0;)kt=W[Lt],kt.end||kt.refresh(0,1)||(Kt=g),Xe=kt.pin,Xe&&(Xe===p||Xe===c||Xe===ve)&&!kt.isReverted&&(Er||(Er=[]),Er.unshift(kt),kt.revert(!0,!0)),kt!==W[Lt]&&(We--,Lt--);for($t(lt)&&(lt=lt(g)),lt=Wa(lt,"start",g),$=Za(lt,p,Ot,C,dt(),ue,S,g,q,it,K,xt,x,g._startClamp&&"_startClamp")||(c?-.001:0),$t(rt)&&(rt=rt(g)),be(rt)&&!rt.indexOf("+=")&&(~rt.indexOf(" ")?rt=(be(lt)?lt.split(" ")[0]:"")+rt:(_t=Gn(rt.substr(2),Ot),rt=be(lt)?lt:(x?R.utils.mapRange(0,x.duration(),x.scrollTrigger.start,x.scrollTrigger.end,$):$)+_t,Ie=p)),rt=Wa(rt,"end",g),yt=Math.max($,Za(rt||(Ie?"100% 0":xt),Ie,Ot,C,dt()+_t,ge,me,g,q,it,K,xt,x,g._endClamp&&"_endClamp"))||-.001,_t=0,Lt=We;Lt--;)kt=W[Lt]||{},Xe=kt.pin,Xe&&kt.start-kt._pinPush<=$&&!x&&kt.end>0&&(zt=kt.end-(g._startClamp?Math.max(0,kt.start):kt.start),(Xe===p&&kt.start-kt._pinPush<$||Xe===ve)&&isNaN(lt)&&(_t+=zt*(1-kt.progress)),Xe===c&&(ot+=zt));if($+=_t,yt+=_t,g._startClamp&&(g._startClamp+=_t),g._endClamp&&!le&&(g._endClamp=yt||-.001,yt=Math.min(yt,Ke(O,C))),pt=yt-$||($-=.01)&&.001,Xt&&(Yt=R.utils.clamp(0,1,R.utils.normalize($,yt,Fe))),g._pinPush=ot,ue&&_t&&(zt={},zt[C.a]="+="+_t,ve&&(zt[C.p]="-="+dt()),R.set([ue,ge],zt)),c&&!(no&&g.end>=Ke(O,C)))zt=Re(c),cn=C===bt,Ni=dt(),ke=parseFloat(wt(C.a))+ot,!xt&&yt>1&&(He=(I?tt.scrollingElement||Ce:O).style,He={style:He,value:He["overflow"+C.a.toUpperCase()]},I&&Re(J)["overflow"+C.a.toUpperCase()]!=="scroll"&&(He.style["overflow"+C.a.toUpperCase()]="scroll")),Js(c,Mt,zt),Di=Vn(c),Ht=ui(c,!0),is=K&&ai(O,cn?Qt:bt)(),_?(Tt=[_+C.os2,pt+ot+Et],Tt.t=Mt,Lt=_===Ct?Jn(c,C)+pt+ot:0,Lt&&(Tt.push(C.d,Lt+Et),Mt.style.flexBasis!=="auto"&&(Mt.style.flexBasis=Lt+Et)),br(Tt),ve&&W.forEach(function(gi){gi.pin===ve&&gi.vars.pinSpacing!==!1&&(gi._subPinOffset=!0)}),K&&dt(Fe)):(Lt=Jn(c,C),Lt&&Mt.style.flexBasis!=="auto"&&(Mt.style.flexBasis=Lt+Et)),K&&(Vt={top:Ht.top+(cn?Ni-$:is)+Et,left:Ht.left+(cn?is:Ni-$)+Et,boxSizing:"border-box",position:"fixed"},Vt[Zi]=Vt["max"+Cr]=Math.ceil(Ht.width)+Et,Vt[$i]=Vt["max"+po]=Math.ceil(Ht.height)+Et,Vt[Oe]=Vt[Oe+sn]=Vt[Oe+rn]=Vt[Oe+on]=Vt[Oe+nn]="0",Vt[Ct]=zt[Ct],Vt[Ct+sn]=zt[Ct+sn],Vt[Ct+rn]=zt[Ct+rn],Vt[Ct+on]=zt[Ct+on],Vt[Ct+nn]=zt[Ct+nn],di=Ph($e,Vt,T),le&&dt(0)),r?(vo=r._initted,Ks(1),r.render(r.duration(),!0,!0),je=wt(C.a)-ke+pt+ot,Je=Math.abs(pt-je)>1,K&&Je&&di.splice(di.length-2,2),r.render(0,!0,!0),vo||r.invalidate(!0),r.parent||r.totalTime(r.totalTime()),Ks(0)):je=pt,He&&(He.value?He.style["overflow"+C.a.toUpperCase()]=He.value:He.style.removeProperty("overflow-"+C.a));else if(p&&dt()&&!x)for(Ht=p.parentNode;Ht&&Ht!==J;)Ht._pinOffset&&($-=Ht._pinOffset,yt-=Ht._pinOffset),Ht=Ht.parentNode;Er&&Er.forEach(function(gi){return gi.revert(!1,!0)}),g.start=$,g.end=yt,Wt=te=le?Fe:dt(),!x&&!le&&!Ri&&(Wt<Fe&&dt(Fe),g.scroll.rec=0),g.revert(!1,!0),At=Zt(),Ne&&(ft=-1,Ne.restart(!0)),Kt=0,r&&F&&(r._initted||zi)&&r.progress()!==zi&&r.progress(zi||0,!0).render(r.time(),!0,!0),(Xt||Yt!==g.progress||x||f||r&&!r._initted)&&(r&&!F&&(r._initted||Yt||r.vars.immediateRender!==!1)&&r.totalProgress(x&&$<-.001&&!Yt?R.utils.normalize($,yt,0):Yt,!0),g.progress=Xt||(Wt-$)/pt===Yt?0:Yt),c&&_&&(Mt._pinOffset=Math.round(g.progress*je)),V&&V.invalidate(),isNaN(Mr)||(Mr-=R.getProperty(S,C.p),fn-=R.getProperty(me,C.p),Un(S,C,Mr),Un(ue,C,Mr-(N||0)),Un(me,C,fn),Un(ge,C,fn-(N||0))),Xt&&!le&&g.update(),h&&!le&&!fi&&(fi=!0,h(g),fi=!1)}},g.getVelocity=function(){return(dt()-te)/(Zt()-Zr)*1e3||0},g.endAnimation=function(){Kr(g.callbackAnimation),r&&(V?V.progress(1):r.paused()?F||Kr(r,g.direction<0,1):Kr(r,r.reversed()))},g.labelToScroll=function(M){return r&&r.labels&&($||g.refresh()||$)+r.labels[M]/r.duration()*pt||0},g.getTrailing=function(M){var z=W.indexOf(g),D=g.direction>0?W.slice(0,z).reverse():W.slice(z+1);return(be(M)?D.filter(function(N){return N.vars.preventOverlaps===M}):D).filter(function(N){return g.direction>0?N.end<=$:N.start>=yt})},g.update=function(M,z,D){if(!(x&&!D&&!M)){var N=le===!0?Fe:g.scroll(),Ot=M?0:(N-$)/pt,q=Ot<0?0:Ot>1?1:Ot||0,xt=g.progress,Xt,_t,ot,rt,Ie,lt,ve,We;if(z&&(te=Wt,Wt=x?dt():N,v&&(Ai=_i,_i=r&&!F?r.totalProgress():q)),m&&c&&!Kt&&!In&&De&&(!q&&$<N+(N-te)/(Zt()-Zr)*m?q=1e-4:q===1&&yt>N+(N-te)/(Zt()-Zr)*m&&(q=.9999)),q!==xt&&g.enabled){if(Xt=g.isActive=!!q&&q<1,_t=!!xt&&xt<1,lt=Xt!==_t,Ie=lt||!!q!=!!xt,g.direction=q>xt?1:-1,g.progress=q,Ie&&!Kt&&(ot=q&&!xt?0:q===1?1:xt===1?2:3,F&&(rt=!lt&&A[ot+1]!=="none"&&A[ot+1]||A[ot],We=r&&(rt==="complete"||rt==="reset"||rt in r))),k&&(lt||We)&&(We||d||!r)&&($t(k)?k(g):g.getTrailing(k).forEach(function(Ni){return Ni.endAnimation()})),F||(V&&!Kt&&!In?(V._dp._time-V._start!==V._time&&V.render(V._dp._time-V._start),V.resetTo?V.resetTo("totalProgress",q,r._tTime/r._tDur):(V.vars.totalProgress=q,V.invalidate().restart())):r&&r.totalProgress(q,!!(Kt&&(At||M)))),c){if(M&&_&&(Mt.style[_+C.os2]=kr),!K)Le(jr(ke+je*q));else if(Ie){if(ve=!M&&q>xt&&yt+1>N&&N+1>=Ke(O,C),T)if(!M&&(Xt||ve)){var Lt=ui(c,!0),zt=N-$;$a(c,J,Lt.top+(C===bt?zt:0)+Et,Lt.left+(C===bt?0:zt)+Et)}else $a(c,Mt);br(Xt||ve?di:Di),Je&&q<1&&Xt||Le(ke+(q===1&&!ve?je:0))}}v&&!Jt.tween&&!Kt&&!In&&Ne.restart(!0),o&&(lt||b&&q&&(q<1||!Zs))&&ln(o.targets).forEach(function(Ni){return Ni.classList[Xt||b?"add":"remove"](o.className)}),s&&!F&&!M&&s(g),Ie&&!Kt?(F&&(We&&(rt==="complete"?r.pause().totalProgress(1):rt==="reset"?r.restart(!0).pause():rt==="restart"?r.restart(!0):r[rt]()),s&&s(g)),(lt||!Zs)&&(u&&lt&&vr(g,u),U[ot]&&vr(g,U[ot]),b&&(q===1?g.kill(!1,1):U[ot]=0),lt||(ot=q===1?1:3,U[ot]&&vr(g,U[ot]))),E&&!Xt&&Math.abs(g.getVelocity())>(Jr(E)?E:2500)&&(Kr(g.callbackAnimation),V?V.progress(1):Kr(r,rt==="reverse"?1:!q,1))):F&&s&&!Kt&&s(g)}if(ir){var Ht=x?N/x.duration()*(x._caScrollDist||0):N;hn(Ht+(S._isFlipped?1:0)),ir(Ht)}nr&&nr(-N/x.duration()*(x._caScrollDist||0))}},g.enable=function(M,z){g.enabled||(g.enabled=!0,Dt(O,"resize",tn),I||Dt(O,"scroll",wr),st&&Dt(a,"refreshInit",st),M!==!1&&(g.progress=Yt=0,Wt=te=ft=dt()),z!==!1&&g.refresh())},g.getTween=function(M){return M&&Jt?Jt.tween:V},g.setPositions=function(M,z,D,N){if(x){var Ot=x.scrollTrigger,q=x.duration(),xt=Ot.end-Ot.start;M=Ot.start+xt*M/q,z=Ot.start+xt*z/q}g.refresh(!1,!1,{start:Xa(M,D&&!!g._startClamp),end:Xa(z,D&&!!g._endClamp)},N),g.update()},g.adjustPinSpacing=function(M){if(Tt&&M){var z=Tt.indexOf(C.d)+1;Tt[z]=parseFloat(Tt[z])+M+Et,Tt[1]=parseFloat(Tt[1])+M+Et,br(Tt)}},g.disable=function(M,z){if(M!==!1&&g.revert(!0,!0),g.enabled&&(g.enabled=g.isActive=!1,z||V&&V.pause(),Fe=0,Bt&&(Bt.uncache=1),st&&Rt(a,"refreshInit",st),Ne&&(Ne.pause(),Jt.tween&&Jt.tween.kill()&&(Jt.tween=0)),!I)){for(var D=W.length;D--;)if(W[D].scroller===O&&W[D]!==g)return;Rt(O,"resize",tn),I||Rt(O,"scroll",wr)}},g.kill=function(M,z){g.disable(M,z),V&&!z&&V.kill(),l&&delete so[l];var D=W.indexOf(g);D>=0&&W.splice(D,1),D===ae&&Kn>0&&ae--,D=0,W.forEach(function(N){return N.scroller===g.scroller&&(D=1)}),D||le||Ri||(g.scroll.rec=0),r&&(r.scrollTrigger=null,M&&r.revert({kill:!1}),z||r.kill()),ue&&[ue,ge,S,me].forEach(function(N){return N.parentNode&&N.parentNode.removeChild(N)}),an===g&&(an=0),c&&(Bt&&(Bt.uncache=1),D=0,W.forEach(function(N){return N.pin===c&&D++}),D||(Bt.spacer=0)),e.onKill&&e.onKill(g)},W.push(g),g.enable(!1,!1),ti&&ti(g),r&&r.add&&!pt){var j=g.update;g.update=function(){g.update=j,B.cache++,$||yt||g.refresh()},R.delayedCall(.01,g.update),pt=.01,$=yt=0}else g.refresh();c&&bh()},a.register=function(e){return xr||(R=e||al(),ol()&&window.document&&a.enable(),xr=$r),xr},a.defaults=function(e){if(e)for(var r in e)Xn[r]=e[r];return Xn},a.disable=function(e,r){$r=0,W.forEach(function(s){return s[r?"kill":"disable"](e)}),Rt(X,"wheel",wr),Rt(tt,"scroll",wr),clearInterval(Fn),Rt(tt,"touchcancel",Qe),Rt(J,"touchstart",Qe),Bn(Rt,tt,"pointerdown,touchstart,mousedown",Ha),Bn(Rt,tt,"pointerup,touchend,mouseup",Va),jn.kill(),Yn(Rt);for(var n=0;n<B.length;n+=3)Wn(Rt,B[n],B[n+1]),Wn(Rt,B[n],B[n+2])},a.enable=function(){if(X=window,tt=document,Ce=tt.documentElement,J=tt.body,R){if(ln=R.utils.toArray,en=R.utils.clamp,ro=R.core.context||Qe,Ks=R.core.suppressOverwrites||Qe,uo=X.history.scrollRestoration||"auto",oo=X.pageYOffset||0,R.core.globals("ScrollTrigger",a),J){$r=1,Tr=document.createElement("div"),Tr.style.height="100vh",Tr.style.position="absolute",ml(),mh(),vt.register(R),a.isTouch=vt.isTouch,Oi=vt.isTouch&&/(iPad|iPhone|iPod|Mac)/g.test(navigator.userAgent),io=vt.isTouch===1,Dt(X,"wheel",wr),lo=[X,tt,Ce,J],R.matchMedia?(a.matchMedia=function(h){var d=R.matchMedia(),p;for(p in h)d.add(p,h[p]);return d},R.addEventListener("matchMediaInit",function(){_l(),go()}),R.addEventListener("matchMediaRevert",function(){return pl()}),R.addEventListener("matchMedia",function(){Ki(0,1),er("matchMedia")}),R.matchMedia().add("(orientation: portrait)",function(){return js(),js})):console.warn("Requires GSAP 3.11.0 or later"),js(),Dt(tt,"scroll",wr);var e=J.hasAttribute("style"),r=J.style,n=r.borderTopStyle,s=R.core.Animation.prototype,o,l;for(s.revert||Object.defineProperty(s,"revert",{value:function(){return this.time(-.01,!0)}}),r.borderTopStyle="solid",o=ui(J),bt.m=Math.round(o.top+bt.sc())||0,Qt.m=Math.round(o.left+Qt.sc())||0,n?r.borderTopStyle=n:r.removeProperty("border-top-style"),e||(J.setAttribute("style",""),J.removeAttribute("style")),Fn=setInterval(Ga,250),R.delayedCall(.5,function(){return In=0}),Dt(tt,"touchcancel",Qe),Dt(J,"touchstart",Qe),Bn(Dt,tt,"pointerdown,touchstart,mousedown",Ha),Bn(Dt,tt,"pointerup,touchend,mouseup",Va),eo=R.utils.checkPrefix("transform"),Zn.push(eo),xr=Zt(),jn=R.delayedCall(.2,Ki).pause(),Sr=[tt,"visibilitychange",function(){var h=X.innerWidth,d=X.innerHeight;tt.hidden?(Ya=h,Ba=d):(Ya!==h||Ba!==d)&&tn()},tt,"DOMContentLoaded",Ki,X,"load",Ki,X,"resize",tn],Yn(Dt),W.forEach(function(h){return h.enable(0,1)}),l=0;l<B.length;l+=3)Wn(Rt,B[l],B[l+1]),Wn(Rt,B[l],B[l+2])}else if(tt){var u=function h(){a.enable(),tt.removeEventListener("DOMContentLoaded",h)};tt.addEventListener("DOMContentLoaded",u)}}},a.config=function(e){"limitCallbacks"in e&&(Zs=!!e.limitCallbacks);var r=e.syncInterval;r&&clearInterval(Fn)||(Fn=r)&&setInterval(Ga,r),"ignoreMobileResize"in e&&(io=a.isTouch===1&&e.ignoreMobileResize),"autoRefreshEvents"in e&&(Yn(Rt)||Yn(Dt,e.autoRefreshEvents||"none"),rl=(e.autoRefreshEvents+"").indexOf("resize")===-1)},a.scrollerProxy=function(e,r){var n=se(e),s=B.indexOf(n),o=Ji(n);~s&&B.splice(s,o?6:2),r&&(o?Be.unshift(X,r,J,r,Ce,r):Be.unshift(n,r))},a.clearMatchMedia=function(e){W.forEach(function(r){return r._ctx&&r._ctx.query===e&&r._ctx.kill(!0,!0)})},a.isInViewport=function(e,r,n){var s=(be(e)?se(e):e).getBoundingClientRect(),o=s[n?Zi:$i]*r||0;return n?s.right-o>0&&s.left+o<X.innerWidth:s.bottom-o>0&&s.top+o<X.innerHeight},a.positionInViewport=function(e,r,n){be(e)&&(e=se(e));var s=e.getBoundingClientRect(),o=s[n?Zi:$i],l=r==null?o/2:r in ts?ts[r]*o:~r.indexOf("%")?parseFloat(r)*o/100:parseFloat(r)||0;return n?(s.left+l)/X.innerWidth:(s.top+l)/X.innerHeight},a.killAll=function(e){if(W.slice(0).forEach(function(n){return n.vars.id!=="ScrollSmoother"&&n.kill()}),e!==!0){var r=tr.killAll||[];tr={},r.forEach(function(n){return n()})}},a})();H.version="3.15.1";H.saveStyles=function(a){return a?ln(a).forEach(function(t){if(t&&t.style){var i=Te.indexOf(t);i>=0&&Te.splice(i,5),Te.push(t,t.style.cssText,t.getBBox&&t.getAttribute("transform"),R.core.getCache(t),ro())}}):Te};H.revert=function(a,t){return go(!a,t)};H.create=function(a,t){return new H(a,t)};H.refresh=function(a){return a?tn(!0):(xr||H.register())&&Ki(!0)};H.update=function(a){return++B.cache&&hi(a===!0?2:0)};H.clearScrollMemory=gl;H.maxScroll=function(a,t){return Ke(a,t?Qt:bt)};H.getScrollFunc=function(a,t){return ai(se(a),t?Qt:bt)};H.getById=function(a){return so[a]};H.getAll=function(){return W.filter(function(a){return a.vars.id!=="ScrollSmoother"})};H.isScrolling=function(){return!!De};H.snapDirectional=_o;H.addEventListener=function(a,t){var i=tr[a]||(tr[a]=[]);~i.indexOf(t)||i.push(t)};H.removeEventListener=function(a,t){var i=tr[a],e=i&&i.indexOf(t);e>=0&&i.splice(e,1)};H.batch=function(a,t){var i=[],e={},r=t.interval||.016,n=t.batchMax||1e9,s=function(u,h){var d=[],p=[],c=R.delayedCall(r,function(){h(d,p),d=[],p=[]}).pause();return function(_){d.length||c.restart(!0),d.push(_.trigger),p.push(_),n<=d.length&&c.progress(1)}},o;for(o in t)e[o]=o.substr(0,2)==="on"&&$t(t[o])&&o!=="onRefreshInit"?s(o,t[o]):t[o];return $t(n)&&(n=n(),Dt(H,"refresh",function(){return n=t.batchMax()})),ln(a).forEach(function(l){var u={};for(o in e)u[o]=e[o];u.trigger=l,i.push(H.create(u))}),i};var Ja=function(t,i,e,r){return i>r?t(r):i<0&&t(0),e>r?(r-i)/(e-i):e<0?i/(i-e):1},to=function a(t,i){i===!0?t.style.removeProperty("touch-action"):t.style.touchAction=i===!0?"auto":i?"pan-"+i+(vt.isTouch?" pinch-zoom":""):"none",t===Ce&&a(J,i)},qn={auto:1,scroll:1},Mh=function(t){var i=t.event,e=t.target,r=t.axis,n=(i.changedTouches?i.changedTouches[0]:i).target,s=n._gsap||R.core.getCache(n),o=Zt(),l;if(!s._isScrollT||o-s._isScrollT>2e3){for(;n&&n!==J&&(n.scrollHeight<=n.clientHeight&&n.scrollWidth<=n.clientWidth||!(qn[(l=Re(n)).overflowY]||qn[l.overflowX]));)n=n.parentNode;s._isScroll=n&&n!==e&&!Ji(n)&&(qn[(l=Re(n)).overflowY]||qn[l.overflowX]),s._isScrollT=o}(s._isScroll||r==="x")&&(i.stopPropagation(),i._gsapAllow=!0)},yl=function(t,i,e,r){return vt.create({target:t,capture:!0,debounce:!1,lockAxis:!0,type:i,onWheel:r=r&&Mh,onPress:r,onDrag:r,onScroll:r,onEnable:function(){return e&&Dt(tt,vt.eventTypes[0],el,!1,!0)},onDisable:function(){return Rt(tt,vt.eventTypes[0],el,!0)}})},Oh=/(input|label|select|textarea)/i,tl,el=function(t){var i=Oh.test(t.target.tagName);(i||tl)&&(t._gsapAllow=!0,tl=i)},Rh=function(t){Qi(t)||(t={}),t.preventDefault=t.isNormalizer=t.allowClicks=!0,t.type||(t.type="wheel,touch"),t.debounce=!!t.debounce,t.id=t.id||"normalizer";var i=t,e=i.normalizeScrollX,r=i.momentum,n=i.allowNestedScroll,s=i.onRelease,o,l,u=se(t.target)||Ce,h=R.core.globals().ScrollSmoother,d=h&&h.get(),p=Oi&&(t.content&&se(t.content)||d&&t.content!==!1&&!d.smooth()&&d.content()),c=ai(u,bt),_=ai(u,Qt),f=1,m=(vt.isTouch&&X.visualViewport?X.visualViewport.scale*X.visualViewport.width:X.outerWidth)/X.innerWidth,y=0,w=$t(r)?function(){return r(o)}:function(){return r||2.8},b,v,T=yl(u,t.type,!0,n),P=function(){return v=!1},x=Qe,E=Qe,k=function(){l=Ke(u,bt),E=en(Oi?1:0,l),e&&(x=en(0,Ke(u,Qt))),b=ji},C=function(){p._gsap.y=jr(parseFloat(p._gsap.y)+c.offset)+"px",p.style.transform="matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, "+parseFloat(p._gsap.y)+", 0, 1)",c.offset=c.cacheID=0},F=function(){if(v){requestAnimationFrame(P);var Z=jr(o.deltaY/2),it=E(c.v-Z);if(p&&it!==c.v+c.offset){c.offset=it-c.v;var g=jr((parseFloat(p&&p._gsap.y)||0)-c.offset);p.style.transform="matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, "+g+", 0, 1)",p._gsap.y=g+"px",c.cacheID=B.cache,hi()}return!0}c.offset&&C(),v=!0},O,Q,I,K,U=function(){k(),O.isActive()&&O.vars.scrollY>l&&(c()>l?O.progress(1)&&c(l):O.resetTo("scrollY",l))};return p&&R.set(p,{y:"+=0"}),t.ignoreCheck=function(A){return Oi&&A.type==="touchmove"&&F(A)||f>1.05&&A.type!=="touchstart"||o.isGesturing||A.touches&&A.touches.length>1},t.onPress=function(){v=!1;var A=f;f=jr((X.visualViewport&&X.visualViewport.scale||1)/m),O.pause(),A!==f&&to(u,f>1.01?!0:e?!1:"x"),Q=_(),I=c(),k(),b=ji},t.onRelease=t.onGestureStart=function(A,Z){if(c.offset&&C(),!Z)K.restart(!0);else{B.cache++;var it=w(),g,st;e&&(g=_(),st=g+it*.05*-A.velocityX/.227,it*=Ja(_,g,st,Ke(u,Qt)),O.vars.scrollX=x(st)),g=c(),st=g+it*.05*-A.velocityY/.227,it*=Ja(c,g,st,Ke(u,bt)),O.vars.scrollY=E(st),O.invalidate().duration(it).play(.01),(Oi&&O.vars.scrollY>=l||g>=l-1)&&R.to({},{onUpdate:U,duration:it})}s&&s(A)},t.onWheel=function(){O._ts&&O.pause(),Zt()-y>1e3&&(b=0,y=Zt())},t.onChange=function(A,Z,it,g,st){if(ji!==b&&k(),Z&&e&&_(x(g[2]===Z?Q+(A.startX-A.x):_()+Z-g[1])),it){c.offset&&C();var jt=st[2]===it,Ae=jt?I+A.startY-A.y:c()+it-st[1],ft=E(Ae);jt&&Ae!==ft&&(I+=ft-Ae),c(ft)}(it||Z)&&hi()},t.onEnable=function(){to(u,e?!1:"x"),H.addEventListener("refresh",U),Dt(X,"resize",U),c.smooth&&(c.target.style.scrollBehavior="auto",c.smooth=_.smooth=!1),T.enable()},t.onDisable=function(){to(u,!0),Rt(X,"resize",U),H.removeEventListener("refresh",U),T.kill()},t.lockAxis=t.lockAxis!==!1,o=new vt(t),o.iOS=Oi,Oi&&!c()&&c(1),Oi&&R.ticker.add(Qe),K=o._dc,O=R.to(o,{ease:"power4",paused:!0,inherit:!1,scrollX:e?"+=0.1":"+=0",scrollY:"+=0.1",modifiers:{scrollY:vl(c,c(),function(){return O.pause()})},onUpdate:hi,onComplete:K.vars.onComplete}),o};H.sort=function(a){if($t(a))return W.sort(a);var t=X.pageYOffset||0;return H.getAll().forEach(function(i){return i._sortY=i.trigger?t+i.trigger.getBoundingClientRect().top:i.start+X.innerHeight}),W.sort(a||function(i,e){return(i.vars.refreshPriority||0)*-1e6+(i.vars.containerAnimation?1e6:i._sortY)-((e.vars.containerAnimation?1e6:e._sortY)+(e.vars.refreshPriority||0)*-1e6)})};H.observe=function(a){return new vt(a)};H.normalizeScroll=function(a){if(typeof a>"u")return oe;if(a===!0&&oe)return oe.enable();if(a===!1){oe&&oe.kill(),oe=a;return}var t=a instanceof vt?a:Rh(a);return oe&&oe.target===t.target&&oe.kill(),Ji(t.target)&&(oe=t),t};H.core={_getVelocityProp:Nn,_inputObserver:yl,_scrollers:B,_proxies:Be,bridge:{ss:function(){De||er("scrollStart"),De=Zt()},ref:function(){return Kt}}};al()&&R.registerPlugin(H);var mo=document.querySelector("[data-hero]");Pi.registerPlugin(H);var Dh=Pi.matchMedia();Dh.add({allowed:"(prefers-reduced-motion: no-preference)",desktop:"(min-width: 1024px)",finePointer:"(hover: hover) and (pointer: fine)"},({conditions:a})=>{if(!a.allowed)return;let t;if(a.finePointer){let e=new bo({autoRaf:!1,syncTouch:!1,stopInertiaOnNavigate:!0}),r=u=>e.raf(u*1e3),n=document.getElementById("product-search-dialog"),s=()=>e.stop(),o=()=>e.start();n?.addEventListener("product-search:open",s),n?.addEventListener("close",o),n?.open&&s();let l=u=>{let h=u.target.closest("a[href]");h?.hash&&h.origin===location.origin&&h.pathname===location.pathname&&h.search===location.search&&e.reset()};e.on("scroll",H.update),Pi.ticker.add(r),document.addEventListener("click",l),t=()=>{n?.removeEventListener("product-search:open",s),n?.removeEventListener("close",o),document.removeEventListener("click",l),Pi.ticker.remove(r),e.destroy()}}mo&&Pi.to(mo.querySelectorAll("[data-hero-parallax]"),{yPercent:a.desktop?6:3,ease:"none",scrollTrigger:{trigger:mo,start:"top top",end:"bottom top",scrub:!0}});let i=a.desktop?6:3;for(let e of document.querySelectorAll("[data-parallax]"))Pi.fromTo(e.querySelector(".parallax-image"),{yPercent:-i},{yPercent:i,ease:"none",scrollTrigger:{trigger:e,start:"top bottom",end:"bottom top",scrub:!0}});return t});})();
+(() => {
+  // node_modules/lenis/dist/lenis.mjs
+  var version = "1.3.30";
+  function clamp(min, input, max) {
+    return Math.max(min, Math.min(input, max));
+  }
+  function lerp(x, y, t) {
+    return (1 - t) * x + t * y;
+  }
+  function damp(x, y, lambda, deltaTime) {
+    return lerp(x, y, 1 - Math.exp(-lambda * deltaTime));
+  }
+  function modulo(n, d) {
+    return (n % d + d) % d;
+  }
+  var EPSILON = 0.05;
+  var Animate = class {
+    isRunning = false;
+    value = 0;
+    from = 0;
+    to = 0;
+    currentTime = 0;
+    lerp;
+    duration;
+    easing;
+    onUpdate;
+    /**
+    * Advance the animation by the given delta time
+    *
+    * @param deltaTime - The time in seconds to advance the animation
+    */
+    advance(deltaTime) {
+      if (!this.isRunning) return;
+      let completed = false;
+      if (this.duration && this.easing) {
+        this.currentTime += deltaTime;
+        const linearProgress = clamp(0, this.currentTime / this.duration, 1);
+        completed = linearProgress >= 1;
+        const easedProgress = completed ? 1 : this.easing(linearProgress);
+        this.value = this.from + (this.to - this.from) * easedProgress;
+      } else if (this.lerp) {
+        this.value = damp(this.value, this.to, this.lerp * 60, deltaTime);
+        if (Math.abs(this.to - this.value) < EPSILON) {
+          this.value = this.to;
+          completed = true;
+        }
+      } else {
+        this.value = this.to;
+        completed = true;
+      }
+      if (completed) this.stop();
+      this.onUpdate?.(this.value, completed);
+    }
+    /** Stop the animation */
+    stop() {
+      this.isRunning = false;
+    }
+    /**
+    * Set up the animation from a starting value to an ending value
+    * with optional parameters for lerping, duration, easing, and onUpdate callback
+    *
+    * @param from - The starting value
+    * @param to - The ending value
+    * @param options - Options for the animation
+    */
+    fromTo(from, to, { lerp: lerp2, duration, easing, onStart, onUpdate }) {
+      this.from = this.value = from;
+      this.to = to;
+      this.lerp = lerp2;
+      this.duration = duration;
+      this.easing = easing;
+      this.currentTime = 0;
+      this.isRunning = true;
+      onStart?.();
+      this.onUpdate = onUpdate;
+    }
+  };
+  function debounce(callback, delay) {
+    let timer;
+    return function(...args) {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = void 0;
+        callback.apply(this, args);
+      }, delay);
+    };
+  }
+  var Dimensions = class {
+    wrapper;
+    content;
+    width = 0;
+    height = 0;
+    scrollHeight = 0;
+    scrollWidth = 0;
+    debouncedResize;
+    wrapperResizeObserver;
+    contentResizeObserver;
+    constructor(wrapper, content, { autoResize = true, debounce: debounceValue = 250 } = {}) {
+      this.wrapper = wrapper;
+      this.content = content;
+      if (autoResize) {
+        this.debouncedResize = debounce(this.resize, debounceValue);
+        if (this.wrapper instanceof Window) window.addEventListener("resize", this.debouncedResize);
+        else {
+          this.wrapperResizeObserver = new ResizeObserver(this.debouncedResize);
+          this.wrapperResizeObserver.observe(this.wrapper);
+        }
+        this.contentResizeObserver = new ResizeObserver(this.debouncedResize);
+        this.contentResizeObserver.observe(this.content);
+      }
+      this.resize();
+    }
+    destroy() {
+      this.wrapperResizeObserver?.disconnect();
+      this.contentResizeObserver?.disconnect();
+      if (this.wrapper === window && this.debouncedResize) window.removeEventListener("resize", this.debouncedResize);
+    }
+    resize = () => {
+      this.onWrapperResize();
+      this.onContentResize();
+    };
+    onWrapperResize = () => {
+      if (this.wrapper instanceof Window) {
+        this.width = window.innerWidth;
+        this.height = window.innerHeight;
+      } else {
+        this.width = this.wrapper.clientWidth;
+        this.height = this.wrapper.clientHeight;
+      }
+    };
+    onContentResize = () => {
+      if (this.wrapper instanceof Window) {
+        this.scrollHeight = this.content.scrollHeight;
+        this.scrollWidth = this.content.scrollWidth;
+      } else {
+        this.scrollHeight = this.wrapper.scrollHeight;
+        this.scrollWidth = this.wrapper.scrollWidth;
+      }
+    };
+    get limit() {
+      return {
+        x: this.scrollWidth - this.width,
+        y: this.scrollHeight - this.height
+      };
+    }
+  };
+  var Emitter = class {
+    events = {};
+    /**
+    * Emit an event with the given data
+    * @param event Event name
+    * @param args Data to pass to the event handlers
+    */
+    emit(event, ...args) {
+      const callbacks = this.events[event] || [];
+      for (let i = 0, length = callbacks.length; i < length; i++) callbacks[i]?.(...args);
+    }
+    /**
+    * Add a callback to the event
+    * @param event Event name
+    * @param cb Callback function
+    * @returns Unsubscribe function
+    */
+    on(event, cb) {
+      if (this.events[event]) this.events[event].push(cb);
+      else this.events[event] = [cb];
+      return () => {
+        this.events[event] = this.events[event]?.filter((i) => cb !== i);
+      };
+    }
+    /**
+    * Remove a callback from the event
+    * @param event Event name
+    * @param callback Callback function
+    */
+    off(event, callback) {
+      this.events[event] = this.events[event]?.filter((i) => callback !== i);
+    }
+    /**
+    * Remove all event listeners and clean up
+    */
+    destroy() {
+      this.events = {};
+    }
+  };
+  var LINE_HEIGHT = 100 / 6;
+  var listenerOptions = { passive: false };
+  function getDeltaMultiplier(deltaMode, size) {
+    if (deltaMode === 1) return LINE_HEIGHT;
+    if (deltaMode === 2) return size;
+    return 1;
+  }
+  var VirtualScroll = class {
+    element;
+    options;
+    touchStart = {
+      x: 0,
+      y: 0
+    };
+    lastDelta = {
+      x: 0,
+      y: 0
+    };
+    window = {
+      width: 0,
+      height: 0
+    };
+    emitter = new Emitter();
+    constructor(element, options = {
+      wheelMultiplier: 1,
+      touchMultiplier: 1
+    }) {
+      this.element = element;
+      this.options = options;
+      window.addEventListener("resize", this.onWindowResize);
+      this.onWindowResize();
+      this.element.addEventListener("wheel", this.onWheel, listenerOptions);
+      this.element.addEventListener("touchstart", this.onTouchStart, listenerOptions);
+      this.element.addEventListener("touchmove", this.onTouchMove, listenerOptions);
+      this.element.addEventListener("touchend", this.onTouchEnd, listenerOptions);
+    }
+    /**
+    * Add an event listener for the given event and callback
+    *
+    * @param event Event name
+    * @param callback Callback function
+    */
+    on(event, callback) {
+      return this.emitter.on(event, callback);
+    }
+    /** Remove all event listeners and clean up */
+    destroy() {
+      this.emitter.destroy();
+      window.removeEventListener("resize", this.onWindowResize);
+      this.element.removeEventListener("wheel", this.onWheel, listenerOptions);
+      this.element.removeEventListener("touchstart", this.onTouchStart, listenerOptions);
+      this.element.removeEventListener("touchmove", this.onTouchMove, listenerOptions);
+      this.element.removeEventListener("touchend", this.onTouchEnd, listenerOptions);
+    }
+    /**
+    * Event handler for 'touchstart' event
+    *
+    * @param event Touch event
+    */
+    onTouchStart = (event) => {
+      const { clientX, clientY } = event.targetTouches ? event.targetTouches[0] : event;
+      this.touchStart.x = clientX;
+      this.touchStart.y = clientY;
+      this.lastDelta = {
+        x: 0,
+        y: 0
+      };
+      this.emitter.emit("scroll", {
+        deltaX: 0,
+        deltaY: 0,
+        event
+      });
+    };
+    /** Event handler for 'touchmove' event */
+    onTouchMove = (event) => {
+      const { clientX, clientY } = event.targetTouches ? event.targetTouches[0] : event;
+      const deltaX = -(clientX - this.touchStart.x) * this.options.touchMultiplier;
+      const deltaY = -(clientY - this.touchStart.y) * this.options.touchMultiplier;
+      this.touchStart.x = clientX;
+      this.touchStart.y = clientY;
+      this.lastDelta = {
+        x: deltaX,
+        y: deltaY
+      };
+      this.emitter.emit("scroll", {
+        deltaX,
+        deltaY,
+        event
+      });
+    };
+    onTouchEnd = (event) => {
+      this.emitter.emit("scroll", {
+        deltaX: this.lastDelta.x,
+        deltaY: this.lastDelta.y,
+        event
+      });
+    };
+    /** Event handler for 'wheel' event */
+    onWheel = (event) => {
+      let { deltaX, deltaY, deltaMode } = event;
+      const multiplierX = getDeltaMultiplier(deltaMode, this.window.width);
+      const multiplierY = getDeltaMultiplier(deltaMode, this.window.height);
+      deltaX *= multiplierX;
+      deltaY *= multiplierY;
+      deltaX *= this.options.wheelMultiplier;
+      deltaY *= this.options.wheelMultiplier;
+      this.emitter.emit("scroll", {
+        deltaX,
+        deltaY,
+        event
+      });
+    };
+    onWindowResize = () => {
+      this.window = {
+        width: window.innerWidth,
+        height: window.innerHeight
+      };
+    };
+  };
+  var defaultEasing = (t) => Math.min(1, 1.001 - 2 ** (-10 * t));
+  var instancesRegistry = /* @__PURE__ */ new WeakMap();
+  var Lenis = class Lenis2 {
+    _isScrolling = false;
+    _isStopped = false;
+    _isLocked = false;
+    _isManuallyLocked = false;
+    _preventNextNativeScrollEvent = false;
+    _resetVelocityTimeout = null;
+    _rafId = null;
+    _isDraggingSelection = false;
+    nestedInstances = /* @__PURE__ */ new Set();
+    _nestedSweepFrame = 0;
+    _adopter = null;
+    reducedMotionMediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    /**
+    * Whether or not the user is touching the screen
+    */
+    isTouching;
+    /**
+    * Whether or not the device is running iOS
+    */
+    isIos;
+    /**
+    * The time in ms since the lenis instance was created
+    */
+    time = 0;
+    /**
+    * User data that will be forwarded through the scroll event
+    *
+    * @example
+    * lenis.scrollTo(100, {
+    *   userData: {
+    *     foo: 'bar'
+    *   }
+    * })
+    */
+    userData = {};
+    /**
+    * The last velocity of the scroll
+    */
+    lastVelocity = 0;
+    /**
+    * The current velocity of the scroll
+    */
+    velocity = 0;
+    /**
+    * The direction of the scroll
+    */
+    direction = 0;
+    /**
+    * The options passed to the lenis instance
+    */
+    options;
+    /**
+    * The target scroll value
+    */
+    targetScroll;
+    /**
+    * The animated scroll value
+    */
+    animatedScroll;
+    animate = new Animate();
+    emitter = new Emitter();
+    dimensions;
+    virtualScroll;
+    /**
+    * The Lenis instance mounted on `element`, created manually or adopted via
+    * `allowNestedScroll: 'smooth'`, if any
+    *
+    * @param element The wrapper element (use `document.documentElement` for the window instance)
+    */
+    static get(element) {
+      return instancesRegistry.get(element);
+    }
+    constructor({ wrapper = window, content = document.documentElement, eventsTarget = wrapper, smoothWheel = true, syncTouch = false, syncTouchLerp = 0.075, touchInertiaExponent = 1.7, duration, easing, lerp: lerp2 = 0.1, infinite = false, orientation = "vertical", gestureOrientation = orientation === "horizontal" ? "both" : "vertical", touchMultiplier = 1, wheelMultiplier = 1, autoResize = true, prevent, virtualScroll, overscroll = true, autoRaf = false, anchors = false, autoToggle = false, allowNestedScroll = false, __experimental__naiveDimensions = false, naiveDimensions = __experimental__naiveDimensions, stopInertiaOnNavigate = false, respectReducedMotion = true } = {}) {
+      window.lenisVersion = version;
+      if (!window.lenis) window.lenis = {};
+      window.lenis.version = version;
+      if (orientation === "horizontal") window.lenis.horizontal = true;
+      if (syncTouch === true) window.lenis.touch = true;
+      this.isIos = /(iPad|iPhone|iPod)/g.test(navigator.userAgent);
+      if (!wrapper || wrapper === document.documentElement) wrapper = window;
+      if (typeof duration === "number" && typeof easing !== "function") easing = defaultEasing;
+      else if (typeof easing === "function" && typeof duration !== "number") duration = 1;
+      this.options = {
+        wrapper,
+        content,
+        eventsTarget,
+        smoothWheel,
+        syncTouch,
+        syncTouchLerp,
+        touchInertiaExponent,
+        duration,
+        easing,
+        lerp: lerp2,
+        infinite,
+        gestureOrientation,
+        orientation,
+        touchMultiplier,
+        wheelMultiplier,
+        autoResize,
+        prevent,
+        virtualScroll,
+        overscroll,
+        autoRaf,
+        anchors,
+        autoToggle,
+        allowNestedScroll,
+        naiveDimensions,
+        stopInertiaOnNavigate,
+        respectReducedMotion
+      };
+      this.dimensions = new Dimensions(wrapper, content, { autoResize });
+      this.updateClassName();
+      this.targetScroll = this.animatedScroll = this.actualScroll;
+      this.options.wrapper.addEventListener("scroll", this.onNativeScroll);
+      this.options.wrapper.addEventListener("scrollend", this.onScrollEnd, { capture: true });
+      if (this.options.anchors || this.options.stopInertiaOnNavigate) this.options.wrapper.addEventListener("click", this.onClick);
+      this.options.wrapper.addEventListener("pointerdown", this.onPointerDown);
+      this.virtualScroll = new VirtualScroll(eventsTarget, {
+        touchMultiplier,
+        wheelMultiplier
+      });
+      this.virtualScroll.on("scroll", this.onVirtualScroll);
+      if (this.options.autoToggle) {
+        this.checkOverflow();
+        this.rootElement.addEventListener("transitionend", this.onTransitionEnd);
+      }
+      instancesRegistry.set(this.rootElement, this);
+    }
+    /**
+    * Destroy the lenis instance, remove all event listeners and clean up the class name
+    */
+    destroy() {
+      for (const child of this.nestedInstances) child.destroy();
+      this.nestedInstances.clear();
+      if (instancesRegistry.get(this.rootElement) === this) instancesRegistry.delete(this.rootElement);
+      this.emitter.destroy();
+      if (this._resetVelocityTimeout !== null) {
+        clearTimeout(this._resetVelocityTimeout);
+        this._resetVelocityTimeout = null;
+      }
+      this.options.wrapper.removeEventListener("scroll", this.onNativeScroll);
+      this.options.wrapper.removeEventListener("scrollend", this.onScrollEnd, { capture: true });
+      this.options.wrapper.removeEventListener("pointerdown", this.onPointerDown);
+      if (this.options.anchors || this.options.stopInertiaOnNavigate) this.options.wrapper.removeEventListener("click", this.onClick);
+      if (this.options.autoToggle) this.rootElement.removeEventListener("transitionend", this.onTransitionEnd);
+      this.virtualScroll.destroy();
+      this.dimensions.destroy();
+      this.cleanUpClassName();
+      if (this._rafId) cancelAnimationFrame(this._rafId);
+    }
+    on(event, callback) {
+      return this.emitter.on(event, callback);
+    }
+    off(event, callback) {
+      return this.emitter.off(event, callback);
+    }
+    onScrollEnd = (e) => {
+      if (!(e instanceof CustomEvent)) {
+        if (this.isScrolling === "smooth" || this.isScrolling === false) e.stopPropagation();
+      }
+    };
+    dispatchScrollendEvent = () => {
+      this.options.wrapper.dispatchEvent(new CustomEvent("scrollend", {
+        bubbles: this.options.wrapper === window,
+        detail: { lenisScrollEnd: true }
+      }));
+    };
+    get overflow() {
+      const property = this.isHorizontal ? "overflow-x" : "overflow-y";
+      return getComputedStyle(this.rootElement)[property];
+    }
+    checkOverflow() {
+      if (["hidden", "clip"].includes(this.overflow)) this.internalStop();
+      else this.internalStart();
+    }
+    onTransitionEnd = (event) => {
+      if (event.propertyName?.includes("overflow") && event.target === this.rootElement) this.checkOverflow();
+    };
+    setScroll(scroll) {
+      if (this.isHorizontal) this.options.wrapper.scrollTo({
+        left: scroll,
+        behavior: "instant"
+      });
+      else this.options.wrapper.scrollTo({
+        top: scroll,
+        behavior: "instant"
+      });
+    }
+    onClick = (event) => {
+      const linkElementsUrls = event.composedPath().filter((node) => node instanceof HTMLAnchorElement && node.href).map((element) => new URL(element.href));
+      const currentUrl = new URL(window.location.href);
+      if (this.options.anchors) {
+        const anchorElementUrl = linkElementsUrls.find((targetUrl) => currentUrl.host === targetUrl.host && currentUrl.pathname === targetUrl.pathname && targetUrl.hash);
+        if (anchorElementUrl) {
+          const options = typeof this.options.anchors === "object" && this.options.anchors ? this.options.anchors : void 0;
+          const target = decodeURIComponent(anchorElementUrl.hash);
+          this.scrollTo(target, options);
+          return;
+        }
+      }
+      if (this.options.stopInertiaOnNavigate) {
+        if (linkElementsUrls.some((targetUrl) => currentUrl.host === targetUrl.host && currentUrl.pathname !== targetUrl.pathname)) {
+          this.internalReset();
+          return;
+        }
+      }
+    };
+    onPointerDown = (event) => {
+      if (event.button === 1) this.internalReset();
+    };
+    isTouchOnSelectionHandle(event) {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0) return false;
+      const touch = event.targetTouches[0] ?? event.changedTouches[0];
+      if (!touch) return false;
+      const rects = selection.getRangeAt(0).getClientRects();
+      if (rects.length === 0) return false;
+      const first = rects[0];
+      const last = rects[rects.length - 1];
+      const HANDLE_RADIUS = 40;
+      const nearStart = Math.hypot(touch.clientX - first.left, touch.clientY - first.top) <= HANDLE_RADIUS;
+      const nearEnd = Math.hypot(touch.clientX - last.right, touch.clientY - last.bottom) <= HANDLE_RADIUS;
+      return nearStart || nearEnd;
+    }
+    onVirtualScroll = (data) => {
+      if (typeof this.options.virtualScroll === "function" && this.options.virtualScroll(data) === false) return;
+      const { deltaX, deltaY, event } = data;
+      this.emitter.emit("virtual-scroll", {
+        deltaX,
+        deltaY,
+        event
+      });
+      if (event.ctrlKey) return;
+      if (event.lenisStopPropagation) return;
+      const isTouch = event.type.includes("touch");
+      const isWheel = event.type.includes("wheel");
+      if (isTouch && this.isIos) {
+        if (event.type === "touchstart") this._isDraggingSelection = this.isTouchOnSelectionHandle(event);
+        if (this._isDraggingSelection) {
+          if (event.type === "touchend") this._isDraggingSelection = false;
+          return;
+        }
+      }
+      this.isTouching = event.type === "touchstart" || event.type === "touchmove";
+      const isClickOrTap = deltaX === 0 && deltaY === 0;
+      if (this.options.syncTouch && isTouch && event.type === "touchstart" && isClickOrTap && !this.isStopped && !this.isLocked) {
+        this.internalReset();
+        return;
+      }
+      const isUnknownGesture = this.options.gestureOrientation === "vertical" && deltaY === 0 || this.options.gestureOrientation === "horizontal" && deltaX === 0;
+      const isSmoothNested = this.options.allowNestedScroll === "smooth";
+      if (isClickOrTap) return;
+      if (isUnknownGesture && !isSmoothNested) return;
+      const gestureOrientation = Math.abs(deltaX) >= Math.abs(deltaY) ? "horizontal" : "vertical";
+      if (this._adopter && gestureOrientation !== (this.isHorizontal ? "horizontal" : "vertical")) return;
+      let composedPath = event.composedPath();
+      composedPath = composedPath.slice(0, composedPath.indexOf(this.rootElement));
+      const prevent = this.options.prevent;
+      const isPrevented = (node) => typeof prevent === "function" && prevent?.(node) || node.hasAttribute?.("data-lenis-prevent") || gestureOrientation === "vertical" && node.hasAttribute?.("data-lenis-prevent-vertical") || gestureOrientation === "horizontal" && node.hasAttribute?.("data-lenis-prevent-horizontal") || isTouch && node.hasAttribute?.("data-lenis-prevent-touch") || isWheel && node.hasAttribute?.("data-lenis-prevent-wheel");
+      const nestedNode = composedPath.find((node) => node instanceof HTMLElement && (isPrevented(node) || this.options.allowNestedScroll && this.hasNestedScroll(node, {
+        deltaX,
+        deltaY
+      })));
+      if (nestedNode) {
+        if (isSmoothNested && (isWheel && this.options.smoothWheel || isTouch && this.options.syncTouch) && !composedPath.slice(composedPath.indexOf(nestedNode)).some((node) => node instanceof HTMLElement && isPrevented(node)) && this.isNestedAdoptable(nestedNode)) this.adoptNestedScroller(nestedNode, data);
+        return;
+      }
+      if (isUnknownGesture) return;
+      const isSmooth = this.options.syncTouch && isTouch || this.options.smoothWheel && isWheel;
+      const isNativePan = !isSmooth && event.type === "touchmove" && !event.cancelable;
+      if (this.isStopped || this.isLocked && !isNativePan) {
+        if (event.cancelable) event.preventDefault();
+        return;
+      }
+      if (!isSmooth) {
+        this.isScrolling = "native";
+        this.isLocked = false;
+        this.animate.stop();
+        this.settleNativeScrollLater();
+        event.lenisStopPropagation = true;
+        return;
+      }
+      let delta = deltaY;
+      if (this.options.gestureOrientation === "both") delta = Math.abs(deltaY) > Math.abs(deltaX) ? deltaY : deltaX;
+      else if (this.options.gestureOrientation === "horizontal") delta = deltaX;
+      if (!this.options.overscroll || this.options.infinite || this.options.wrapper !== window && this.limit > 0 && (this.animatedScroll > 0 && this.animatedScroll < this.limit || this.animatedScroll === 0 && (this._adopter ? delta : deltaY) > 0 || this.animatedScroll === this.limit && (this._adopter ? delta : deltaY) < 0)) event.lenisStopPropagation = true;
+      if (event.cancelable) event.preventDefault();
+      const isSyncTouch = isTouch && this.options.syncTouch;
+      const hasTouchInertia = isTouch && event.type === "touchend";
+      if (hasTouchInertia) delta = Math.sign(delta) * Math.abs(this.velocity) ** this.options.touchInertiaExponent;
+      this.scrollTo(this.targetScroll + delta, {
+        programmatic: false,
+        ...isSyncTouch ? { lerp: hasTouchInertia ? this.options.syncTouchLerp : 1 } : {
+          lerp: this.options.lerp,
+          duration: this.options.duration,
+          easing: this.options.easing
+        }
+      });
+    };
+    /**
+    * Force lenis to recalculate the dimensions
+    */
+    resize() {
+      this.sweepNestedInstances();
+      this.dimensions.resize();
+      this.animatedScroll = this.targetScroll = this.actualScroll;
+      this.emit();
+    }
+    emit() {
+      this.emitter.emit("scroll", this);
+    }
+    onNativeScroll = () => {
+      if (this._resetVelocityTimeout !== null) {
+        clearTimeout(this._resetVelocityTimeout);
+        this._resetVelocityTimeout = null;
+      }
+      if (this._preventNextNativeScrollEvent) {
+        this._preventNextNativeScrollEvent = false;
+        return;
+      }
+      if (this.isScrolling === false || this.isScrolling === "native") {
+        const lastScroll = this.animatedScroll;
+        this.animatedScroll = this.targetScroll = this.actualScroll;
+        this.lastVelocity = this.velocity;
+        this.velocity = this.animatedScroll - lastScroll;
+        this.direction = Math.sign(this.animatedScroll - lastScroll);
+        if (!this.isStopped) this.isScrolling = "native";
+        this.emit();
+        this.settleNativeScrollLater();
+      }
+    };
+    /**
+    * End a native scroll 400ms after the last native scroll event or
+    * non-smoothed gesture
+    */
+    settleNativeScrollLater() {
+      if (this._resetVelocityTimeout !== null) clearTimeout(this._resetVelocityTimeout);
+      this._resetVelocityTimeout = setTimeout(() => {
+        this._resetVelocityTimeout = null;
+        if (this.isScrolling === "smooth") return;
+        if (this.isScrolling === false && this.velocity === 0) return;
+        this.lastVelocity = this.velocity;
+        this.velocity = 0;
+        this.isScrolling = false;
+        this.emit();
+      }, 400);
+    }
+    internalReset() {
+      this.isLocked = false;
+      this.isScrolling = false;
+      this.animatedScroll = this.targetScroll = this.actualScroll;
+      this.lastVelocity = this.velocity = 0;
+      this.animate.stop();
+    }
+    /**
+    * Stop the current scroll animation where it is and sync Lenis to the page
+    *
+    * Call it before something else scrolls the page, like a client-side router
+    * on navigation, so Lenis doesn't carry on toward its previous target.
+    */
+    reset() {
+      this.internalReset();
+      this.emit();
+    }
+    /**
+    * Start lenis scroll after it has been stopped
+    */
+    start() {
+      if (!this.isStopped) return;
+      if (this.options.autoToggle) {
+        this.rootElement.style.removeProperty("overflow");
+        return;
+      }
+      this.internalStart();
+    }
+    internalStart() {
+      if (!this.isStopped) return;
+      this.internalReset();
+      this.isStopped = false;
+      this.emit();
+    }
+    /**
+    * Stop lenis scroll
+    */
+    stop() {
+      if (this.isStopped) return;
+      if (this.options.autoToggle) {
+        this.rootElement.style.setProperty("overflow", "clip");
+        return;
+      }
+      this.internalStop();
+    }
+    internalStop() {
+      if (this.isStopped) return;
+      this.internalReset();
+      this.isStopped = true;
+      this.emit();
+    }
+    /**
+    * Block wheel and touch gestures until `unlock()`, like
+    * `scrollTo(target, { lock: true })` does for the length of its scroll
+    *
+    * Unlike `stop()`, the page stays scrollable: `scrollTo` and native scrolling
+    * (keyboard, scrollbar, a native touch pan already under way) still run.
+    */
+    lock() {
+      this._isManuallyLocked = true;
+      this.updateClassName();
+    }
+    /**
+    * Release the lock
+    */
+    unlock() {
+      this._isManuallyLocked = false;
+      this._isLocked = false;
+      this.updateClassName();
+    }
+    /**
+    * RequestAnimationFrame for lenis
+    *
+    * @param time The time in ms from an external clock like `requestAnimationFrame` or Tempus
+    */
+    raf = (time) => {
+      const lastTime = this.time || time;
+      this.time = time;
+      this.animate.advance((time - lastTime) * 1e-3);
+      if (this.nestedInstances.size > 0) {
+        for (const child of this.nestedInstances) {
+          child.time = lastTime;
+          child.raf(time);
+        }
+        if (++this._nestedSweepFrame >= 60) {
+          this._nestedSweepFrame = 0;
+          this.sweepNestedInstances();
+        }
+      }
+      if (this.options.autoRaf) this._rafId = this.isAnimating ? requestAnimationFrame(this.raf) : null;
+    };
+    /** Whether this instance or one it adopted has an animation running */
+    get isAnimating() {
+      if (this.animate.isRunning) return true;
+      for (const child of this.nestedInstances) if (child.isAnimating) return true;
+      return false;
+    }
+    /** Start the `autoRaf` loop if it is idle */
+    startRaf() {
+      if (this._adopter) return this._adopter.startRaf();
+      if (!this.options.autoRaf || this._rafId !== null) return;
+      this._rafId = requestAnimationFrame((time) => {
+        this.time = time - 1e3 / 60;
+        this.raf(time);
+      });
+    }
+    /**
+    * Scroll to a target value
+    *
+    * @param target The target value to scroll to
+    * @param options The options for the scroll
+    *
+    * @example
+    * lenis.scrollTo(100, {
+    *   offset: 100,
+    *   duration: 1,
+    *   easing: (t) => 1 - Math.cos((t * Math.PI) / 2),
+    *   lerp: 0.1,
+    *   onStart: () => {
+    *     console.log('onStart')
+    *   },
+    *   onComplete: () => {
+    *     console.log('onComplete')
+    *   },
+    * })
+    */
+    scrollTo(_target, { offset = 0, immediate = false, lock = false, programmatic = true, lerp: lerp2 = programmatic ? this.options.lerp : void 0, duration = programmatic ? this.options.duration : void 0, easing = programmatic ? this.options.easing : void 0, onStart, onComplete, force = false, userData } = {}) {
+      if (this.prefersReducedMotion) {
+        if (programmatic) immediate = true;
+        else {
+          lerp2 = 1;
+          duration = void 0;
+          easing = void 0;
+        }
+      }
+      if ((this.isStopped || this._isLocked) && !force) return;
+      let target = _target;
+      let adjustedOffset = offset;
+      if (typeof target === "string" && [
+        "top",
+        "left",
+        "start",
+        "#"
+      ].includes(target)) target = 0;
+      else if (typeof target === "string" && [
+        "bottom",
+        "right",
+        "end"
+      ].includes(target)) target = this.limit;
+      else {
+        let node = null;
+        if (typeof target === "string") {
+          node = target.startsWith("#") ? document.getElementById(target.slice(1)) : document.querySelector(target);
+          if (!node) {
+            if (target === "#top") target = 0;
+            else console.warn("Lenis: Target not found", target);
+          }
+        } else if (target instanceof Element) node = target;
+        if (node) {
+          if (this.options.wrapper !== window) {
+            const wrapperRect = this.rootElement.getBoundingClientRect();
+            adjustedOffset -= this.isHorizontal ? wrapperRect.left : wrapperRect.top;
+          }
+          const rect = node.getBoundingClientRect();
+          const targetStyle = getComputedStyle(node);
+          const scrollMargin = this.isHorizontal ? Number.parseFloat(targetStyle.scrollMarginLeft) : Number.parseFloat(targetStyle.scrollMarginTop);
+          const containerStyle = getComputedStyle(this.rootElement);
+          const scrollPadding = this.isHorizontal ? Number.parseFloat(containerStyle.scrollPaddingLeft) : Number.parseFloat(containerStyle.scrollPaddingTop);
+          target = (this.isHorizontal ? rect.left : rect.top) + this.animatedScroll - (Number.isNaN(scrollMargin) ? 0 : scrollMargin) - (Number.isNaN(scrollPadding) ? 0 : scrollPadding);
+        }
+      }
+      if (typeof target !== "number") return;
+      target += adjustedOffset;
+      if (this.options.infinite) {
+        if (programmatic) {
+          this.targetScroll = this.animatedScroll = this.scroll;
+          const distance = target - this.animatedScroll;
+          if (distance > this.limit / 2) target -= this.limit;
+          else if (distance < -this.limit / 2) target += this.limit;
+        }
+      } else target = clamp(0, target, this.limit);
+      if (target === this.targetScroll) {
+        onStart?.(this);
+        onComplete?.(this);
+        return;
+      }
+      this.userData = userData ?? {};
+      if (immediate) {
+        this.animatedScroll = this.targetScroll = target;
+        this.setScroll(this.scroll);
+        this.internalReset();
+        this.preventNextNativeScrollEvent();
+        this.emit();
+        onComplete?.(this);
+        this.userData = {};
+        requestAnimationFrame(() => {
+          this.dispatchScrollendEvent();
+        });
+        return;
+      }
+      if (!programmatic) this.targetScroll = target;
+      if (typeof duration === "number" && typeof easing !== "function") easing = defaultEasing;
+      else if (typeof easing === "function" && typeof duration !== "number") duration = 1;
+      this.animate.fromTo(this.animatedScroll, target, {
+        duration,
+        easing,
+        lerp: lerp2,
+        onStart: () => {
+          if (lock) this.isLocked = true;
+          this.isScrolling = "smooth";
+          onStart?.(this);
+        },
+        onUpdate: (value, completed) => {
+          this.isScrolling = "smooth";
+          this.lastVelocity = this.velocity;
+          this.velocity = value - this.animatedScroll;
+          this.direction = Math.sign(this.velocity);
+          this.animatedScroll = value;
+          this.setScroll(this.scroll);
+          if (programmatic) this.targetScroll = value;
+          if (!completed) this.emit();
+          if (completed) {
+            this.internalReset();
+            this.emit();
+            onComplete?.(this);
+            this.userData = {};
+            requestAnimationFrame(() => {
+              this.dispatchScrollendEvent();
+            });
+            this.preventNextNativeScrollEvent();
+          }
+        }
+      });
+      this.startRaf();
+    }
+    preventNextNativeScrollEvent() {
+      this._preventNextNativeScrollEvent = true;
+      requestAnimationFrame(() => {
+        this._preventNextNativeScrollEvent = false;
+      });
+    }
+    /**
+    * Destroy adopted instances whose element left the DOM. `destroy` cascades,
+    * so the adopted instances of an unmounted subtree go with it.
+    */
+    sweepNestedInstances() {
+      for (const child of this.nestedInstances) if (!child.rootElement.isConnected) {
+        this.nestedInstances.delete(child);
+        child.destroy();
+      }
+    }
+    /** Whether a nested scroller can be adopted by `allowNestedScroll: 'smooth'` */
+    isNestedAdoptable(element) {
+      if (instancesRegistry.has(element)) return false;
+      if (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement || element.isContentEditable) return false;
+      return true;
+    }
+    /**
+    * `allowNestedScroll: 'smooth'`: mount a Lenis instance on the nested scroller
+    * the user just scrolled, with this instance's config (including
+    * `allowNestedScroll`, so it recurses), and hand it the in-flight gesture.
+    * The child is advanced by this instance's raf and destroyed with it.
+    */
+    adoptNestedScroller(element, data) {
+      const style = getComputedStyle(element);
+      const isScrollableX = [
+        "auto",
+        "overlay",
+        "scroll"
+      ].includes(style.overflowX) && element.scrollWidth > element.clientWidth;
+      const isScrollableY = [
+        "auto",
+        "overlay",
+        "scroll"
+      ].includes(style.overflowY) && element.scrollHeight > element.clientHeight;
+      const orientation = isScrollableX && !isScrollableY ? "horizontal" : "vertical";
+      const isPageHorizontal = window.lenis?.horizontal;
+      const child = new Lenis2({
+        wrapper: element,
+        content: element.firstElementChild ?? element,
+        eventsTarget: element,
+        orientation,
+        gestureOrientation: orientation,
+        smoothWheel: this.options.smoothWheel,
+        syncTouch: this.options.syncTouch,
+        syncTouchLerp: this.options.syncTouchLerp,
+        touchInertiaExponent: this.options.touchInertiaExponent,
+        duration: this.options.duration,
+        easing: this.options.easing,
+        lerp: this.options.lerp,
+        touchMultiplier: this.options.touchMultiplier,
+        wheelMultiplier: this.options.wheelMultiplier,
+        autoResize: this.options.autoResize,
+        prevent: this.options.prevent,
+        overscroll: this.options.overscroll,
+        allowNestedScroll: this.options.allowNestedScroll,
+        naiveDimensions: this.options.naiveDimensions,
+        respectReducedMotion: this.options.respectReducedMotion,
+        infinite: false,
+        anchors: false,
+        autoToggle: false,
+        stopInertiaOnNavigate: false,
+        autoRaf: false
+      });
+      child._adopter = this;
+      if (window.lenis) window.lenis.horizontal = isPageHorizontal;
+      this.nestedInstances.add(child);
+      if (data.event.type.includes("touch")) {
+        child.virtualScroll.touchStart.x = this.virtualScroll.touchStart.x;
+        child.virtualScroll.touchStart.y = this.virtualScroll.touchStart.y;
+        child.virtualScroll.lastDelta.x = this.virtualScroll.lastDelta.x;
+        child.virtualScroll.lastDelta.y = this.virtualScroll.lastDelta.y;
+      }
+      child.onVirtualScroll(data);
+    }
+    hasNestedScroll(node, { deltaX, deltaY }) {
+      const time = Date.now();
+      if (!node._lenis) node._lenis = {};
+      const cache = node._lenis;
+      let hasOverflowX;
+      let hasOverflowY;
+      let isScrollableX;
+      let isScrollableY;
+      let hasOverscrollBehaviorX;
+      let hasOverscrollBehaviorY;
+      let scrollWidth;
+      let scrollHeight;
+      let clientWidth;
+      let clientHeight;
+      if (time - (cache.time ?? 0) > 2e3) {
+        cache.time = Date.now();
+        const computedStyle = window.getComputedStyle(node);
+        cache.computedStyle = computedStyle;
+        hasOverflowX = [
+          "auto",
+          "overlay",
+          "scroll"
+        ].includes(computedStyle.overflowX);
+        hasOverflowY = [
+          "auto",
+          "overlay",
+          "scroll"
+        ].includes(computedStyle.overflowY);
+        hasOverscrollBehaviorX = ["auto"].includes(computedStyle.overscrollBehaviorX);
+        hasOverscrollBehaviorY = ["auto"].includes(computedStyle.overscrollBehaviorY);
+        cache.hasOverflowX = hasOverflowX;
+        cache.hasOverflowY = hasOverflowY;
+        if (!(hasOverflowX || hasOverflowY)) return false;
+        scrollWidth = node.scrollWidth;
+        scrollHeight = node.scrollHeight;
+        clientWidth = node.clientWidth;
+        clientHeight = node.clientHeight;
+        isScrollableX = scrollWidth > clientWidth;
+        isScrollableY = scrollHeight > clientHeight;
+        cache.isScrollableX = isScrollableX;
+        cache.isScrollableY = isScrollableY;
+        cache.scrollWidth = scrollWidth;
+        cache.scrollHeight = scrollHeight;
+        cache.clientWidth = clientWidth;
+        cache.clientHeight = clientHeight;
+        cache.hasOverscrollBehaviorX = hasOverscrollBehaviorX;
+        cache.hasOverscrollBehaviorY = hasOverscrollBehaviorY;
+      } else {
+        isScrollableX = cache.isScrollableX;
+        isScrollableY = cache.isScrollableY;
+        hasOverflowX = cache.hasOverflowX;
+        hasOverflowY = cache.hasOverflowY;
+        scrollWidth = cache.scrollWidth;
+        scrollHeight = cache.scrollHeight;
+        clientWidth = cache.clientWidth;
+        clientHeight = cache.clientHeight;
+        hasOverscrollBehaviorX = cache.hasOverscrollBehaviorX;
+        hasOverscrollBehaviorY = cache.hasOverscrollBehaviorY;
+      }
+      if (!(hasOverflowX && isScrollableX || hasOverflowY && isScrollableY)) return false;
+      const orientation = Math.abs(deltaX) >= Math.abs(deltaY) ? "horizontal" : "vertical";
+      let scroll;
+      let maxScroll;
+      let delta;
+      let hasOverflow;
+      let isScrollable;
+      let hasOverscrollBehavior;
+      if (orientation === "horizontal") {
+        scroll = Math.round(node.scrollLeft);
+        maxScroll = scrollWidth - clientWidth;
+        delta = deltaX;
+        hasOverflow = hasOverflowX;
+        isScrollable = isScrollableX;
+        hasOverscrollBehavior = hasOverscrollBehaviorX;
+      } else if (orientation === "vertical") {
+        scroll = Math.round(node.scrollTop);
+        maxScroll = scrollHeight - clientHeight;
+        delta = deltaY;
+        hasOverflow = hasOverflowY;
+        isScrollable = isScrollableY;
+        hasOverscrollBehavior = hasOverscrollBehaviorY;
+      } else return false;
+      if (!hasOverscrollBehavior && (scroll >= maxScroll || scroll <= 0)) return true;
+      return (delta > 0 ? scroll < maxScroll : scroll > 0) && hasOverflow && isScrollable;
+    }
+    /**
+    * The root element on which lenis is instanced
+    */
+    get rootElement() {
+      return this.options.wrapper === window ? document.documentElement : this.options.wrapper;
+    }
+    /**
+    * The limit which is the maximum scroll value
+    */
+    get limit() {
+      if (this.options.naiveDimensions) {
+        if (this.isHorizontal) return this.rootElement.scrollWidth - this.rootElement.clientWidth;
+        return this.rootElement.scrollHeight - this.rootElement.clientHeight;
+      }
+      return this.dimensions.limit[this.isHorizontal ? "x" : "y"];
+    }
+    /**
+    * Whether or not the scroll is horizontal
+    */
+    get isHorizontal() {
+      return this.options.orientation === "horizontal";
+    }
+    /**
+    * The actual scroll value
+    */
+    get actualScroll() {
+      const wrapper = this.options.wrapper;
+      return this.isHorizontal ? wrapper.scrollX ?? wrapper.scrollLeft : wrapper.scrollY ?? wrapper.scrollTop;
+    }
+    /**
+    * The current scroll value
+    */
+    get scroll() {
+      return this.options.infinite ? modulo(this.animatedScroll, this.limit) : this.animatedScroll;
+    }
+    /**
+    * The progress of the scroll relative to the limit
+    */
+    get progress() {
+      return this.limit === 0 ? 1 : this.scroll / this.limit;
+    }
+    /**
+    * Current scroll state
+    */
+    get isScrolling() {
+      return this._isScrolling;
+    }
+    set isScrolling(value) {
+      if (this._isScrolling !== value) {
+        this._isScrolling = value;
+        this.updateClassName();
+      }
+    }
+    /**
+    * Check if lenis is stopped
+    */
+    get isStopped() {
+      return this._isStopped;
+    }
+    set isStopped(value) {
+      if (this._isStopped !== value) {
+        this._isStopped = value;
+        this.updateClassName();
+      }
+    }
+    /**
+    * Check if lenis is locked
+    */
+    get isLocked() {
+      return this._isLocked || this._isManuallyLocked;
+    }
+    set isLocked(value) {
+      if (this._isLocked !== value) {
+        this._isLocked = value;
+        this.updateClassName();
+      }
+    }
+    /**
+    * Check if lenis is smooth scrolling
+    */
+    get isSmooth() {
+      return this.isScrolling === "smooth";
+    }
+    /**
+    * Whether the user prefers reduced motion and lenis is honoring it (see `respectReducedMotion` option)
+    */
+    get prefersReducedMotion() {
+      return this.options.respectReducedMotion && this.reducedMotionMediaQuery.matches;
+    }
+    /**
+    * The class name applied to the wrapper element
+    */
+    get className() {
+      let className = "lenis";
+      if (this.options.autoToggle) className += " lenis-autoToggle";
+      if (this.isStopped) className += " lenis-stopped";
+      if (this.isLocked) className += " lenis-locked";
+      if (this.isScrolling) className += " lenis-scrolling";
+      if (this.isScrolling === "smooth") className += " lenis-smooth";
+      return className;
+    }
+    updateClassName() {
+      this.cleanUpClassName();
+      this.className.split(" ").forEach((className) => {
+        this.rootElement.classList.add(className);
+      });
+    }
+    cleanUpClassName() {
+      for (const className of Array.from(this.rootElement.classList)) if (className === "lenis" || className.startsWith("lenis-")) this.rootElement.classList.remove(className);
+    }
+  };
+
+  // node_modules/gsap/gsap-core.js
+  function _assertThisInitialized(self) {
+    if (self === void 0) {
+      throw new ReferenceError("this hasn't been initialised - super() hasn't been called");
+    }
+    return self;
+  }
+  function _inheritsLoose(subClass, superClass) {
+    subClass.prototype = Object.create(superClass.prototype);
+    subClass.prototype.constructor = subClass;
+    subClass.__proto__ = superClass;
+  }
+  var _config = {
+    autoSleep: 120,
+    force3D: "auto",
+    nullTargetWarn: 1,
+    units: {
+      lineHeight: ""
+    }
+  };
+  var _defaults = {
+    duration: 0.5,
+    overwrite: false,
+    delay: 0
+  };
+  var _suppressOverwrites;
+  var _reverting;
+  var _context;
+  var _bigNum = 1e8;
+  var _tinyNum = 1 / _bigNum;
+  var _2PI = Math.PI * 2;
+  var _HALF_PI = _2PI / 4;
+  var _gsID = 0;
+  var _sqrt = Math.sqrt;
+  var _cos = Math.cos;
+  var _sin = Math.sin;
+  var _isString = function _isString2(value) {
+    return typeof value === "string";
+  };
+  var _isFunction = function _isFunction2(value) {
+    return typeof value === "function";
+  };
+  var _isNumber = function _isNumber2(value) {
+    return typeof value === "number";
+  };
+  var _isUndefined = function _isUndefined2(value) {
+    return typeof value === "undefined";
+  };
+  var _isObject = function _isObject2(value) {
+    return typeof value === "object";
+  };
+  var _isNotFalse = function _isNotFalse2(value) {
+    return value !== false;
+  };
+  var _windowExists = function _windowExists2() {
+    return typeof window !== "undefined";
+  };
+  var _isFuncOrString = function _isFuncOrString2(value) {
+    return _isFunction(value) || _isString(value);
+  };
+  var _isTypedArray = typeof ArrayBuffer === "function" && ArrayBuffer.isView || function() {
+  };
+  var _isArray = Array.isArray;
+  var _randomExp = /random\([^)]+\)/g;
+  var _commaDelimExp = /,\s*/g;
+  var _strictNumExp = /(?:-?\.?\d|\.)+/gi;
+  var _numExp = /[-+=.]*\d+[.e\-+]*\d*[e\-+]*\d*/g;
+  var _numWithUnitExp = /[-+=.]*\d+[.e-]*\d*[a-z%]*/g;
+  var _complexStringNumExp = /[-+=.]*\d+\.?\d*(?:e-|e\+)?\d*/gi;
+  var _relExp = /[+-]=-?[.\d]+/;
+  var _delimitedValueExp = /[^,'"\[\]\s]+/gi;
+  var _unitExp = /^[+\-=e\s\d]*\d+[.\d]*([a-z]*|%)\s*$/i;
+  var _globalTimeline;
+  var _win;
+  var _coreInitted;
+  var _doc;
+  var _globals = {};
+  var _installScope = {};
+  var _coreReady;
+  var _install = function _install2(scope) {
+    return (_installScope = _merge(scope, _globals)) && gsap;
+  };
+  var _missingPlugin = function _missingPlugin2(property, value) {
+    return console.warn("Invalid property", property, "set to", value, "Missing plugin? gsap.registerPlugin()");
+  };
+  var _warn = function _warn2(message, suppress) {
+    return !suppress && console.warn(message);
+  };
+  var _addGlobal = function _addGlobal2(name, obj) {
+    return name && (_globals[name] = obj) && _installScope && (_installScope[name] = obj) || _globals;
+  };
+  var _emptyFunc = function _emptyFunc2() {
+    return 0;
+  };
+  var _startAtRevertConfig = {
+    suppressEvents: true,
+    isStart: true,
+    kill: false
+  };
+  var _revertConfigNoKill = {
+    suppressEvents: true,
+    kill: false
+  };
+  var _revertConfig = {
+    suppressEvents: true
+  };
+  var _reservedProps = {};
+  var _lazyTweens = [];
+  var _lazyLookup = {};
+  var _lastRenderedFrame;
+  var _plugins = {};
+  var _effects = {};
+  var _nextGCFrame = 30;
+  var _harnessPlugins = [];
+  var _callbackNames = "";
+  var _harness = function _harness2(targets) {
+    var target = targets[0], harnessPlugin, i;
+    _isObject(target) || _isFunction(target) || (targets = [targets]);
+    if (!(harnessPlugin = (target._gsap || {}).harness)) {
+      i = _harnessPlugins.length;
+      while (i-- && !_harnessPlugins[i].targetTest(target)) {
+      }
+      harnessPlugin = _harnessPlugins[i];
+    }
+    i = targets.length;
+    while (i--) {
+      targets[i] && (targets[i]._gsap || (targets[i]._gsap = new GSCache(targets[i], harnessPlugin))) || targets.splice(i, 1);
+    }
+    return targets;
+  };
+  var _getCache = function _getCache2(target) {
+    return target._gsap || _harness(toArray(target))[0]._gsap;
+  };
+  var _getProperty = function _getProperty2(target, property, v) {
+    return (v = target[property]) && _isFunction(v) ? target[property]() : _isUndefined(v) && target.getAttribute && target.getAttribute(property) || v;
+  };
+  var _forEachName = function _forEachName2(names, func) {
+    return (names = names.split(",")).forEach(func) || names;
+  };
+  var _round = function _round2(value) {
+    return Math.round(value * 1e5) / 1e5 || 0;
+  };
+  var _roundPrecise = function _roundPrecise2(value) {
+    return Math.round(value * 1e7) / 1e7 || 0;
+  };
+  var _parseRelative = function _parseRelative2(start, value) {
+    var operator = value.charAt(0), end = parseFloat(value.substr(2));
+    start = parseFloat(start);
+    return operator === "+" ? start + end : operator === "-" ? start - end : operator === "*" ? start * end : start / end;
+  };
+  var _arrayContainsAny = function _arrayContainsAny2(toSearch, toFind) {
+    var l = toFind.length, i = 0;
+    for (; toSearch.indexOf(toFind[i]) < 0 && ++i < l; ) {
+    }
+    return i < l;
+  };
+  var _lazyRender = function _lazyRender2() {
+    var l = _lazyTweens.length, a = _lazyTweens.slice(0), i, tween;
+    _lazyLookup = {};
+    _lazyTweens.length = 0;
+    for (i = 0; i < l; i++) {
+      tween = a[i];
+      tween && tween._lazy && (tween.render(tween._lazy[0], tween._lazy[1], true)._lazy = 0);
+    }
+  };
+  var _isRevertWorthy = function _isRevertWorthy2(animation) {
+    return !!(animation._initted || animation._startAt || animation.add);
+  };
+  var _lazySafeRender = function _lazySafeRender2(animation, time, suppressEvents, force) {
+    _lazyTweens.length && !_reverting && _lazyRender();
+    animation.render(time, suppressEvents, force || !!(_reverting && time < 0 && _isRevertWorthy(animation)));
+    _lazyTweens.length && !_reverting && _lazyRender();
+  };
+  var _numericIfPossible = function _numericIfPossible2(value) {
+    var n = parseFloat(value);
+    return (n || n === 0) && (value + "").match(_delimitedValueExp).length < 2 ? n : _isString(value) ? value.trim() : value;
+  };
+  var _passThrough = function _passThrough2(p) {
+    return p;
+  };
+  var _setDefaults = function _setDefaults2(obj, defaults2) {
+    for (var p in defaults2) {
+      p in obj || (obj[p] = defaults2[p]);
+    }
+    return obj;
+  };
+  var _setKeyframeDefaults = function _setKeyframeDefaults2(excludeDuration) {
+    return function(obj, defaults2) {
+      for (var p in defaults2) {
+        p in obj || p === "duration" && excludeDuration || p === "ease" || (obj[p] = defaults2[p]);
+      }
+    };
+  };
+  var _merge = function _merge2(base, toMerge) {
+    for (var p in toMerge) {
+      base[p] = toMerge[p];
+    }
+    return base;
+  };
+  var _mergeDeep = function _mergeDeep2(base, toMerge) {
+    for (var p in toMerge) {
+      p !== "__proto__" && p !== "constructor" && p !== "prototype" && (base[p] = _isObject(toMerge[p]) ? _mergeDeep2(base[p] || (base[p] = {}), toMerge[p]) : toMerge[p]);
+    }
+    return base;
+  };
+  var _copyExcluding = function _copyExcluding2(obj, excluding) {
+    var copy = {}, p;
+    for (p in obj) {
+      p in excluding || (copy[p] = obj[p]);
+    }
+    return copy;
+  };
+  var _inheritDefaults = function _inheritDefaults2(vars) {
+    var parent = vars.parent || _globalTimeline, func = vars.keyframes ? _setKeyframeDefaults(_isArray(vars.keyframes)) : _setDefaults;
+    if (_isNotFalse(vars.inherit)) {
+      while (parent) {
+        func(vars, parent.vars.defaults);
+        parent = parent.parent || parent._dp;
+      }
+    }
+    return vars;
+  };
+  var _arraysMatch = function _arraysMatch2(a1, a2) {
+    var i = a1.length, match = i === a2.length;
+    while (match && i-- && a1[i] === a2[i]) {
+    }
+    return i < 0;
+  };
+  var _addLinkedListItem = function _addLinkedListItem2(parent, child, firstProp, lastProp, sortBy) {
+    if (firstProp === void 0) {
+      firstProp = "_first";
+    }
+    if (lastProp === void 0) {
+      lastProp = "_last";
+    }
+    var prev = parent[lastProp], t;
+    if (sortBy) {
+      t = child[sortBy];
+      while (prev && prev[sortBy] > t) {
+        prev = prev._prev;
+      }
+    }
+    if (prev) {
+      child._next = prev._next;
+      prev._next = child;
+    } else {
+      child._next = parent[firstProp];
+      parent[firstProp] = child;
+    }
+    if (child._next) {
+      child._next._prev = child;
+    } else {
+      parent[lastProp] = child;
+    }
+    child._prev = prev;
+    child.parent = child._dp = parent;
+    return child;
+  };
+  var _removeLinkedListItem = function _removeLinkedListItem2(parent, child, firstProp, lastProp) {
+    if (firstProp === void 0) {
+      firstProp = "_first";
+    }
+    if (lastProp === void 0) {
+      lastProp = "_last";
+    }
+    var prev = child._prev, next = child._next;
+    if (prev) {
+      prev._next = next;
+    } else if (parent[firstProp] === child) {
+      parent[firstProp] = next;
+    }
+    if (next) {
+      next._prev = prev;
+    } else if (parent[lastProp] === child) {
+      parent[lastProp] = prev;
+    }
+    child._next = child._prev = child.parent = null;
+  };
+  var _removeFromParent = function _removeFromParent2(child, onlyIfParentHasAutoRemove) {
+    child.parent && (!onlyIfParentHasAutoRemove || child.parent.autoRemoveChildren) && child.parent.remove && child.parent.remove(child);
+    child._act = 0;
+  };
+  var _uncache = function _uncache2(animation, child) {
+    if (animation && (!child || child._end > animation._dur || child._start < 0)) {
+      var a = animation;
+      while (a) {
+        a._dirty = 1;
+        a = a.parent;
+      }
+    }
+    return animation;
+  };
+  var _recacheAncestors = function _recacheAncestors2(animation) {
+    var parent = animation.parent;
+    while (parent && parent.parent) {
+      parent._dirty = 1;
+      parent.totalDuration();
+      parent = parent.parent;
+    }
+    return animation;
+  };
+  var _rewindStartAt = function _rewindStartAt2(tween, totalTime, suppressEvents, force) {
+    return tween._startAt && (_reverting ? tween._startAt.revert(_revertConfigNoKill) : tween.vars.immediateRender && !tween.vars.autoRevert || tween._startAt.render(totalTime, true, force));
+  };
+  var _hasNoPausedAncestors = function _hasNoPausedAncestors2(animation) {
+    return !animation || animation._ts && _hasNoPausedAncestors2(animation.parent);
+  };
+  var _elapsedCycleDuration = function _elapsedCycleDuration2(animation) {
+    return animation._repeat ? _animationCycle(animation._tTime, animation = animation.duration() + animation._rDelay) * animation : 0;
+  };
+  var _animationCycle = function _animationCycle2(tTime, cycleDuration) {
+    var whole = Math.floor(tTime = _roundPrecise(tTime / cycleDuration));
+    return tTime && whole === tTime ? whole - 1 : whole;
+  };
+  var _parentToChildTotalTime = function _parentToChildTotalTime2(parentTime, child) {
+    return (parentTime - child._start) * child._ts + (child._ts >= 0 ? 0 : child._dirty ? child.totalDuration() : child._tDur);
+  };
+  var _setEnd = function _setEnd2(animation) {
+    return animation._end = _roundPrecise(animation._start + (animation._tDur / Math.abs(animation._ts || animation._rts || _tinyNum) || 0));
+  };
+  var _alignPlayhead = function _alignPlayhead2(animation, totalTime) {
+    var parent = animation._dp;
+    if (parent && parent.smoothChildTiming && animation._ts) {
+      animation._start = _roundPrecise(parent._time - (animation._ts > 0 ? totalTime / animation._ts : ((animation._dirty ? animation.totalDuration() : animation._tDur) - totalTime) / -animation._ts));
+      _setEnd(animation);
+      parent._dirty || _uncache(parent, animation);
+    }
+    return animation;
+  };
+  var _postAddChecks = function _postAddChecks2(timeline2, child) {
+    var t;
+    if (child._time || !child._dur && child._initted || child._start < timeline2._time && (child._dur || !child.add)) {
+      t = _parentToChildTotalTime(timeline2.rawTime(), child);
+      if (!child._dur || _clamp(0, child.totalDuration(), t) - child._tTime > _tinyNum) {
+        child.render(t, true);
+      }
+    }
+    if (_uncache(timeline2, child)._dp && timeline2._initted && timeline2._time >= timeline2._dur && timeline2._ts) {
+      if (timeline2._dur < timeline2.duration()) {
+        t = timeline2;
+        while (t._dp) {
+          t.rawTime() >= 0 && t.totalTime(t._tTime);
+          t = t._dp;
+        }
+      }
+      timeline2._zTime = -_tinyNum;
+    }
+  };
+  var _addToTimeline = function _addToTimeline2(timeline2, child, position, skipChecks) {
+    child.parent && _removeFromParent(child);
+    child._start = _roundPrecise((_isNumber(position) ? position : !position && _isFromOrFromStart(child) && (!timeline2._last || timeline2._last._start >= timeline2._time) ? timeline2._last ? timeline2._last._start : timeline2._time : position || timeline2 !== _globalTimeline ? _parsePosition(timeline2, position, child) : timeline2._time) + child._delay);
+    child._end = _roundPrecise(child._start + (child.totalDuration() / Math.abs(child.timeScale()) || 0));
+    _addLinkedListItem(timeline2, child, "_first", "_last", timeline2._sort ? "_start" : 0);
+    _isFromOrFromStart(child) || (timeline2._recent = child);
+    skipChecks || _postAddChecks(timeline2, child);
+    timeline2._ts < 0 && _alignPlayhead(timeline2, timeline2._tTime);
+    return timeline2;
+  };
+  var _scrollTrigger = function _scrollTrigger2(animation, trigger) {
+    return (_globals.ScrollTrigger || _missingPlugin("scrollTrigger", trigger)) && _globals.ScrollTrigger.create(trigger, animation);
+  };
+  var _attemptInitTween = function _attemptInitTween2(tween, time, force, suppressEvents, tTime) {
+    _initTween(tween, time, tTime);
+    if (!tween._initted) {
+      return 1;
+    }
+    if (!force && tween._pt && !_reverting && (tween._dur && tween.vars.lazy !== false || !tween._dur && tween.vars.lazy) && _lastRenderedFrame !== _ticker.frame) {
+      _lazyTweens.push(tween);
+      tween._lazy = [tTime, suppressEvents];
+      return 1;
+    }
+  };
+  var _parentPlayheadIsBeforeStart = function _parentPlayheadIsBeforeStart2(_ref) {
+    var parent = _ref.parent;
+    return parent && parent._ts && parent._initted && !parent._lock && (parent.rawTime() < 0 || _parentPlayheadIsBeforeStart2(parent));
+  };
+  var _isFromOrFromStart = function _isFromOrFromStart2(_ref2) {
+    var data = _ref2.data;
+    return data === "isFromStart" || data === "isStart";
+  };
+  var _renderZeroDurationTween = function _renderZeroDurationTween2(tween, totalTime, suppressEvents, force) {
+    var prevRatio = tween.ratio, ratio = totalTime < 0 || !totalTime && (!tween._start && _parentPlayheadIsBeforeStart(tween) && !(!tween._initted && _isFromOrFromStart(tween)) || (tween._ts < 0 || tween._dp._ts < 0) && !_isFromOrFromStart(tween)) ? 0 : 1, repeatDelay = tween._rDelay, tTime = 0, pt, iteration, prevIteration;
+    if (repeatDelay && tween._repeat) {
+      tTime = _clamp(0, tween._tDur, totalTime);
+      iteration = _animationCycle(tTime, repeatDelay);
+      tween._yoyo && iteration & 1 && (ratio = 1 - ratio);
+      if (iteration !== _animationCycle(tween._tTime, repeatDelay)) {
+        prevRatio = 1 - ratio;
+        tween.vars.repeatRefresh && tween._initted && tween.invalidate();
+      }
+    }
+    if (ratio !== prevRatio || _reverting || force || tween._zTime === _tinyNum || !totalTime && tween._zTime) {
+      if (!tween._initted && _attemptInitTween(tween, totalTime, force, suppressEvents, tTime)) {
+        return;
+      }
+      prevIteration = tween._zTime;
+      tween._zTime = totalTime || (suppressEvents ? _tinyNum : 0);
+      suppressEvents || (suppressEvents = totalTime && !prevIteration);
+      tween.ratio = ratio;
+      tween._from && (ratio = 1 - ratio);
+      tween._time = 0;
+      tween._tTime = tTime;
+      pt = tween._pt;
+      while (pt) {
+        pt.r(ratio, pt.d);
+        pt = pt._next;
+      }
+      totalTime < 0 && _rewindStartAt(tween, totalTime, suppressEvents, true);
+      tween._onUpdate && !suppressEvents && _callback(tween, "onUpdate");
+      tTime && tween._repeat && !suppressEvents && tween.parent && _callback(tween, "onRepeat");
+      if ((totalTime >= tween._tDur || totalTime < 0) && tween.ratio === ratio) {
+        ratio && _removeFromParent(tween, 1);
+        if (!suppressEvents && !_reverting) {
+          _callback(tween, ratio ? "onComplete" : "onReverseComplete", true);
+          tween._prom && tween._prom();
+        }
+      }
+    } else if (!tween._zTime) {
+      tween._zTime = totalTime;
+    }
+  };
+  var _findNextPauseTween = function _findNextPauseTween2(animation, prevTime, time) {
+    var child;
+    if (time > prevTime) {
+      child = animation._first;
+      while (child && child._start <= time) {
+        if (child.data === "isPause" && child._start > prevTime) {
+          return child;
+        }
+        child = child._next;
+      }
+    } else {
+      child = animation._last;
+      while (child && child._start >= time) {
+        if (child.data === "isPause" && child._start < prevTime) {
+          return child;
+        }
+        child = child._prev;
+      }
+    }
+  };
+  var _setDuration = function _setDuration2(animation, duration, skipUncache, leavePlayhead) {
+    var repeat = animation._repeat, dur = _roundPrecise(duration) || 0, totalProgress = animation._tTime / animation._tDur;
+    totalProgress && !leavePlayhead && (animation._time *= dur / animation._dur);
+    animation._dur = dur;
+    animation._tDur = !repeat ? dur : repeat < 0 ? 1e10 : _roundPrecise(dur * (repeat + 1) + animation._rDelay * repeat);
+    totalProgress > 0 && !leavePlayhead && _alignPlayhead(animation, animation._tTime = animation._tDur * totalProgress);
+    animation.parent && _setEnd(animation);
+    skipUncache || _uncache(animation.parent, animation);
+    return animation;
+  };
+  var _onUpdateTotalDuration = function _onUpdateTotalDuration2(animation) {
+    return animation instanceof Timeline ? _uncache(animation) : _setDuration(animation, animation._dur);
+  };
+  var _zeroPosition = {
+    _start: 0,
+    endTime: _emptyFunc,
+    totalDuration: _emptyFunc
+  };
+  var _parsePosition = function _parsePosition2(animation, position, percentAnimation) {
+    var labels = animation.labels, recent = animation._recent || _zeroPosition, clippedDuration = animation.duration() >= _bigNum ? recent.endTime(false) : animation._dur, i, offset, isPercent;
+    if (_isString(position) && (isNaN(position) || position in labels)) {
+      offset = position.charAt(0);
+      isPercent = position.substr(-1) === "%";
+      i = position.indexOf("=");
+      if (offset === "<" || offset === ">") {
+        i >= 0 && (position = position.replace(/=/, ""));
+        return (offset === "<" ? recent._start : recent.endTime(recent._repeat >= 0)) + (parseFloat(position.substr(1)) || 0) * (isPercent ? (i < 0 ? recent : percentAnimation).totalDuration() / 100 : 1);
+      }
+      if (i < 0) {
+        position in labels || (labels[position] = clippedDuration);
+        return labels[position];
+      }
+      offset = parseFloat(position.charAt(i - 1) + position.substr(i + 1));
+      if (isPercent && percentAnimation) {
+        offset = offset / 100 * (_isArray(percentAnimation) ? percentAnimation[0] : percentAnimation).totalDuration();
+      }
+      return i > 1 ? _parsePosition2(animation, position.substr(0, i - 1), percentAnimation) + offset : clippedDuration + offset;
+    }
+    return position == null ? clippedDuration : +position;
+  };
+  var _createTweenType = function _createTweenType2(type, params, timeline2) {
+    var isLegacy = _isNumber(params[1]), varsIndex = (isLegacy ? 2 : 1) + (type < 2 ? 0 : 1), vars = params[varsIndex], irVars, parent;
+    isLegacy && (vars.duration = params[1]);
+    vars.parent = timeline2;
+    if (type) {
+      irVars = vars;
+      parent = timeline2;
+      while (parent && !("immediateRender" in irVars)) {
+        irVars = parent.vars.defaults || {};
+        parent = _isNotFalse(parent.vars.inherit) && parent.parent;
+      }
+      vars.immediateRender = _isNotFalse(irVars.immediateRender);
+      type < 2 ? vars.runBackwards = 1 : vars.startAt = params[varsIndex - 1];
+    }
+    return new Tween(params[0], vars, params[varsIndex + 1]);
+  };
+  var _conditionalReturn = function _conditionalReturn2(value, func) {
+    return value || value === 0 ? func(value) : func;
+  };
+  var _clamp = function _clamp2(min, max, value) {
+    return value < min ? min : value > max ? max : value;
+  };
+  var getUnit = function getUnit2(value, v) {
+    return !_isString(value) || !(v = _unitExp.exec(value)) ? "" : v[1];
+  };
+  var clamp2 = function clamp3(min, max, value) {
+    return _conditionalReturn(value, function(v) {
+      return _clamp(min, max, v);
+    });
+  };
+  var _slice = [].slice;
+  var _isArrayLike = function _isArrayLike2(value, nonEmpty) {
+    return value && _isObject(value) && "length" in value && (!nonEmpty && !value.length || value.length - 1 in value && _isObject(value[0])) && !value.nodeType && value !== _win;
+  };
+  var _flatten = function _flatten2(ar, leaveStrings, accumulator) {
+    if (accumulator === void 0) {
+      accumulator = [];
+    }
+    return ar.forEach(function(value) {
+      var _accumulator;
+      return _isString(value) && !leaveStrings || _isArrayLike(value, 1) ? (_accumulator = accumulator).push.apply(_accumulator, toArray(value)) : accumulator.push(value);
+    }) || accumulator;
+  };
+  var toArray = function toArray2(value, scope, leaveStrings) {
+    return _context && !scope && _context.selector ? _context.selector(value) : _isString(value) && !leaveStrings && (_coreInitted || !_wake()) ? _slice.call((scope || _doc).querySelectorAll(value), 0) : _isArray(value) ? _flatten(value, leaveStrings) : _isArrayLike(value) ? _slice.call(value, 0) : value ? [value] : [];
+  };
+  var selector = function selector2(value) {
+    value = toArray(value)[0] || _warn("Invalid scope") || {};
+    return function(v) {
+      var el = value.current || value.nativeElement || value;
+      return toArray(v, el.querySelectorAll ? el : el === value ? _warn("Invalid scope") || _doc.createElement("div") : value);
+    };
+  };
+  var shuffle = function shuffle2(a) {
+    return a.sort(function() {
+      return 0.5 - Math.random();
+    });
+  };
+  var distribute = function distribute2(v) {
+    if (_isFunction(v)) {
+      return v;
+    }
+    var vars = _isObject(v) ? v : {
+      each: v
+    }, ease = _parseEase(vars.ease), from = vars.from || 0, base = parseFloat(vars.base) || 0, cache = {}, isDecimal = from > 0 && from < 1, ratios = isNaN(from) || isDecimal, axis = vars.axis, ratioX = from, ratioY = from;
+    if (_isString(from)) {
+      ratioX = ratioY = {
+        center: 0.5,
+        edges: 0.5,
+        end: 1
+      }[from] || 0;
+    } else if (!isDecimal && ratios) {
+      ratioX = from[0];
+      ratioY = from[1];
+    }
+    return function(i, target, a) {
+      var l = (a || vars).length, distances = cache[l], originX, originY, x, y, d, j, max, min, wrapAt;
+      if (!distances) {
+        wrapAt = vars.grid === "auto" ? 0 : (vars.grid || [1, _bigNum])[1];
+        if (!wrapAt) {
+          max = -_bigNum;
+          while (max < (max = a[wrapAt++].getBoundingClientRect().left) && wrapAt < l) {
+          }
+          wrapAt < l && wrapAt--;
+        }
+        distances = cache[l] = [];
+        originX = ratios ? Math.min(wrapAt, l) * ratioX - 0.5 : from % wrapAt;
+        originY = wrapAt === _bigNum ? 0 : ratios ? l * ratioY / wrapAt - 0.5 : from / wrapAt | 0;
+        max = 0;
+        min = _bigNum;
+        for (j = 0; j < l; j++) {
+          x = j % wrapAt - originX;
+          y = originY - (j / wrapAt | 0);
+          distances[j] = d = !axis ? _sqrt(x * x + y * y) : Math.abs(axis === "y" ? y : x);
+          d > max && (max = d);
+          d < min && (min = d);
+        }
+        from === "random" && shuffle(distances);
+        distances.max = max - min;
+        distances.min = min;
+        distances.v = l = (parseFloat(vars.amount) || parseFloat(vars.each) * (wrapAt > l ? l - 1 : !axis ? Math.max(wrapAt, l / wrapAt) : axis === "y" ? l / wrapAt : wrapAt) || 0) * (from === "edges" ? -1 : 1);
+        distances.b = l < 0 ? base - l : base;
+        distances.u = getUnit(vars.amount || vars.each) || 0;
+        ease = ease && l < 0 ? _invertEase(ease) : ease;
+      }
+      l = (distances[i] - distances.min) / distances.max || 0;
+      return _roundPrecise(distances.b + (ease ? ease(l) : l) * distances.v) + distances.u;
+    };
+  };
+  var _roundModifier = function _roundModifier2(v) {
+    var p = Math.pow(10, ((v + "").split(".")[1] || "").length);
+    return function(raw) {
+      var n = _roundPrecise(Math.round(parseFloat(raw) / v) * v * p);
+      return (n - n % 1) / p + (_isNumber(raw) ? 0 : getUnit(raw));
+    };
+  };
+  var snap = function snap2(snapTo, value) {
+    var isArray = _isArray(snapTo), radius, is2D;
+    if (!isArray && _isObject(snapTo)) {
+      radius = isArray = snapTo.radius || _bigNum;
+      if (snapTo.values) {
+        snapTo = toArray(snapTo.values);
+        if (is2D = !_isNumber(snapTo[0])) {
+          radius *= radius;
+        }
+      } else {
+        snapTo = _roundModifier(snapTo.increment);
+      }
+    }
+    return _conditionalReturn(value, !isArray ? _roundModifier(snapTo) : _isFunction(snapTo) ? function(raw) {
+      is2D = snapTo(raw);
+      return Math.abs(is2D - raw) <= radius ? is2D : raw;
+    } : function(raw) {
+      var x = parseFloat(is2D ? raw.x : raw), y = parseFloat(is2D ? raw.y : 0), min = _bigNum, closest = 0, i = snapTo.length, dx, dy;
+      while (i--) {
+        if (is2D) {
+          dx = snapTo[i].x - x;
+          dy = snapTo[i].y - y;
+          dx = dx * dx + dy * dy;
+        } else {
+          dx = Math.abs(snapTo[i] - x);
+        }
+        if (dx < min) {
+          min = dx;
+          closest = i;
+        }
+      }
+      closest = !radius || min <= radius ? snapTo[closest] : raw;
+      return is2D || closest === raw || _isNumber(raw) ? closest : closest + getUnit(raw);
+    });
+  };
+  var random = function random2(min, max, roundingIncrement, returnFunction) {
+    return _conditionalReturn(_isArray(min) ? !max : roundingIncrement === true ? !!(roundingIncrement = 0) : !returnFunction, function() {
+      return _isArray(min) ? min[~~(Math.random() * min.length)] : (roundingIncrement = roundingIncrement || 1e-5) && (returnFunction = roundingIncrement < 1 ? Math.pow(10, (roundingIncrement + "").length - 2) : 1) && Math.floor(Math.round((min - roundingIncrement / 2 + Math.random() * (max - min + roundingIncrement * 0.99)) / roundingIncrement) * roundingIncrement * returnFunction) / returnFunction;
+    });
+  };
+  var pipe = function pipe2() {
+    for (var _len = arguments.length, functions = new Array(_len), _key = 0; _key < _len; _key++) {
+      functions[_key] = arguments[_key];
+    }
+    return function(value) {
+      return functions.reduce(function(v, f) {
+        return f(v);
+      }, value);
+    };
+  };
+  var unitize = function unitize2(func, unit) {
+    return function(value) {
+      return func(parseFloat(value)) + (unit || getUnit(value));
+    };
+  };
+  var normalize = function normalize2(min, max, value) {
+    return mapRange(min, max, 0, 1, value);
+  };
+  var _wrapArray = function _wrapArray2(a, wrapper, value) {
+    return _conditionalReturn(value, function(index) {
+      return a[~~wrapper(index)];
+    });
+  };
+  var wrap = function wrap2(min, max, value) {
+    var range = max - min;
+    return _isArray(min) ? _wrapArray(min, wrap2(0, min.length), max) : _conditionalReturn(value, function(value2) {
+      return (range + (value2 - min) % range) % range + min;
+    });
+  };
+  var wrapYoyo = function wrapYoyo2(min, max, value) {
+    var range = max - min, total = range * 2;
+    return _isArray(min) ? _wrapArray(min, wrapYoyo2(0, min.length - 1), max) : _conditionalReturn(value, function(value2) {
+      value2 = (total + (value2 - min) % total) % total || 0;
+      return min + (value2 > range ? total - value2 : value2);
+    });
+  };
+  var _replaceRandom = function _replaceRandom2(s) {
+    return s.replace(_randomExp, function(match) {
+      var arIndex = match.indexOf("[") + 1, values = match.substring(arIndex || 7, arIndex ? match.indexOf("]") : match.length - 1).split(_commaDelimExp);
+      return random(arIndex ? values : +values[0], arIndex ? 0 : +values[1], +values[2] || 1e-5);
+    });
+  };
+  var mapRange = function mapRange2(inMin, inMax, outMin, outMax, value) {
+    var inRange = inMax - inMin, outRange = outMax - outMin;
+    return _conditionalReturn(value, function(value2) {
+      return outMin + ((value2 - inMin) / inRange * outRange || 0);
+    });
+  };
+  var interpolate = function interpolate2(start, end, progress, mutate) {
+    var func = isNaN(start + end) ? 0 : function(p2) {
+      return (1 - p2) * start + p2 * end;
+    };
+    if (!func) {
+      var isString = _isString(start), master = {}, p, i, interpolators, l, il;
+      progress === true && (mutate = 1) && (progress = null);
+      if (isString) {
+        start = {
+          p: start
+        };
+        end = {
+          p: end
+        };
+      } else if (_isArray(start) && !_isArray(end)) {
+        interpolators = [];
+        l = start.length;
+        il = l - 2;
+        for (i = 1; i < l; i++) {
+          interpolators.push(interpolate2(start[i - 1], start[i]));
+        }
+        l--;
+        func = function func2(p2) {
+          p2 *= l;
+          var i2 = Math.min(il, ~~p2);
+          return interpolators[i2](p2 - i2);
+        };
+        progress = end;
+      } else if (!mutate) {
+        start = _merge(_isArray(start) ? [] : {}, start);
+      }
+      if (!interpolators) {
+        for (p in end) {
+          _addPropTween.call(master, start, p, "get", end[p]);
+        }
+        func = function func2(p2) {
+          return _renderPropTweens(p2, master) || (isString ? start.p : start);
+        };
+      }
+    }
+    return _conditionalReturn(progress, func);
+  };
+  var _getLabelInDirection = function _getLabelInDirection2(timeline2, fromTime, backward) {
+    var labels = timeline2.labels, min = _bigNum, p, distance, label;
+    for (p in labels) {
+      distance = labels[p] - fromTime;
+      if (distance < 0 === !!backward && distance && min > (distance = Math.abs(distance))) {
+        label = p;
+        min = distance;
+      }
+    }
+    return label;
+  };
+  var _callback = function _callback2(animation, type, executeLazyFirst) {
+    var v = animation.vars, callback = v[type], prevContext = _context, context3 = animation._ctx, params, scope, result;
+    if (!callback) {
+      return;
+    }
+    params = v[type + "Params"];
+    scope = v.callbackScope || animation;
+    executeLazyFirst && _lazyTweens.length && _lazyRender();
+    context3 && (_context = context3);
+    result = params ? callback.apply(scope, params) : callback.call(scope);
+    _context = prevContext;
+    return result;
+  };
+  var _interrupt = function _interrupt2(animation) {
+    _removeFromParent(animation);
+    animation.scrollTrigger && animation.scrollTrigger.kill(!!_reverting);
+    animation.progress() < 1 && _callback(animation, "onInterrupt");
+    return animation;
+  };
+  var _quickTween;
+  var _registerPluginQueue = [];
+  var _createPlugin = function _createPlugin2(config3) {
+    if (!config3) return;
+    config3 = !config3.name && config3["default"] || config3;
+    if (_windowExists() || config3.headless) {
+      var name = config3.name, isFunc = _isFunction(config3), Plugin = name && !isFunc && config3.init ? function() {
+        this._props = [];
+      } : config3, instanceDefaults = {
+        init: _emptyFunc,
+        render: _renderPropTweens,
+        add: _addPropTween,
+        kill: _killPropTweensOf,
+        modifier: _addPluginModifier,
+        rawVars: 0
+      }, statics = {
+        targetTest: 0,
+        get: 0,
+        getSetter: _getSetter,
+        aliases: {},
+        register: 0
+      };
+      _wake();
+      if (config3 !== Plugin) {
+        if (_plugins[name]) {
+          return;
+        }
+        _setDefaults(Plugin, _setDefaults(_copyExcluding(config3, instanceDefaults), statics));
+        _merge(Plugin.prototype, _merge(instanceDefaults, _copyExcluding(config3, statics)));
+        _plugins[Plugin.prop = name] = Plugin;
+        if (config3.targetTest) {
+          _harnessPlugins.push(Plugin);
+          _reservedProps[name] = 1;
+        }
+        name = (name === "css" ? "CSS" : name.charAt(0).toUpperCase() + name.substr(1)) + "Plugin";
+      }
+      _addGlobal(name, Plugin);
+      config3.register && config3.register(gsap, Plugin, PropTween);
+    } else {
+      _registerPluginQueue.push(config3);
+    }
+  };
+  var _255 = 255;
+  var _colorLookup = {
+    aqua: [0, _255, _255],
+    lime: [0, _255, 0],
+    silver: [192, 192, 192],
+    black: [0, 0, 0],
+    maroon: [128, 0, 0],
+    teal: [0, 128, 128],
+    blue: [0, 0, _255],
+    navy: [0, 0, 128],
+    white: [_255, _255, _255],
+    olive: [128, 128, 0],
+    yellow: [_255, _255, 0],
+    orange: [_255, 165, 0],
+    gray: [128, 128, 128],
+    purple: [128, 0, 128],
+    green: [0, 128, 0],
+    red: [_255, 0, 0],
+    pink: [_255, 192, 203],
+    cyan: [0, _255, _255],
+    transparent: [_255, _255, _255, 0]
+  };
+  var _hue = function _hue2(h, m1, m2) {
+    h += h < 0 ? 1 : h > 1 ? -1 : 0;
+    return (h * 6 < 1 ? m1 + (m2 - m1) * h * 6 : h < 0.5 ? m2 : h * 3 < 2 ? m1 + (m2 - m1) * (2 / 3 - h) * 6 : m1) * _255 + 0.5 | 0;
+  };
+  var splitColor = function splitColor2(v, toHSL, forceAlpha) {
+    var a = !v ? _colorLookup.black : _isNumber(v) ? [v >> 16, v >> 8 & _255, v & _255] : 0, r, g, b, h, s, l, max, min, d, wasHSL;
+    if (!a) {
+      if (v.substr(-1) === ",") {
+        v = v.substr(0, v.length - 1);
+      }
+      if (_colorLookup[v]) {
+        a = _colorLookup[v];
+      } else if (v.charAt(0) === "#") {
+        if (v.length < 6) {
+          r = v.charAt(1);
+          g = v.charAt(2);
+          b = v.charAt(3);
+          v = "#" + r + r + g + g + b + b + (v.length === 5 ? v.charAt(4) + v.charAt(4) : "");
+        }
+        if (v.length === 9) {
+          a = parseInt(v.substr(1, 6), 16);
+          return [a >> 16, a >> 8 & _255, a & _255, parseInt(v.substr(7), 16) / 255];
+        }
+        v = parseInt(v.substr(1), 16);
+        a = [v >> 16, v >> 8 & _255, v & _255];
+      } else if (v.substr(0, 3) === "hsl") {
+        a = wasHSL = v.match(_strictNumExp);
+        if (!toHSL) {
+          h = +a[0] % 360 / 360;
+          s = +a[1] / 100;
+          l = +a[2] / 100;
+          g = l <= 0.5 ? l * (s + 1) : l + s - l * s;
+          r = l * 2 - g;
+          a.length > 3 && (a[3] *= 1);
+          a[0] = _hue(h + 1 / 3, r, g);
+          a[1] = _hue(h, r, g);
+          a[2] = _hue(h - 1 / 3, r, g);
+        } else if (~v.indexOf("=")) {
+          a = v.match(_numExp);
+          forceAlpha && a.length < 4 && (a[3] = 1);
+          return a;
+        }
+      } else {
+        a = v.match(_strictNumExp) || _colorLookup.transparent;
+      }
+      a = a.map(Number);
+    }
+    if (toHSL && !wasHSL) {
+      r = a[0] / _255;
+      g = a[1] / _255;
+      b = a[2] / _255;
+      max = Math.max(r, g, b);
+      min = Math.min(r, g, b);
+      l = (max + min) / 2;
+      if (max === min) {
+        h = s = 0;
+      } else {
+        d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+        h *= 60;
+      }
+      a[0] = ~~(h + 0.5);
+      a[1] = ~~(s * 100 + 0.5);
+      a[2] = ~~(l * 100 + 0.5);
+    }
+    forceAlpha && a.length < 4 && (a[3] = 1);
+    return a;
+  };
+  var _colorOrderData = function _colorOrderData2(v) {
+    var values = [], c = [], i = -1;
+    v.split(_colorExp).forEach(function(v2) {
+      var a = v2.match(_numWithUnitExp) || [];
+      values.push.apply(values, a);
+      c.push(i += a.length + 1);
+    });
+    values.c = c;
+    return values;
+  };
+  var _formatColors = function _formatColors2(s, toHSL, orderMatchData) {
+    var result = "", colors = (s + result).match(_colorExp), type = toHSL ? "hsla(" : "rgba(", i = 0, c, shell, d, l;
+    if (!colors) {
+      return s;
+    }
+    colors = colors.map(function(color) {
+      return (color = splitColor(color, toHSL, 1)) && type + (toHSL ? color[0] + "," + color[1] + "%," + color[2] + "%," + color[3] : color.join(",")) + ")";
+    });
+    if (orderMatchData) {
+      d = _colorOrderData(s);
+      c = orderMatchData.c;
+      if (c.join(result) !== d.c.join(result)) {
+        shell = s.replace(_colorExp, "1").split(_numWithUnitExp);
+        l = shell.length - 1;
+        for (; i < l; i++) {
+          result += shell[i] + (~c.indexOf(i) ? colors.shift() || type + "0,0,0,0)" : (d.length ? d : colors.length ? colors : orderMatchData).shift());
+        }
+      }
+    }
+    if (!shell) {
+      shell = s.split(_colorExp);
+      l = shell.length - 1;
+      for (; i < l; i++) {
+        result += shell[i] + colors[i];
+      }
+    }
+    return result + shell[l];
+  };
+  var _colorExp = (function() {
+    var s = "(?:\\b(?:(?:rgb|rgba|hsl|hsla)\\(.+?\\))|\\B#(?:[0-9a-f]{3,4}){1,2}\\b", p;
+    for (p in _colorLookup) {
+      s += "|" + p + "\\b";
+    }
+    return new RegExp(s + ")", "gi");
+  })();
+  var _hslExp = /hsl[a]?\(/;
+  var _colorStringFilter = function _colorStringFilter2(a) {
+    var combined = a.join(" "), toHSL;
+    _colorExp.lastIndex = 0;
+    if (_colorExp.test(combined)) {
+      toHSL = _hslExp.test(combined);
+      a[1] = _formatColors(a[1], toHSL);
+      a[0] = _formatColors(a[0], toHSL, _colorOrderData(a[1]));
+      return true;
+    }
+  };
+  var _tickerActive;
+  var _ticker = (function() {
+    var _getTime3 = Date.now, _lagThreshold = 500, _adjustedLag = 33, _startTime = _getTime3(), _lastUpdate = _startTime, _gap = 1e3 / 240, _nextTime = _gap, _listeners3 = [], _id, _req, _raf, _self, _delta, _i2, _tick = function _tick2(v) {
+      var elapsed = _getTime3() - _lastUpdate, manual = v === true, overlap, dispatch, time, frame;
+      (elapsed > _lagThreshold || elapsed < 0) && (_startTime += elapsed - _adjustedLag);
+      _lastUpdate += elapsed;
+      time = _lastUpdate - _startTime;
+      overlap = time - _nextTime;
+      if (overlap > 0 || manual) {
+        frame = ++_self.frame;
+        _delta = time - _self.time * 1e3;
+        _self.time = time = time / 1e3;
+        _nextTime += overlap + (overlap >= _gap ? 0 : _gap - overlap);
+        dispatch = 1;
+      }
+      manual || (_id = _req(_tick2));
+      if (dispatch) {
+        for (_i2 = 0; _i2 < _listeners3.length; _i2++) {
+          _listeners3[_i2](time, _delta, frame, v);
+        }
+      }
+    };
+    _self = {
+      time: 0,
+      frame: 0,
+      tick: function tick() {
+        _tick(true);
+      },
+      deltaRatio: function deltaRatio(fps) {
+        return _delta / (1e3 / (fps || 60));
+      },
+      wake: function wake() {
+        if (_coreReady) {
+          if (!_coreInitted && _windowExists()) {
+            _win = _coreInitted = window;
+            _doc = _win.document || {};
+            _globals.gsap = gsap;
+            (_win.gsapVersions || (_win.gsapVersions = [])).push(gsap.version);
+            _install(_installScope || _win.GreenSockGlobals || !_win.gsap && _win || {});
+            _registerPluginQueue.forEach(_createPlugin);
+          }
+          _raf = typeof requestAnimationFrame !== "undefined" && requestAnimationFrame;
+          _id && _self.sleep();
+          _req = _raf || function(f) {
+            return setTimeout(f, _nextTime - _self.time * 1e3 + 1 | 0);
+          };
+          _tickerActive = 1;
+          _tick(2);
+        }
+      },
+      sleep: function sleep() {
+        (_raf ? cancelAnimationFrame : clearTimeout)(_id);
+        _tickerActive = 0;
+        _req = _emptyFunc;
+      },
+      lagSmoothing: function lagSmoothing(threshold, adjustedLag) {
+        _lagThreshold = threshold || Infinity;
+        _adjustedLag = Math.min(adjustedLag || 33, _lagThreshold);
+      },
+      fps: function fps(_fps) {
+        _gap = 1e3 / (_fps || 240);
+        _nextTime = _self.time * 1e3 + _gap;
+      },
+      add: function add(callback, once, prioritize) {
+        var func = once ? function(t, d, f, v) {
+          callback(t, d, f, v);
+          _self.remove(func);
+        } : callback;
+        _self.remove(callback);
+        _listeners3[prioritize ? "unshift" : "push"](func);
+        _wake();
+        return func;
+      },
+      remove: function remove(callback, i) {
+        ~(i = _listeners3.indexOf(callback)) && _listeners3.splice(i, 1) && _i2 >= i && _i2--;
+      },
+      _listeners: _listeners3
+    };
+    return _self;
+  })();
+  var _wake = function _wake2() {
+    return !_tickerActive && _ticker.wake();
+  };
+  var _easeMap = {};
+  var _customEaseExp = /^[\d.\-M][\d.\-,\s]/;
+  var _quotesExp = /["']/g;
+  var _parseObjectInString = function _parseObjectInString2(value) {
+    var obj = {}, split = value.substr(1, value.length - 3).split(":"), key = split[0], i = 1, l = split.length, index, val, parsedVal;
+    for (; i < l; i++) {
+      val = split[i];
+      index = i !== l - 1 ? val.lastIndexOf(",") : val.length;
+      parsedVal = val.substr(0, index);
+      obj[key] = isNaN(parsedVal) ? parsedVal.replace(_quotesExp, "").trim() : +parsedVal;
+      key = val.substr(index + 1).trim();
+    }
+    return obj;
+  };
+  var _valueInParentheses = function _valueInParentheses2(value) {
+    var open = value.indexOf("(") + 1, close = value.indexOf(")"), nested = value.indexOf("(", open);
+    return value.substring(open, ~nested && nested < close ? value.indexOf(")", close + 1) : close);
+  };
+  var _configEaseFromString = function _configEaseFromString2(name) {
+    var split = (name + "").split("("), ease = _easeMap[split[0]];
+    return ease && split.length > 1 && ease.config ? ease.config.apply(null, ~name.indexOf("{") ? [_parseObjectInString(split[1])] : _valueInParentheses(name).split(",").map(_numericIfPossible)) : _easeMap._CE && _customEaseExp.test(name) ? _easeMap._CE("", name) : ease;
+  };
+  var _invertEase = function _invertEase2(ease) {
+    return function(p) {
+      return 1 - ease(1 - p);
+    };
+  };
+  var _parseEase = function _parseEase2(ease, defaultEase) {
+    return !ease ? defaultEase : (_isFunction(ease) ? ease : _easeMap[ease] || _configEaseFromString(ease)) || defaultEase;
+  };
+  var _insertEase = function _insertEase2(names, easeIn, easeOut, easeInOut) {
+    if (easeOut === void 0) {
+      easeOut = function easeOut2(p) {
+        return 1 - easeIn(1 - p);
+      };
+    }
+    if (easeInOut === void 0) {
+      easeInOut = function easeInOut2(p) {
+        return p < 0.5 ? easeIn(p * 2) / 2 : 1 - easeIn((1 - p) * 2) / 2;
+      };
+    }
+    var ease = {
+      easeIn,
+      easeOut,
+      easeInOut
+    }, lowercaseName;
+    _forEachName(names, function(name) {
+      _easeMap[name] = _globals[name] = ease;
+      _easeMap[lowercaseName = name.toLowerCase()] = easeOut;
+      for (var p in ease) {
+        _easeMap[lowercaseName + (p === "easeIn" ? ".in" : p === "easeOut" ? ".out" : ".inOut")] = _easeMap[name + "." + p] = ease[p];
+      }
+    });
+    return ease;
+  };
+  var _easeInOutFromOut = function _easeInOutFromOut2(easeOut) {
+    return function(p) {
+      return p < 0.5 ? (1 - easeOut(1 - p * 2)) / 2 : 0.5 + easeOut((p - 0.5) * 2) / 2;
+    };
+  };
+  var _configElastic = function _configElastic2(type, amplitude, period) {
+    var p1 = amplitude >= 1 ? amplitude : 1, p2 = (period || (type ? 0.3 : 0.45)) / (amplitude < 1 ? amplitude : 1), p3 = p2 / _2PI * (Math.asin(1 / p1) || 0), easeOut = function easeOut2(p) {
+      return p === 1 ? 1 : p1 * Math.pow(2, -10 * p) * _sin((p - p3) * p2) + 1;
+    }, ease = type === "out" ? easeOut : type === "in" ? function(p) {
+      return 1 - easeOut(1 - p);
+    } : _easeInOutFromOut(easeOut);
+    p2 = _2PI / p2;
+    ease.config = function(amplitude2, period2) {
+      return _configElastic2(type, amplitude2, period2);
+    };
+    return ease;
+  };
+  var _configBack = function _configBack2(type, overshoot) {
+    if (overshoot === void 0) {
+      overshoot = 1.70158;
+    }
+    var easeOut = function easeOut2(p) {
+      return p ? --p * p * ((overshoot + 1) * p + overshoot) + 1 : 0;
+    }, ease = type === "out" ? easeOut : type === "in" ? function(p) {
+      return 1 - easeOut(1 - p);
+    } : _easeInOutFromOut(easeOut);
+    ease.config = function(overshoot2) {
+      return _configBack2(type, overshoot2);
+    };
+    return ease;
+  };
+  _forEachName("Linear,Quad,Cubic,Quart,Quint,Strong", function(name, i) {
+    var power = i < 5 ? i + 1 : i;
+    _insertEase(name + ",Power" + (power - 1), i ? function(p) {
+      return Math.pow(p, power);
+    } : function(p) {
+      return p;
+    }, function(p) {
+      return 1 - Math.pow(1 - p, power);
+    }, function(p) {
+      return p < 0.5 ? Math.pow(p * 2, power) / 2 : 1 - Math.pow((1 - p) * 2, power) / 2;
+    });
+  });
+  _easeMap.Linear.easeNone = _easeMap.none = _easeMap.Linear.easeIn;
+  _insertEase("Elastic", _configElastic("in"), _configElastic("out"), _configElastic());
+  (function(n, c) {
+    var n1 = 1 / c, n2 = 2 * n1, n3 = 2.5 * n1, easeOut = function easeOut2(p) {
+      return p < n1 ? n * p * p : p < n2 ? n * Math.pow(p - 1.5 / c, 2) + 0.75 : p < n3 ? n * (p -= 2.25 / c) * p + 0.9375 : n * Math.pow(p - 2.625 / c, 2) + 0.984375;
+    };
+    _insertEase("Bounce", function(p) {
+      return 1 - easeOut(1 - p);
+    }, easeOut);
+  })(7.5625, 2.75);
+  _insertEase("Expo", function(p) {
+    return Math.pow(2, 10 * (p - 1)) * p + p * p * p * p * p * p * (1 - p);
+  });
+  _insertEase("Circ", function(p) {
+    return -(_sqrt(1 - p * p) - 1);
+  });
+  _insertEase("Sine", function(p) {
+    return p === 1 ? 1 : -_cos(p * _HALF_PI) + 1;
+  });
+  _insertEase("Back", _configBack("in"), _configBack("out"), _configBack());
+  _easeMap.SteppedEase = _easeMap.steps = _globals.SteppedEase = {
+    config: function config(steps, immediateStart) {
+      if (steps === void 0) {
+        steps = 1;
+      }
+      var p1 = 1 / steps, p2 = steps + (immediateStart ? 0 : 1), p3 = immediateStart ? 1 : 0, max = 1 - _tinyNum;
+      return function(p) {
+        return ((p2 * _clamp(0, max, p) | 0) + p3) * p1;
+      };
+    }
+  };
+  _defaults.ease = _easeMap["quad.out"];
+  _forEachName("onComplete,onUpdate,onStart,onRepeat,onReverseComplete,onInterrupt", function(name) {
+    return _callbackNames += name + "," + name + "Params,";
+  });
+  var GSCache = function GSCache2(target, harness) {
+    this.id = _gsID++;
+    target._gsap = this;
+    this.target = target;
+    this.harness = harness;
+    this.get = harness ? harness.get : _getProperty;
+    this.set = harness ? harness.getSetter : _getSetter;
+  };
+  var Animation = /* @__PURE__ */ (function() {
+    function Animation2(vars) {
+      this.vars = vars;
+      this._delay = +vars.delay || 0;
+      if (this._repeat = vars.repeat === Infinity ? -2 : vars.repeat || 0) {
+        this._rDelay = vars.repeatDelay || 0;
+        this._yoyo = !!vars.yoyo || !!vars.yoyoEase;
+      }
+      this._ts = 1;
+      _setDuration(this, +vars.duration, 1, 1);
+      this.data = vars.data;
+      if (_context) {
+        this._ctx = _context;
+        _context.data.push(this);
+      }
+      _tickerActive || _ticker.wake();
+    }
+    var _proto = Animation2.prototype;
+    _proto.delay = function delay(value) {
+      if (value || value === 0) {
+        this.parent && this.parent.smoothChildTiming && this.startTime(this._start + value - this._delay);
+        this._delay = value;
+        return this;
+      }
+      return this._delay;
+    };
+    _proto.duration = function duration(value) {
+      return arguments.length ? this.totalDuration(this._repeat > 0 ? value + (value + this._rDelay) * this._repeat : value) : this.totalDuration() && this._dur;
+    };
+    _proto.totalDuration = function totalDuration(value) {
+      if (!arguments.length) {
+        return this._tDur;
+      }
+      this._dirty = 0;
+      return _setDuration(this, this._repeat < 0 ? value : (value - this._repeat * this._rDelay) / (this._repeat + 1));
+    };
+    _proto.totalTime = function totalTime(_totalTime, suppressEvents) {
+      _wake();
+      if (!arguments.length) {
+        return this._tTime;
+      }
+      var parent = this._dp;
+      if (parent && parent.smoothChildTiming && this._ts) {
+        _alignPlayhead(this, _totalTime);
+        !parent._dp || parent.parent || _postAddChecks(parent, this);
+        while (parent && parent.parent) {
+          if (parent.parent._time !== parent._start + (parent._ts >= 0 ? parent._tTime / parent._ts : (parent.totalDuration() - parent._tTime) / -parent._ts)) {
+            parent.totalTime(parent._tTime, true);
+          }
+          parent = parent.parent;
+        }
+        if (!this.parent && this._dp.autoRemoveChildren && (this._ts > 0 && _totalTime < this._tDur || this._ts < 0 && _totalTime > 0 || !this._tDur && !_totalTime)) {
+          _addToTimeline(this._dp, this, this._start - this._delay);
+        }
+      }
+      if (this._tTime !== _totalTime || !this._dur && !suppressEvents || this._initted && Math.abs(this._zTime) === _tinyNum || !this._initted && this._dur && _totalTime || !_totalTime && !this._initted && (this.add || this._ptLookup)) {
+        this._ts || (this._pTime = _totalTime);
+        _lazySafeRender(this, _totalTime, suppressEvents);
+      }
+      return this;
+    };
+    _proto.time = function time(value, suppressEvents) {
+      return arguments.length ? this.totalTime(Math.min(this.totalDuration(), value + _elapsedCycleDuration(this)) % (this._dur + this._rDelay) || (value ? this._dur : 0), suppressEvents) : this._time;
+    };
+    _proto.totalProgress = function totalProgress(value, suppressEvents) {
+      return arguments.length ? this.totalTime(this.totalDuration() * value, suppressEvents) : this.totalDuration() ? Math.min(1, this._tTime / this._tDur) : this.rawTime() >= 0 && this._initted ? 1 : 0;
+    };
+    _proto.progress = function progress(value, suppressEvents) {
+      return arguments.length ? this.totalTime(this.duration() * (this._yoyo && !(this.iteration() & 1) ? 1 - value : value) + _elapsedCycleDuration(this), suppressEvents) : this.duration() ? Math.min(1, this._time / this._dur) : this.rawTime() > 0 ? 1 : 0;
+    };
+    _proto.iteration = function iteration(value, suppressEvents) {
+      var cycleDuration = this.duration() + this._rDelay;
+      return arguments.length ? this.totalTime(this._time + (value - 1) * cycleDuration, suppressEvents) : this._repeat ? _animationCycle(this._tTime, cycleDuration) + 1 : 1;
+    };
+    _proto.timeScale = function timeScale(value, suppressEvents) {
+      if (!arguments.length) {
+        return this._rts === -_tinyNum ? 0 : this._rts;
+      }
+      if (this._rts === value) {
+        return this;
+      }
+      var tTime = this.parent && this._ts ? _parentToChildTotalTime(this.parent._time, this) : this._tTime, wasReversed = this._rts < 0;
+      this._rts = +value || 0;
+      this._ts = this._ps || value === -_tinyNum ? 0 : this._rts;
+      var tDur = this.totalDuration();
+      if (wasReversed !== this._rts < 0 || tTime > 0 && tTime < tDur) this.totalTime(_clamp(-Math.abs(this._delay), tDur, tTime), suppressEvents !== false);
+      _setEnd(this);
+      return _recacheAncestors(this);
+    };
+    _proto.paused = function paused(value) {
+      if (!arguments.length) {
+        return this._ps;
+      }
+      if (this._ps !== value) {
+        this._ps = value;
+        if (value) {
+          this._pTime = this._tTime || Math.max(-this._delay, this.rawTime());
+          this._ts = this._act = 0;
+        } else {
+          _wake();
+          this._ts = this._rts;
+          var tTime = this.parent && !this.parent.smoothChildTiming ? this.rawTime() : this._tTime || this._pTime, suppress = this.progress() === 1 && Math.abs(this._zTime) !== _tinyNum, child;
+          if (suppress) {
+            this._tTime -= _tinyNum;
+            child = this._first;
+            while (child) {
+              if (!child._dur && child._zTime < 0 && child._ts && child._start <= tTime + _tinyNum) {
+                suppress = false;
+                break;
+              }
+              child = child._next;
+            }
+          }
+          this.totalTime(tTime, suppress);
+        }
+      }
+      return this;
+    };
+    _proto.startTime = function startTime(value) {
+      if (arguments.length) {
+        this._start = _roundPrecise(value);
+        var parent = this.parent || this._dp;
+        parent && (parent._sort || !this.parent) && _addToTimeline(parent, this, this._start - this._delay);
+        return this;
+      }
+      return this._start;
+    };
+    _proto.endTime = function endTime(includeRepeats) {
+      return this._start + (_isNotFalse(includeRepeats) ? this.totalDuration() : this.duration()) / Math.abs(this._ts || 1);
+    };
+    _proto.rawTime = function rawTime(wrapRepeats) {
+      var parent = this.parent || this._dp;
+      return !parent ? this._tTime : wrapRepeats && (!this._ts || this._repeat && this._time && this.totalProgress() < 1) ? this._tTime % (this._dur + this._rDelay) : !this._ts ? this._tTime : _parentToChildTotalTime(parent.rawTime(wrapRepeats), this);
+    };
+    _proto.revert = function revert(config3) {
+      if (config3 === void 0) {
+        config3 = _revertConfig;
+      }
+      var prevIsReverting = _reverting;
+      _reverting = config3;
+      if (_isRevertWorthy(this)) {
+        this.timeline && this.timeline.revert(config3);
+        this.totalTime(-0.01, config3.suppressEvents);
+      }
+      this.data !== "nested" && config3.kill !== false && this.kill();
+      _reverting = prevIsReverting;
+      return this;
+    };
+    _proto.globalTime = function globalTime(rawTime) {
+      var animation = this, time = arguments.length ? rawTime : animation.rawTime();
+      while (animation) {
+        time = animation._start + time / (Math.abs(animation._ts) || 1);
+        animation = animation._dp;
+      }
+      return !this.parent && this._sat ? this._sat.globalTime(rawTime) : time;
+    };
+    _proto.repeat = function repeat(value) {
+      if (arguments.length) {
+        this._repeat = value === Infinity ? -2 : value;
+        return _onUpdateTotalDuration(this);
+      }
+      return this._repeat === -2 ? Infinity : this._repeat;
+    };
+    _proto.repeatDelay = function repeatDelay(value) {
+      if (arguments.length) {
+        var time = this._time;
+        this._rDelay = value;
+        _onUpdateTotalDuration(this);
+        return time ? this.time(time) : this;
+      }
+      return this._rDelay;
+    };
+    _proto.yoyo = function yoyo(value) {
+      if (arguments.length) {
+        this._yoyo = value;
+        return this;
+      }
+      return this._yoyo;
+    };
+    _proto.seek = function seek(position, suppressEvents) {
+      return this.totalTime(_parsePosition(this, position), _isNotFalse(suppressEvents));
+    };
+    _proto.restart = function restart(includeDelay, suppressEvents) {
+      this.play().totalTime(includeDelay ? -this._delay : 0, _isNotFalse(suppressEvents));
+      this._dur || (this._zTime = -_tinyNum);
+      return this;
+    };
+    _proto.play = function play(from, suppressEvents) {
+      from != null && this.seek(from, suppressEvents);
+      return this.reversed(false).paused(false);
+    };
+    _proto.reverse = function reverse(from, suppressEvents) {
+      from != null && this.seek(from || this.totalDuration(), suppressEvents);
+      return this.reversed(true).paused(false);
+    };
+    _proto.pause = function pause(atTime, suppressEvents) {
+      atTime != null && this.seek(atTime, suppressEvents);
+      return this.paused(true);
+    };
+    _proto.resume = function resume() {
+      return this.paused(false);
+    };
+    _proto.reversed = function reversed(value) {
+      if (arguments.length) {
+        !!value !== this.reversed() && this.timeScale(-this._rts || (value ? -_tinyNum : 0));
+        return this;
+      }
+      return this._rts < 0;
+    };
+    _proto.invalidate = function invalidate() {
+      this._initted = this._act = 0;
+      this._zTime = -_tinyNum;
+      return this;
+    };
+    _proto.isActive = function isActive() {
+      var parent = this.parent || this._dp, start = this._start, rawTime;
+      return !!(!parent || this._ts && this._initted && parent.isActive() && (rawTime = parent.rawTime(true)) >= start && rawTime < this.endTime(true) - _tinyNum);
+    };
+    _proto.eventCallback = function eventCallback(type, callback, params) {
+      var vars = this.vars;
+      if (arguments.length > 1) {
+        if (!callback) {
+          delete vars[type];
+        } else {
+          vars[type] = callback;
+          params && (vars[type + "Params"] = params);
+          type === "onUpdate" && (this._onUpdate = callback);
+        }
+        return this;
+      }
+      return vars[type];
+    };
+    _proto.then = function then(onFulfilled) {
+      var self = this, prevProm = self._prom;
+      return new Promise(function(resolve) {
+        var f = _isFunction(onFulfilled) ? onFulfilled : _passThrough, _resolve = function _resolve2() {
+          var _then = self.then;
+          self.then = null;
+          prevProm && prevProm();
+          _isFunction(f) && (f = f(self)) && (f.then || f === self) && (self.then = _then);
+          resolve(f);
+          self.then = _then;
+        };
+        if (self._initted && self.totalProgress() === 1 && self._ts >= 0 || !self._tTime && self._ts < 0) {
+          _resolve();
+        } else {
+          self._prom = _resolve;
+        }
+      });
+    };
+    _proto.kill = function kill() {
+      _interrupt(this);
+    };
+    return Animation2;
+  })();
+  _setDefaults(Animation.prototype, {
+    _time: 0,
+    _start: 0,
+    _end: 0,
+    _tTime: 0,
+    _tDur: 0,
+    _dirty: 0,
+    _repeat: 0,
+    _yoyo: false,
+    parent: null,
+    _initted: false,
+    _rDelay: 0,
+    _ts: 1,
+    _dp: 0,
+    ratio: 0,
+    _zTime: -_tinyNum,
+    _prom: 0,
+    _ps: false,
+    _rts: 1
+  });
+  var Timeline = /* @__PURE__ */ (function(_Animation) {
+    _inheritsLoose(Timeline2, _Animation);
+    function Timeline2(vars, position) {
+      var _this;
+      if (vars === void 0) {
+        vars = {};
+      }
+      _this = _Animation.call(this, vars) || this;
+      _this.labels = {};
+      _this.smoothChildTiming = !!vars.smoothChildTiming;
+      _this.autoRemoveChildren = !!vars.autoRemoveChildren;
+      _this._sort = _isNotFalse(vars.sortChildren);
+      _globalTimeline && _addToTimeline(vars.parent || _globalTimeline, _assertThisInitialized(_this), position);
+      vars.reversed && _this.reverse();
+      vars.paused && _this.paused(true);
+      vars.scrollTrigger && _scrollTrigger(_assertThisInitialized(_this), vars.scrollTrigger);
+      return _this;
+    }
+    var _proto2 = Timeline2.prototype;
+    _proto2.to = function to(targets, vars, position) {
+      _createTweenType(0, arguments, this);
+      return this;
+    };
+    _proto2.from = function from(targets, vars, position) {
+      _createTweenType(1, arguments, this);
+      return this;
+    };
+    _proto2.fromTo = function fromTo(targets, fromVars, toVars, position) {
+      _createTweenType(2, arguments, this);
+      return this;
+    };
+    _proto2.set = function set(targets, vars, position) {
+      vars.duration = 0;
+      vars.parent = this;
+      _inheritDefaults(vars).repeatDelay || (vars.repeat = 0);
+      vars.immediateRender = !!vars.immediateRender;
+      new Tween(targets, vars, _parsePosition(this, position), 1);
+      return this;
+    };
+    _proto2.call = function call(callback, params, position) {
+      return _addToTimeline(this, Tween.delayedCall(0, callback, params), position);
+    };
+    _proto2.staggerTo = function staggerTo(targets, duration, vars, stagger, position, onCompleteAll, onCompleteAllParams) {
+      vars.duration = duration;
+      vars.stagger = vars.stagger || stagger;
+      vars.onComplete = onCompleteAll;
+      vars.onCompleteParams = onCompleteAllParams;
+      vars.parent = this;
+      new Tween(targets, vars, _parsePosition(this, position));
+      return this;
+    };
+    _proto2.staggerFrom = function staggerFrom(targets, duration, vars, stagger, position, onCompleteAll, onCompleteAllParams) {
+      vars.runBackwards = 1;
+      _inheritDefaults(vars).immediateRender = _isNotFalse(vars.immediateRender);
+      return this.staggerTo(targets, duration, vars, stagger, position, onCompleteAll, onCompleteAllParams);
+    };
+    _proto2.staggerFromTo = function staggerFromTo(targets, duration, fromVars, toVars, stagger, position, onCompleteAll, onCompleteAllParams) {
+      toVars.startAt = fromVars;
+      _inheritDefaults(toVars).immediateRender = _isNotFalse(toVars.immediateRender);
+      return this.staggerTo(targets, duration, toVars, stagger, position, onCompleteAll, onCompleteAllParams);
+    };
+    _proto2.render = function render3(totalTime, suppressEvents, force) {
+      var prevTime = this._time, tDur = this._dirty ? this.totalDuration() : this._tDur, dur = this._dur, tTime = totalTime <= 0 ? 0 : _roundPrecise(totalTime), crossingStart = this._zTime < 0 !== totalTime < 0 && (this._initted || !dur), time, child, next, iteration, cycleDuration, prevPaused, pauseTween, timeScale, prevStart, prevIteration, yoyo, isYoyo;
+      this !== _globalTimeline && tTime > tDur && totalTime >= 0 && (tTime = tDur);
+      if (tTime !== this._tTime || force || crossingStart) {
+        if (prevTime !== this._time && dur) {
+          tTime += this._time - prevTime;
+          totalTime += this._time - prevTime;
+        }
+        time = tTime;
+        prevStart = this._start;
+        timeScale = this._ts;
+        prevPaused = !timeScale;
+        if (crossingStart) {
+          dur || (prevTime = this._zTime);
+          (totalTime || !suppressEvents) && (this._zTime = totalTime);
+        }
+        if (this._repeat) {
+          yoyo = this._yoyo;
+          cycleDuration = dur + this._rDelay;
+          if (this._repeat < -1 && totalTime < 0) {
+            return this.totalTime(cycleDuration * 100 + totalTime, suppressEvents, force);
+          }
+          time = _roundPrecise(tTime % cycleDuration);
+          if (tTime === tDur) {
+            iteration = this._repeat;
+            time = dur;
+          } else {
+            prevIteration = _roundPrecise(tTime / cycleDuration);
+            iteration = ~~prevIteration;
+            if (iteration && iteration === prevIteration) {
+              time = dur;
+              iteration--;
+            }
+            time > dur && (time = dur);
+          }
+          prevIteration = _animationCycle(this._tTime, cycleDuration);
+          !prevTime && this._tTime && prevIteration !== iteration && this._tTime - prevIteration * cycleDuration - this._dur <= 0 && (prevIteration = iteration);
+          if (yoyo && iteration & 1) {
+            time = dur - time;
+            isYoyo = 1;
+          }
+          if (iteration !== prevIteration && !this._lock) {
+            var rewinding = yoyo && prevIteration & 1, doesWrap = rewinding === (yoyo && iteration & 1);
+            iteration < prevIteration && (rewinding = !rewinding);
+            prevTime = rewinding ? 0 : tTime % dur ? dur : tTime;
+            this._lock = 1;
+            this.render(prevTime || (isYoyo ? 0 : _roundPrecise(iteration * cycleDuration)), suppressEvents, !dur)._lock = 0;
+            this._tTime = tTime;
+            !suppressEvents && this.parent && _callback(this, "onRepeat");
+            if (this.vars.repeatRefresh && !isYoyo) {
+              this.invalidate()._lock = 1;
+              prevIteration = iteration;
+            }
+            if (prevTime && prevTime !== this._time || prevPaused !== !this._ts || this.vars.onRepeat && !this.parent && !this._act) {
+              return this;
+            }
+            dur = this._dur;
+            tDur = this._tDur;
+            if (doesWrap) {
+              this._lock = 2;
+              prevTime = rewinding ? dur : -1e-4;
+              this.render(prevTime, true);
+              this.vars.repeatRefresh && !isYoyo && this.invalidate();
+            }
+            this._lock = 0;
+            if (!this._ts && !prevPaused) {
+              return this;
+            }
+          }
+        }
+        if (this._hasPause && !this._forcing && this._lock < 2) {
+          pauseTween = _findNextPauseTween(this, _roundPrecise(prevTime), _roundPrecise(time));
+          if (pauseTween) {
+            tTime -= time - (time = pauseTween._start);
+          }
+        }
+        this._tTime = tTime;
+        this._time = time;
+        this._act = !!timeScale;
+        if (!this._initted) {
+          this._onUpdate = this.vars.onUpdate;
+          this._initted = 1;
+          this._zTime = totalTime;
+          prevTime = 0;
+        }
+        if (!prevTime && tTime && dur && !suppressEvents && !prevIteration) {
+          _callback(this, "onStart");
+          if (this._tTime !== tTime) {
+            return this;
+          }
+        }
+        if (time >= prevTime && totalTime >= 0) {
+          child = this._first;
+          while (child) {
+            next = child._next;
+            if ((child._act || time >= child._start) && child._ts && pauseTween !== child) {
+              if (child.parent !== this) {
+                return this.render(totalTime, suppressEvents, force);
+              }
+              child.render(child._ts > 0 ? (time - child._start) * child._ts : (child._dirty ? child.totalDuration() : child._tDur) + (time - child._start) * child._ts, suppressEvents, force);
+              if (time !== this._time || !this._ts && !prevPaused) {
+                pauseTween = 0;
+                next && (tTime += this._zTime = -_tinyNum);
+                break;
+              }
+            }
+            child = next;
+          }
+        } else {
+          child = this._last;
+          var adjustedTime = totalTime < 0 ? totalTime : time;
+          while (child) {
+            next = child._prev;
+            if ((child._act || adjustedTime <= child._end) && child._ts && pauseTween !== child) {
+              if (child.parent !== this) {
+                return this.render(totalTime, suppressEvents, force);
+              }
+              child.render(child._ts > 0 ? (adjustedTime - child._start) * child._ts : (child._dirty ? child.totalDuration() : child._tDur) + (adjustedTime - child._start) * child._ts, suppressEvents, force || _reverting && _isRevertWorthy(child));
+              if (time !== this._time || !this._ts && !prevPaused) {
+                pauseTween = 0;
+                next && (tTime += this._zTime = adjustedTime ? -_tinyNum : _tinyNum);
+                break;
+              }
+            }
+            child = next;
+          }
+        }
+        if (pauseTween && !suppressEvents) {
+          this.pause();
+          pauseTween.render(time >= prevTime ? 0 : -_tinyNum)._zTime = time >= prevTime ? 1 : -1;
+          if (this._ts) {
+            this._start = prevStart;
+            _setEnd(this);
+            return this.render(totalTime, suppressEvents, force);
+          }
+        }
+        this._onUpdate && !suppressEvents && _callback(this, "onUpdate", true);
+        if (tTime === tDur && this._tTime >= this.totalDuration() || !tTime && prevTime) {
+          if (prevStart === this._start || Math.abs(timeScale) !== Math.abs(this._ts)) {
+            if (!this._lock) {
+              (totalTime || !dur) && (tTime === tDur && this._ts > 0 || !tTime && this._ts < 0) && _removeFromParent(this, 1);
+              if (!suppressEvents && !(totalTime < 0 && !prevTime) && (tTime || prevTime || !tDur)) {
+                _callback(this, tTime === tDur && totalTime >= 0 ? "onComplete" : "onReverseComplete", true);
+                this._prom && !(tTime < tDur && this.timeScale() > 0) && this._prom();
+              }
+            }
+          }
+        }
+      }
+      return this;
+    };
+    _proto2.add = function add(child, position) {
+      var _this2 = this;
+      _isNumber(position) || (position = _parsePosition(this, position, child));
+      if (!(child instanceof Animation)) {
+        if (_isArray(child)) {
+          child.forEach(function(obj) {
+            return _this2.add(obj, position);
+          });
+          return this;
+        }
+        if (_isString(child)) {
+          return this.addLabel(child, position);
+        }
+        if (_isFunction(child)) {
+          child = Tween.delayedCall(0, child);
+        } else {
+          return this;
+        }
+      }
+      return this !== child ? _addToTimeline(this, child, position) : this;
+    };
+    _proto2.getChildren = function getChildren(nested, tweens, timelines, ignoreBeforeTime) {
+      if (nested === void 0) {
+        nested = true;
+      }
+      if (tweens === void 0) {
+        tweens = true;
+      }
+      if (timelines === void 0) {
+        timelines = true;
+      }
+      if (ignoreBeforeTime === void 0) {
+        ignoreBeforeTime = -_bigNum;
+      }
+      var a = [], child = this._first;
+      while (child) {
+        if (child._start >= ignoreBeforeTime) {
+          if (child instanceof Tween) {
+            tweens && a.push(child);
+          } else {
+            timelines && a.push(child);
+            nested && a.push.apply(a, child.getChildren(true, tweens, timelines));
+          }
+        }
+        child = child._next;
+      }
+      return a;
+    };
+    _proto2.getById = function getById2(id) {
+      var animations = this.getChildren(1, 1, 1), i = animations.length;
+      while (i--) {
+        if (animations[i].vars.id === id) {
+          return animations[i];
+        }
+      }
+    };
+    _proto2.remove = function remove(child) {
+      if (_isString(child)) {
+        return this.removeLabel(child);
+      }
+      if (_isFunction(child)) {
+        return this.killTweensOf(child);
+      }
+      child.parent === this && _removeLinkedListItem(this, child);
+      if (child === this._recent) {
+        this._recent = this._last;
+      }
+      return _uncache(this);
+    };
+    _proto2.totalTime = function totalTime(_totalTime2, suppressEvents) {
+      if (!arguments.length) {
+        return this._tTime;
+      }
+      this._forcing = 1;
+      if (!this._dp && this._ts) {
+        this._start = _roundPrecise(_ticker.time - (this._ts > 0 ? _totalTime2 / this._ts : (this.totalDuration() - _totalTime2) / -this._ts));
+      }
+      _Animation.prototype.totalTime.call(this, _totalTime2, suppressEvents);
+      this._forcing = 0;
+      return this;
+    };
+    _proto2.addLabel = function addLabel(label, position) {
+      this.labels[label] = _parsePosition(this, position);
+      return this;
+    };
+    _proto2.removeLabel = function removeLabel(label) {
+      delete this.labels[label];
+      return this;
+    };
+    _proto2.addPause = function addPause(position, callback, params) {
+      var t = Tween.delayedCall(0, callback || _emptyFunc, params);
+      t.data = "isPause";
+      this._hasPause = 1;
+      return _addToTimeline(this, t, _parsePosition(this, position));
+    };
+    _proto2.removePause = function removePause(position) {
+      var child = this._first;
+      position = _parsePosition(this, position);
+      while (child) {
+        if (child._start === position && child.data === "isPause") {
+          _removeFromParent(child);
+        }
+        child = child._next;
+      }
+    };
+    _proto2.killTweensOf = function killTweensOf(targets, props, onlyActive) {
+      var tweens = this.getTweensOf(targets, onlyActive), i = tweens.length;
+      while (i--) {
+        _overwritingTween !== tweens[i] && tweens[i].kill(targets, props);
+      }
+      return this;
+    };
+    _proto2.getTweensOf = function getTweensOf2(targets, onlyActive) {
+      var a = [], parsedTargets = toArray(targets), child = this._first, isGlobalTime = _isNumber(onlyActive), children;
+      while (child) {
+        if (child instanceof Tween) {
+          if (_arrayContainsAny(child._targets, parsedTargets) && (isGlobalTime ? (!_overwritingTween || child._initted && child._ts) && child.globalTime(0) <= onlyActive && child.globalTime(child.totalDuration()) > onlyActive : !onlyActive || child.isActive())) {
+            a.push(child);
+          }
+        } else if ((children = child.getTweensOf(parsedTargets, onlyActive)).length) {
+          a.push.apply(a, children);
+        }
+        child = child._next;
+      }
+      return a;
+    };
+    _proto2.tweenTo = function tweenTo(position, vars) {
+      vars = vars || {};
+      var tl = this, endTime = _parsePosition(tl, position), _vars = vars, startAt = _vars.startAt, _onStart = _vars.onStart, onStartParams = _vars.onStartParams, immediateRender = _vars.immediateRender, initted, tween = Tween.to(tl, _setDefaults({
+        ease: vars.ease || "none",
+        lazy: false,
+        immediateRender: false,
+        time: endTime,
+        overwrite: "auto",
+        duration: vars.duration || Math.abs((endTime - (startAt && "time" in startAt ? startAt.time : tl._time)) / tl.timeScale()) || _tinyNum,
+        onStart: function onStart() {
+          tl.pause();
+          if (!initted) {
+            var duration = vars.duration || Math.abs((endTime - (startAt && "time" in startAt ? startAt.time : tl._time)) / tl.timeScale());
+            tween._dur !== duration && _setDuration(tween, duration, 0, 1).render(tween._time, true, true);
+            initted = 1;
+          }
+          _onStart && _onStart.apply(tween, onStartParams || []);
+        }
+      }, vars));
+      return immediateRender ? tween.render(0) : tween;
+    };
+    _proto2.tweenFromTo = function tweenFromTo(fromPosition, toPosition, vars) {
+      return this.tweenTo(toPosition, _setDefaults({
+        startAt: {
+          time: _parsePosition(this, fromPosition)
+        }
+      }, vars));
+    };
+    _proto2.recent = function recent() {
+      return this._recent;
+    };
+    _proto2.nextLabel = function nextLabel(afterTime) {
+      if (afterTime === void 0) {
+        afterTime = this._time;
+      }
+      return _getLabelInDirection(this, _parsePosition(this, afterTime));
+    };
+    _proto2.previousLabel = function previousLabel(beforeTime) {
+      if (beforeTime === void 0) {
+        beforeTime = this._time;
+      }
+      return _getLabelInDirection(this, _parsePosition(this, beforeTime), 1);
+    };
+    _proto2.currentLabel = function currentLabel(value) {
+      return arguments.length ? this.seek(value, true) : this.previousLabel(this._time + _tinyNum);
+    };
+    _proto2.shiftChildren = function shiftChildren(amount, adjustLabels, ignoreBeforeTime) {
+      if (ignoreBeforeTime === void 0) {
+        ignoreBeforeTime = 0;
+      }
+      var child = this._first, labels = this.labels, p;
+      amount = _roundPrecise(amount);
+      while (child) {
+        if (child._start >= ignoreBeforeTime) {
+          child._start += amount;
+          child._end += amount;
+        }
+        child = child._next;
+      }
+      if (adjustLabels) {
+        for (p in labels) {
+          if (labels[p] >= ignoreBeforeTime) {
+            labels[p] += amount;
+          }
+        }
+      }
+      return _uncache(this);
+    };
+    _proto2.invalidate = function invalidate(soft) {
+      var child = this._first;
+      this._lock = 0;
+      while (child) {
+        child.invalidate(soft);
+        child = child._next;
+      }
+      return _Animation.prototype.invalidate.call(this, soft);
+    };
+    _proto2.clear = function clear(includeLabels) {
+      if (includeLabels === void 0) {
+        includeLabels = true;
+      }
+      var child = this._first, next;
+      while (child) {
+        next = child._next;
+        this.remove(child);
+        child = next;
+      }
+      this._dp && (this._time = this._tTime = this._pTime = 0);
+      includeLabels && (this.labels = {});
+      return _uncache(this);
+    };
+    _proto2.totalDuration = function totalDuration(value) {
+      var max = 0, self = this, child = self._last, prevStart = _bigNum, prev, start, parent;
+      if (arguments.length) {
+        return self.timeScale((self._repeat < 0 ? self.duration() : self.totalDuration()) / (self.reversed() ? -value : value));
+      }
+      if (self._dirty) {
+        parent = self.parent;
+        while (child) {
+          prev = child._prev;
+          child._dirty && child.totalDuration();
+          start = child._start;
+          if (start > prevStart && self._sort && child._ts && !self._lock) {
+            self._lock = 1;
+            _addToTimeline(self, child, start - child._delay, 1)._lock = 0;
+          } else {
+            prevStart = start;
+          }
+          if (start < 0 && child._ts) {
+            max -= start;
+            if (!parent && !self._dp || parent && parent.smoothChildTiming) {
+              self._start += _roundPrecise(start / self._ts);
+              self._time -= start;
+              self._tTime -= start;
+            }
+            self.shiftChildren(-start, false, -Infinity);
+            prevStart = 0;
+          }
+          child._end > max && child._ts && (max = child._end);
+          child = prev;
+        }
+        _setDuration(self, self === _globalTimeline && self._time > max ? self._time : max, 1, 1);
+        self._dirty = 0;
+      }
+      return self._tDur;
+    };
+    Timeline2.updateRoot = function updateRoot(time) {
+      if (_globalTimeline._ts) {
+        _lazySafeRender(_globalTimeline, _parentToChildTotalTime(time, _globalTimeline));
+        _lastRenderedFrame = _ticker.frame;
+      }
+      if (_ticker.frame >= _nextGCFrame) {
+        _nextGCFrame += _config.autoSleep || 120;
+        var child = _globalTimeline._first;
+        if (!child || !child._ts) {
+          if (_config.autoSleep && _ticker._listeners.length < 2) {
+            while (child && !child._ts) {
+              child = child._next;
+            }
+            child || _ticker.sleep();
+          }
+        }
+      }
+    };
+    return Timeline2;
+  })(Animation);
+  _setDefaults(Timeline.prototype, {
+    _lock: 0,
+    _hasPause: 0,
+    _forcing: 0
+  });
+  var _addComplexStringPropTween = function _addComplexStringPropTween2(target, prop, start, end, setter, stringFilter, funcParam) {
+    var pt = new PropTween(this._pt, target, prop, 0, 1, _renderComplexString, null, setter), index = 0, matchIndex = 0, result, startNums, color, endNum, chunk, startNum, hasRandom, a;
+    pt.b = start;
+    pt.e = end;
+    start += "";
+    end += "";
+    if (hasRandom = ~end.indexOf("random(")) {
+      end = _replaceRandom(end);
+    }
+    if (stringFilter) {
+      a = [start, end];
+      stringFilter(a, target, prop);
+      start = a[0];
+      end = a[1];
+    }
+    startNums = start.match(_complexStringNumExp) || [];
+    while (result = _complexStringNumExp.exec(end)) {
+      endNum = result[0];
+      chunk = end.substring(index, result.index);
+      if (color) {
+        color = (color + 1) % 5;
+      } else if (chunk.substr(-5) === "rgba(") {
+        color = 1;
+      }
+      if (endNum !== startNums[matchIndex++]) {
+        startNum = parseFloat(startNums[matchIndex - 1]) || 0;
+        pt._pt = {
+          _next: pt._pt,
+          p: chunk || matchIndex === 1 ? chunk : ",",
+          //note: SVG spec allows omission of comma/space when a negative sign is wedged between two numbers, like 2.5-5.3 instead of 2.5,-5.3 but when tweening, the negative value may switch to positive, so we insert the comma just in case.
+          s: startNum,
+          c: endNum.charAt(1) === "=" ? _parseRelative(startNum, endNum) - startNum : parseFloat(endNum) - startNum,
+          m: color && color < 4 ? Math.round : 0
+        };
+        index = _complexStringNumExp.lastIndex;
+      }
+    }
+    pt.c = index < end.length ? end.substring(index, end.length) : "";
+    pt.fp = funcParam;
+    if (_relExp.test(end) || hasRandom) {
+      pt.e = 0;
+    }
+    this._pt = pt;
+    return pt;
+  };
+  var _addPropTween = function _addPropTween2(target, prop, start, end, index, targets, modifier, stringFilter, funcParam, optional) {
+    _isFunction(end) && (end = end(index || 0, target, targets));
+    var currentValue = target[prop], parsedStart = start !== "get" ? start : !_isFunction(currentValue) ? currentValue : funcParam ? target[prop.indexOf("set") || !_isFunction(target["get" + prop.substr(3)]) ? prop : "get" + prop.substr(3)](funcParam) : target[prop](), setter = !_isFunction(currentValue) ? _setterPlain : funcParam ? _setterFuncWithParam : _setterFunc, pt;
+    if (_isString(end)) {
+      if (~end.indexOf("random(")) {
+        end = _replaceRandom(end);
+      }
+      if (end.charAt(1) === "=") {
+        pt = _parseRelative(parsedStart, end) + (getUnit(parsedStart) || 0);
+        if (pt || pt === 0) {
+          end = pt;
+        }
+      }
+    }
+    if (!optional || parsedStart !== end || _forceAllPropTweens) {
+      if (!isNaN(parsedStart * end) && end !== "") {
+        pt = new PropTween(this._pt, target, prop, +parsedStart || 0, end - (parsedStart || 0), typeof currentValue === "boolean" ? _renderBoolean : _renderPlain, 0, setter);
+        funcParam && (pt.fp = funcParam);
+        modifier && pt.modifier(modifier, this, target);
+        return this._pt = pt;
+      }
+      !currentValue && !(prop in target) && _missingPlugin(prop, end);
+      return _addComplexStringPropTween.call(this, target, prop, parsedStart, end, setter, stringFilter || _config.stringFilter, funcParam);
+    }
+  };
+  var _processVars = function _processVars2(vars, index, target, targets, tween) {
+    _isFunction(vars) && (vars = _parseFuncOrString(vars, tween, index, target, targets));
+    if (!_isObject(vars) || vars.style && vars.nodeType || _isArray(vars) || _isTypedArray(vars)) {
+      return _isString(vars) ? _parseFuncOrString(vars, tween, index, target, targets) : vars;
+    }
+    var copy = {}, p;
+    for (p in vars) {
+      copy[p] = _parseFuncOrString(vars[p], tween, index, target, targets);
+    }
+    return copy;
+  };
+  var _checkPlugin = function _checkPlugin2(property, vars, tween, index, target, targets) {
+    var plugin, pt, ptLookup, i;
+    if (_plugins[property] && (plugin = new _plugins[property]()).init(target, plugin.rawVars ? vars[property] : _processVars(vars[property], index, target, targets, tween), tween, index, targets) !== false) {
+      tween._pt = pt = new PropTween(tween._pt, target, property, 0, 1, plugin.render, plugin, 0, plugin.priority);
+      if (tween !== _quickTween) {
+        ptLookup = tween._ptLookup[tween._targets.indexOf(target)];
+        i = plugin._props.length;
+        while (i--) {
+          ptLookup[plugin._props[i]] = pt;
+        }
+      }
+    }
+    return plugin;
+  };
+  var _overwritingTween;
+  var _forceAllPropTweens;
+  var _initTween = function _initTween2(tween, time, tTime) {
+    var vars = tween.vars, ease = vars.ease, startAt = vars.startAt, immediateRender = vars.immediateRender, lazy = vars.lazy, onUpdate = vars.onUpdate, runBackwards = vars.runBackwards, yoyoEase = vars.yoyoEase, keyframes = vars.keyframes, autoRevert = vars.autoRevert, dur = tween._dur, prevStartAt = tween._startAt, targets = tween._targets, parent = tween.parent, fullTargets = parent && parent.data === "nested" ? parent.vars.targets : targets, autoOverwrite = tween._overwrite === "auto" && !_suppressOverwrites, tl = tween.timeline, reverseEase = vars.easeReverse || yoyoEase, cleanVars, i, p, pt, target, hasPriority, gsData, harness, plugin, ptLookup, index, harnessVars, overwritten;
+    tl && (!keyframes || !ease) && (ease = "none");
+    tween._ease = _parseEase(ease, _defaults.ease);
+    tween._rEase = reverseEase && (_parseEase(reverseEase) || tween._ease);
+    tween._from = !tl && !!vars.runBackwards;
+    if (tween._from) tween.ratio = 1;
+    if (!tl || keyframes && !vars.stagger) {
+      harness = targets[0] ? _getCache(targets[0]).harness : 0;
+      harnessVars = harness && vars[harness.prop];
+      cleanVars = _copyExcluding(vars, _reservedProps);
+      if (prevStartAt) {
+        prevStartAt._zTime < 0 && prevStartAt.progress(1);
+        time < 0 && runBackwards && immediateRender && !autoRevert ? prevStartAt.render(-1, true) : prevStartAt.revert(runBackwards && dur ? _revertConfigNoKill : _startAtRevertConfig);
+        prevStartAt._lazy = 0;
+      }
+      if (startAt) {
+        _removeFromParent(tween._startAt = Tween.set(targets, _setDefaults({
+          data: "isStart",
+          overwrite: false,
+          parent,
+          immediateRender: true,
+          lazy: !prevStartAt && _isNotFalse(lazy),
+          startAt: null,
+          delay: 0,
+          onUpdate: onUpdate && function() {
+            return _callback(tween, "onUpdate");
+          },
+          stagger: 0
+        }, startAt)));
+        tween._startAt._dp = 0;
+        tween._startAt._sat = tween;
+        time < 0 && (_reverting || !immediateRender && !autoRevert) && tween._startAt.revert(_revertConfigNoKill);
+        if (immediateRender) {
+          if (dur && time <= 0 && tTime <= 0) {
+            time && (tween._zTime = time);
+            return;
+          }
+        }
+      } else if (runBackwards && dur) {
+        if (!prevStartAt) {
+          time && (immediateRender = false);
+          p = _setDefaults({
+            overwrite: false,
+            data: "isFromStart",
+            //we tag the tween with as "isFromStart" so that if [inside a plugin] we need to only do something at the very END of a tween, we have a way of identifying this tween as merely the one that's setting the beginning values for a "from()" tween. For example, clearProps in CSSPlugin should only get applied at the very END of a tween and without this tag, from(...{height:100, clearProps:"height", delay:1}) would wipe the height at the beginning of the tween and after 1 second, it'd kick back in.
+            lazy: immediateRender && !prevStartAt && _isNotFalse(lazy),
+            immediateRender,
+            //zero-duration tweens render immediately by default, but if we're not specifically instructed to render this tween immediately, we should skip this and merely _init() to record the starting values (rendering them immediately would push them to completion which is wasteful in that case - we'd have to render(-1) immediately after)
+            stagger: 0,
+            parent
+            //ensures that nested tweens that had a stagger are handled properly, like gsap.from(".class", {y: gsap.utils.wrap([-100,100]), stagger: 0.5})
+          }, cleanVars);
+          harnessVars && (p[harness.prop] = harnessVars);
+          _removeFromParent(tween._startAt = Tween.set(targets, p));
+          tween._startAt._dp = 0;
+          tween._startAt._sat = tween;
+          time < 0 && (_reverting ? tween._startAt.revert(_revertConfigNoKill) : tween._startAt.render(-1, true));
+          tween._zTime = time;
+          if (!immediateRender) {
+            _initTween2(tween._startAt, _tinyNum, _tinyNum);
+          } else if (!time) {
+            return;
+          }
+        }
+      }
+      tween._pt = tween._ptCache = 0;
+      lazy = dur && _isNotFalse(lazy) || lazy && !dur;
+      for (i = 0; i < targets.length; i++) {
+        target = targets[i];
+        gsData = target._gsap || _harness(targets)[i]._gsap;
+        tween._ptLookup[i] = ptLookup = {};
+        _lazyLookup[gsData.id] && _lazyTweens.length && _lazyRender();
+        index = fullTargets === targets ? i : fullTargets.indexOf(target);
+        if (harness && (plugin = new harness()).init(target, harnessVars || cleanVars, tween, index, fullTargets) !== false) {
+          tween._pt = pt = new PropTween(tween._pt, target, plugin.name, 0, 1, plugin.render, plugin, 0, plugin.priority);
+          plugin._props.forEach(function(name) {
+            ptLookup[name] = pt;
+          });
+          plugin.priority && (hasPriority = 1);
+        }
+        if (!harness || harnessVars) {
+          for (p in cleanVars) {
+            if (_plugins[p] && (plugin = _checkPlugin(p, cleanVars, tween, index, target, fullTargets))) {
+              plugin.priority && (hasPriority = 1);
+            } else {
+              ptLookup[p] = pt = _addPropTween.call(tween, target, p, "get", cleanVars[p], index, fullTargets, 0, vars.stringFilter);
+            }
+          }
+        }
+        tween._op && tween._op[i] && tween.kill(target, tween._op[i]);
+        if (autoOverwrite && tween._pt) {
+          _overwritingTween = tween;
+          _globalTimeline.killTweensOf(target, ptLookup, tween.globalTime(time));
+          overwritten = !tween.parent;
+          _overwritingTween = 0;
+        }
+        tween._pt && lazy && (_lazyLookup[gsData.id] = 1);
+      }
+      hasPriority && _sortPropTweensByPriority(tween);
+      tween._onInit && tween._onInit(tween);
+    }
+    tween._onUpdate = onUpdate;
+    tween._initted = (!tween._op || tween._pt) && !overwritten;
+    keyframes && time <= 0 && tl.render(_bigNum, true, true);
+  };
+  var _updatePropTweens = function _updatePropTweens2(tween, property, value, start, startIsRelative, ratio, time, skipRecursion) {
+    var ptCache = (tween._pt && tween._ptCache || (tween._ptCache = {}))[property], pt, rootPT, lookup, i;
+    if (!ptCache) {
+      ptCache = tween._ptCache[property] = [];
+      lookup = tween._ptLookup;
+      i = tween._targets.length;
+      while (i--) {
+        pt = lookup[i][property];
+        if (pt && pt.d && pt.d._pt) {
+          pt = pt.d._pt;
+          while (pt && pt.p !== property && pt.fp !== property) {
+            pt = pt._next;
+          }
+        }
+        if (!pt) {
+          _forceAllPropTweens = 1;
+          tween.vars[property] = "+=0";
+          _initTween(tween, time);
+          _forceAllPropTweens = 0;
+          return skipRecursion ? _warn(property + " not eligible for reset. Try splitting into individual properties") : 1;
+        }
+        ptCache.push(pt);
+      }
+    }
+    i = ptCache.length;
+    while (i--) {
+      rootPT = ptCache[i];
+      pt = rootPT._pt || rootPT;
+      pt.s = (start || start === 0) && !startIsRelative ? start : pt.s + (start || 0) + ratio * pt.c;
+      pt.c = value - pt.s;
+      rootPT.e && (rootPT.e = _round(value) + getUnit(rootPT.e));
+      rootPT.b && (rootPT.b = pt.s + getUnit(rootPT.b));
+    }
+  };
+  var _addAliasesToVars = function _addAliasesToVars2(targets, vars) {
+    var harness = targets[0] ? _getCache(targets[0]).harness : 0, propertyAliases = harness && harness.aliases, copy, p, i, aliases;
+    if (!propertyAliases) {
+      return vars;
+    }
+    copy = _merge({}, vars);
+    for (p in propertyAliases) {
+      if (p in copy) {
+        aliases = propertyAliases[p].split(",");
+        i = aliases.length;
+        while (i--) {
+          copy[aliases[i]] = copy[p];
+        }
+      }
+    }
+    return copy;
+  };
+  var _parseKeyframe = function _parseKeyframe2(prop, obj, allProps, easeEach) {
+    var ease = obj.ease || easeEach || "power1.inOut", p, a;
+    if (_isArray(obj)) {
+      a = allProps[prop] || (allProps[prop] = []);
+      obj.forEach(function(value, i) {
+        return a.push({
+          t: i / (obj.length - 1) * 100,
+          v: value,
+          e: ease
+        });
+      });
+    } else {
+      for (p in obj) {
+        a = allProps[p] || (allProps[p] = []);
+        p === "ease" || a.push({
+          t: parseFloat(prop),
+          v: obj[p],
+          e: ease
+        });
+      }
+    }
+  };
+  var _parseFuncOrString = function _parseFuncOrString2(value, tween, i, target, targets) {
+    return _isFunction(value) ? value.call(tween, i, target, targets) : _isString(value) && ~value.indexOf("random(") ? _replaceRandom(value) : value;
+  };
+  var _staggerTweenProps = _callbackNames + "repeat,repeatDelay,yoyo,repeatRefresh,yoyoEase,easeReverse,autoRevert";
+  var _staggerPropsToSkip = {};
+  _forEachName(_staggerTweenProps + ",id,stagger,delay,duration,paused,scrollTrigger", function(name) {
+    return _staggerPropsToSkip[name] = 1;
+  });
+  _staggerTweenProps = _staggerTweenProps.split(",");
+  var Tween = /* @__PURE__ */ (function(_Animation2) {
+    _inheritsLoose(Tween2, _Animation2);
+    function Tween2(targets, vars, position, skipInherit) {
+      var _this3;
+      if (typeof vars === "number") {
+        position.duration = vars;
+        vars = position;
+        position = null;
+      }
+      _this3 = _Animation2.call(this, skipInherit ? vars : _inheritDefaults(vars)) || this;
+      var _this3$vars = _this3.vars, duration = _this3$vars.duration, delay = _this3$vars.delay, immediateRender = _this3$vars.immediateRender, stagger = _this3$vars.stagger, overwrite = _this3$vars.overwrite, keyframes = _this3$vars.keyframes, defaults2 = _this3$vars.defaults, scrollTrigger = _this3$vars.scrollTrigger, parent = vars.parent || _globalTimeline, parsedTargets = (_isArray(targets) || _isTypedArray(targets) ? _isNumber(targets[0]) : "length" in vars) ? [targets] : toArray(targets), tl, i, copy, l, p, curTarget, staggerFunc, staggerVarsToMerge;
+      _this3._targets = parsedTargets.length ? _harness(parsedTargets) : _warn("GSAP target " + targets + " not found. https://gsap.com", !_config.nullTargetWarn) || [];
+      _this3._ptLookup = [];
+      _this3._overwrite = overwrite;
+      if (keyframes || stagger || _isFuncOrString(duration) || _isFuncOrString(delay)) {
+        vars = _this3.vars;
+        var easeReverse = vars.easeReverse || vars.yoyoEase;
+        tl = _this3.timeline = new Timeline({
+          data: "nested",
+          defaults: defaults2 || {},
+          targets: parent && parent.data === "nested" ? parent.vars.targets : parsedTargets
+        });
+        tl.kill();
+        tl.parent = tl._dp = _assertThisInitialized(_this3);
+        tl._start = 0;
+        if (stagger || _isFuncOrString(duration) || _isFuncOrString(delay)) {
+          l = parsedTargets.length;
+          staggerFunc = stagger && distribute(stagger);
+          if (_isObject(stagger)) {
+            for (p in stagger) {
+              if (~_staggerTweenProps.indexOf(p)) {
+                staggerVarsToMerge || (staggerVarsToMerge = {});
+                staggerVarsToMerge[p] = stagger[p];
+              }
+            }
+          }
+          for (i = 0; i < l; i++) {
+            copy = _copyExcluding(vars, _staggerPropsToSkip);
+            copy.stagger = 0;
+            easeReverse && (copy.easeReverse = easeReverse);
+            staggerVarsToMerge && _merge(copy, staggerVarsToMerge);
+            curTarget = parsedTargets[i];
+            copy.duration = +_parseFuncOrString(duration, _assertThisInitialized(_this3), i, curTarget, parsedTargets);
+            copy.delay = (+_parseFuncOrString(delay, _assertThisInitialized(_this3), i, curTarget, parsedTargets) || 0) - _this3._delay;
+            if (!stagger && l === 1 && copy.delay) {
+              _this3._delay = delay = copy.delay;
+              _this3._start += delay;
+              copy.delay = 0;
+            }
+            tl.to(curTarget, copy, staggerFunc ? staggerFunc(i, curTarget, parsedTargets) : 0);
+            tl._ease = _easeMap.none;
+          }
+          tl.duration() ? duration = delay = 0 : _this3.timeline = 0;
+        } else if (keyframes) {
+          _inheritDefaults(_setDefaults(tl.vars.defaults, {
+            ease: "none"
+          }));
+          tl._ease = _parseEase(keyframes.ease || vars.ease || "none");
+          var time = 0, a, kf, v;
+          if (_isArray(keyframes)) {
+            keyframes.forEach(function(frame) {
+              return tl.to(parsedTargets, frame, ">");
+            });
+            tl.duration();
+          } else {
+            copy = {};
+            for (p in keyframes) {
+              p === "ease" || p === "easeEach" || _parseKeyframe(p, keyframes[p], copy, keyframes.easeEach);
+            }
+            for (p in copy) {
+              a = copy[p].sort(function(a2, b) {
+                return a2.t - b.t;
+              });
+              time = 0;
+              for (i = 0; i < a.length; i++) {
+                kf = a[i];
+                v = {
+                  ease: kf.e,
+                  duration: (kf.t - (i ? a[i - 1].t : 0)) / 100 * duration
+                };
+                v[p] = kf.v;
+                tl.to(parsedTargets, v, time);
+                time += v.duration;
+              }
+            }
+            tl.duration() < duration && tl.to({}, {
+              duration: duration - tl.duration()
+            });
+          }
+        }
+        duration || _this3.duration(duration = tl.duration());
+      } else {
+        _this3.timeline = 0;
+      }
+      if (overwrite === true && !_suppressOverwrites) {
+        _overwritingTween = _assertThisInitialized(_this3);
+        _globalTimeline.killTweensOf(parsedTargets);
+        _overwritingTween = 0;
+      }
+      _addToTimeline(parent, _assertThisInitialized(_this3), position);
+      vars.reversed && _this3.reverse();
+      vars.paused && _this3.paused(true);
+      if (immediateRender || !duration && !keyframes && _this3._start === _roundPrecise(parent._time) && _isNotFalse(immediateRender) && _hasNoPausedAncestors(_assertThisInitialized(_this3)) && parent.data !== "nested") {
+        _this3._tTime = -_tinyNum;
+        _this3.render(Math.max(0, -delay) || 0);
+      }
+      scrollTrigger && _scrollTrigger(_assertThisInitialized(_this3), scrollTrigger);
+      return _this3;
+    }
+    var _proto3 = Tween2.prototype;
+    _proto3.render = function render3(totalTime, suppressEvents, force) {
+      var prevTime = this._time, tDur = this._tDur, dur = this._dur, isNegative = totalTime < 0, tTime = totalTime > tDur - _tinyNum && !isNegative ? tDur : totalTime < _tinyNum ? 0 : totalTime, time, pt, iteration, cycleDuration, prevIteration, isYoyo, ratio, timeline2;
+      if (!dur) {
+        _renderZeroDurationTween(this, totalTime, suppressEvents, force);
+      } else if (tTime !== this._tTime || !totalTime || force || !this._initted && this._tTime || this._startAt && this._zTime < 0 !== isNegative || this._lazy) {
+        time = tTime;
+        timeline2 = this.timeline;
+        if (this._repeat) {
+          cycleDuration = dur + this._rDelay;
+          if (this._repeat < -1 && isNegative) {
+            return this.totalTime(cycleDuration * 100 + totalTime, suppressEvents, force);
+          }
+          time = _roundPrecise(tTime % cycleDuration);
+          if (tTime === tDur) {
+            iteration = this._repeat;
+            time = dur;
+          } else {
+            prevIteration = _roundPrecise(tTime / cycleDuration);
+            iteration = ~~prevIteration;
+            if (iteration && iteration === prevIteration) {
+              time = dur;
+              iteration--;
+            } else if (time > dur) {
+              time = dur;
+            }
+          }
+          isYoyo = this._yoyo && iteration & 1;
+          if (isYoyo) time = dur - time;
+          prevIteration = _animationCycle(this._tTime, cycleDuration);
+          if (time === prevTime && !force && this._initted && iteration === prevIteration) {
+            this._tTime = tTime;
+            return this;
+          }
+          if (iteration !== prevIteration) {
+            if (this.vars.repeatRefresh && !isYoyo && !this._lock && time !== cycleDuration && this._initted) {
+              this._lock = force = 1;
+              this.render(_roundPrecise(cycleDuration * iteration), true).invalidate()._lock = 0;
+            }
+          }
+        }
+        if (!this._initted) {
+          if (_attemptInitTween(this, isNegative ? totalTime : time, force, suppressEvents, tTime)) {
+            this._tTime = 0;
+            return this;
+          }
+          if (prevTime !== this._time && !(force && this.vars.repeatRefresh && iteration !== prevIteration)) {
+            return this;
+          }
+          if (dur !== this._dur) {
+            return this.render(totalTime, suppressEvents, force);
+          }
+        }
+        if (this._rEase) {
+          var inv = time < prevTime;
+          if (inv !== this._inv) {
+            var segDur = inv ? prevTime : dur - prevTime;
+            this._inv = inv;
+            if (this._from) this.ratio = 1 - this.ratio;
+            this._invRatio = this.ratio;
+            this._invTime = prevTime;
+            this._invRecip = segDur ? (inv ? -1 : 1) / segDur : 0;
+            this._invScale = inv ? -this.ratio : 1 - this.ratio;
+            this._invEase = inv ? this._rEase : this._ease;
+          }
+          this.ratio = ratio = this._invRatio + this._invScale * this._invEase((time - this._invTime) * this._invRecip);
+        } else {
+          this.ratio = ratio = this._ease(time / dur);
+        }
+        if (this._from) this.ratio = ratio = 1 - ratio;
+        this._tTime = tTime;
+        this._time = time;
+        if (!this._act && this._ts) {
+          this._act = 1;
+          this._lazy = 0;
+        }
+        if (!prevTime && tTime && !suppressEvents && !prevIteration) {
+          _callback(this, "onStart");
+          if (this._tTime !== tTime) {
+            return this;
+          }
+        }
+        pt = this._pt;
+        while (pt) {
+          pt.r(ratio, pt.d);
+          pt = pt._next;
+        }
+        timeline2 && timeline2.render(totalTime < 0 ? totalTime : timeline2._dur * timeline2._ease(time / this._dur), suppressEvents, force) || this._startAt && (this._zTime = totalTime);
+        if (this._onUpdate && !suppressEvents) {
+          isNegative && _rewindStartAt(this, totalTime, suppressEvents, force);
+          _callback(this, "onUpdate");
+        }
+        this._repeat && iteration !== prevIteration && this.vars.onRepeat && !suppressEvents && this.parent && _callback(this, "onRepeat");
+        if ((tTime === this._tDur || !tTime) && this._tTime === tTime) {
+          isNegative && !this._onUpdate && _rewindStartAt(this, totalTime, true, true);
+          (totalTime || !dur) && (tTime === this._tDur && this._ts > 0 || !tTime && this._ts < 0) && _removeFromParent(this, 1);
+          if (!suppressEvents && !(isNegative && !prevTime) && (tTime || prevTime || isYoyo)) {
+            _callback(this, tTime === tDur ? "onComplete" : "onReverseComplete", true);
+            this._prom && !(tTime < tDur && this.timeScale() > 0) && this._prom();
+          }
+        }
+      }
+      return this;
+    };
+    _proto3.targets = function targets() {
+      return this._targets;
+    };
+    _proto3.invalidate = function invalidate(soft) {
+      (!soft || !this.vars.runBackwards) && (this._startAt = 0);
+      this._pt = this._op = this._onUpdate = this._lazy = this.ratio = 0;
+      this._ptLookup = [];
+      this.timeline && this.timeline.invalidate(soft);
+      return _Animation2.prototype.invalidate.call(this, soft);
+    };
+    _proto3.resetTo = function resetTo(property, value, start, startIsRelative, skipRecursion) {
+      _tickerActive || _ticker.wake();
+      this._ts || this.play();
+      var time = Math.min(this._dur, (this._dp._time - this._start) * this._ts), ratio;
+      this._initted || _initTween(this, time);
+      ratio = this._ease(time / this._dur);
+      if (_updatePropTweens(this, property, value, start, startIsRelative, ratio, time, skipRecursion)) {
+        return this.resetTo(property, value, start, startIsRelative, 1);
+      }
+      _alignPlayhead(this, 0);
+      this.parent || _addLinkedListItem(this._dp, this, "_first", "_last", this._dp._sort ? "_start" : 0);
+      return this.render(0);
+    };
+    _proto3.kill = function kill(targets, vars) {
+      if (vars === void 0) {
+        vars = "all";
+      }
+      if (!targets && (!vars || vars === "all")) {
+        this._lazy = this._pt = 0;
+        this.parent ? _interrupt(this) : this.scrollTrigger && this.scrollTrigger.kill(!!_reverting);
+        return this;
+      }
+      if (this.timeline) {
+        var tDur = this.timeline.totalDuration();
+        this.timeline.killTweensOf(targets, vars, _overwritingTween && _overwritingTween.vars.overwrite !== true)._first || _interrupt(this);
+        this.parent && tDur !== this.timeline.totalDuration() && _setDuration(this, this._dur * this.timeline._tDur / tDur, 0, 1);
+        return this;
+      }
+      var parsedTargets = this._targets, killingTargets = targets ? toArray(targets) : parsedTargets, propTweenLookup = this._ptLookup, firstPT = this._pt, overwrittenProps, curLookup, curOverwriteProps, props, p, pt, i;
+      if ((!vars || vars === "all") && _arraysMatch(parsedTargets, killingTargets)) {
+        vars === "all" && (this._pt = 0);
+        return _interrupt(this);
+      }
+      overwrittenProps = this._op = this._op || [];
+      if (vars !== "all") {
+        if (_isString(vars)) {
+          p = {};
+          _forEachName(vars, function(name) {
+            return p[name] = 1;
+          });
+          vars = p;
+        }
+        vars = _addAliasesToVars(parsedTargets, vars);
+      }
+      i = parsedTargets.length;
+      while (i--) {
+        if (~killingTargets.indexOf(parsedTargets[i])) {
+          curLookup = propTweenLookup[i];
+          if (vars === "all") {
+            overwrittenProps[i] = vars;
+            props = curLookup;
+            curOverwriteProps = {};
+          } else {
+            curOverwriteProps = overwrittenProps[i] = overwrittenProps[i] || {};
+            props = vars;
+          }
+          for (p in props) {
+            pt = curLookup && curLookup[p];
+            if (pt) {
+              if (!("kill" in pt.d) || pt.d.kill(p) === true) {
+                _removeLinkedListItem(this, pt, "_pt");
+              }
+              delete curLookup[p];
+            }
+            if (curOverwriteProps !== "all") {
+              curOverwriteProps[p] = 1;
+            }
+          }
+        }
+      }
+      this._initted && !this._pt && firstPT && _interrupt(this);
+      return this;
+    };
+    Tween2.to = function to(targets, vars) {
+      return new Tween2(targets, vars, arguments[2]);
+    };
+    Tween2.from = function from(targets, vars) {
+      return _createTweenType(1, arguments);
+    };
+    Tween2.delayedCall = function delayedCall(delay, callback, params, scope) {
+      return new Tween2(callback, 0, {
+        immediateRender: false,
+        lazy: false,
+        overwrite: false,
+        delay,
+        onComplete: callback,
+        onReverseComplete: callback,
+        onCompleteParams: params,
+        onReverseCompleteParams: params,
+        callbackScope: scope
+      });
+    };
+    Tween2.fromTo = function fromTo(targets, fromVars, toVars) {
+      return _createTweenType(2, arguments);
+    };
+    Tween2.set = function set(targets, vars) {
+      vars.duration = 0;
+      vars.repeatDelay || (vars.repeat = 0);
+      return new Tween2(targets, vars);
+    };
+    Tween2.killTweensOf = function killTweensOf(targets, props, onlyActive) {
+      return _globalTimeline.killTweensOf(targets, props, onlyActive);
+    };
+    return Tween2;
+  })(Animation);
+  _setDefaults(Tween.prototype, {
+    _targets: [],
+    _lazy: 0,
+    _startAt: 0,
+    _op: 0,
+    _onInit: 0
+  });
+  _forEachName("staggerTo,staggerFrom,staggerFromTo", function(name) {
+    Tween[name] = function() {
+      var tl = new Timeline(), params = _slice.call(arguments, 0);
+      params.splice(name === "staggerFromTo" ? 5 : 4, 0, 0);
+      return tl[name].apply(tl, params);
+    };
+  });
+  var _setterPlain = function _setterPlain2(target, property, value) {
+    return target[property] = value;
+  };
+  var _setterFunc = function _setterFunc2(target, property, value) {
+    return target[property](value);
+  };
+  var _setterFuncWithParam = function _setterFuncWithParam2(target, property, value, data) {
+    return target[property](data.fp, value);
+  };
+  var _setterAttribute = function _setterAttribute2(target, property, value) {
+    return target.setAttribute(property, value);
+  };
+  var _getSetter = function _getSetter2(target, property) {
+    return _isFunction(target[property]) ? _setterFunc : _isUndefined(target[property]) && target.setAttribute ? _setterAttribute : _setterPlain;
+  };
+  var _renderPlain = function _renderPlain2(ratio, data) {
+    return data.set(data.t, data.p, Math.round((data.s + data.c * ratio) * 1e6) / 1e6, data);
+  };
+  var _renderBoolean = function _renderBoolean2(ratio, data) {
+    return data.set(data.t, data.p, !!(data.s + data.c * ratio), data);
+  };
+  var _renderComplexString = function _renderComplexString2(ratio, data) {
+    var pt = data._pt, s = "";
+    if (!ratio && data.b) {
+      s = data.b;
+    } else if (ratio === 1 && data.e) {
+      s = data.e;
+    } else {
+      while (pt) {
+        s = pt.p + (pt.m ? pt.m(pt.s + pt.c * ratio) : Math.round((pt.s + pt.c * ratio) * 1e4) / 1e4) + s;
+        pt = pt._next;
+      }
+      s += data.c;
+    }
+    data.set(data.t, data.p, s, data);
+  };
+  var _renderPropTweens = function _renderPropTweens2(ratio, data) {
+    var pt = data._pt;
+    while (pt) {
+      pt.r(ratio, pt.d);
+      pt = pt._next;
+    }
+  };
+  var _addPluginModifier = function _addPluginModifier2(modifier, tween, target, property) {
+    var pt = this._pt, next;
+    while (pt) {
+      next = pt._next;
+      pt.p === property && pt.modifier(modifier, tween, target);
+      pt = next;
+    }
+  };
+  var _killPropTweensOf = function _killPropTweensOf2(property) {
+    var pt = this._pt, hasNonDependentRemaining, next;
+    while (pt) {
+      next = pt._next;
+      if (pt.p === property && !pt.op || pt.op === property) {
+        _removeLinkedListItem(this, pt, "_pt");
+      } else if (!pt.dep) {
+        hasNonDependentRemaining = 1;
+      }
+      pt = next;
+    }
+    return !hasNonDependentRemaining;
+  };
+  var _setterWithModifier = function _setterWithModifier2(target, property, value, data) {
+    data.mSet(target, property, data.m.call(data.tween, value, data.mt), data);
+  };
+  var _sortPropTweensByPriority = function _sortPropTweensByPriority2(parent) {
+    var pt = parent._pt, next, pt2, first, last;
+    while (pt) {
+      next = pt._next;
+      pt2 = first;
+      while (pt2 && pt2.pr > pt.pr) {
+        pt2 = pt2._next;
+      }
+      if (pt._prev = pt2 ? pt2._prev : last) {
+        pt._prev._next = pt;
+      } else {
+        first = pt;
+      }
+      if (pt._next = pt2) {
+        pt2._prev = pt;
+      } else {
+        last = pt;
+      }
+      pt = next;
+    }
+    parent._pt = first;
+  };
+  var PropTween = /* @__PURE__ */ (function() {
+    function PropTween2(next, target, prop, start, change, renderer, data, setter, priority) {
+      this.t = target;
+      this.s = start;
+      this.c = change;
+      this.p = prop;
+      this.r = renderer || _renderPlain;
+      this.d = data || this;
+      this.set = setter || _setterPlain;
+      this.pr = priority || 0;
+      this._next = next;
+      if (next) {
+        next._prev = this;
+      }
+    }
+    var _proto4 = PropTween2.prototype;
+    _proto4.modifier = function modifier(func, tween, target) {
+      this.mSet = this.mSet || this.set;
+      this.set = _setterWithModifier;
+      this.m = func;
+      this.mt = target;
+      this.tween = tween;
+    };
+    return PropTween2;
+  })();
+  _forEachName(_callbackNames + "parent,duration,ease,delay,overwrite,runBackwards,startAt,yoyo,immediateRender,repeat,repeatDelay,data,paused,reversed,lazy,callbackScope,stringFilter,id,yoyoEase,stagger,inherit,repeatRefresh,keyframes,autoRevert,scrollTrigger,easeReverse", function(name) {
+    return _reservedProps[name] = 1;
+  });
+  _globals.TweenMax = _globals.TweenLite = Tween;
+  _globals.TimelineLite = _globals.TimelineMax = Timeline;
+  _globalTimeline = new Timeline({
+    sortChildren: false,
+    defaults: _defaults,
+    autoRemoveChildren: true,
+    id: "root",
+    smoothChildTiming: true
+  });
+  _config.stringFilter = _colorStringFilter;
+  var _media = [];
+  var _listeners = {};
+  var _emptyArray = [];
+  var _lastMediaTime = 0;
+  var _contextID = 0;
+  var _dispatch = function _dispatch2(type) {
+    return (_listeners[type] || _emptyArray).map(function(f) {
+      return f();
+    });
+  };
+  var _onMediaChange = function _onMediaChange2() {
+    var time = Date.now(), matches = [];
+    if (time - _lastMediaTime > 2) {
+      _dispatch("matchMediaInit");
+      _media.forEach(function(c) {
+        var queries = c.queries, conditions = c.conditions, match, p, anyMatch, toggled;
+        for (p in queries) {
+          match = _win.matchMedia(queries[p]).matches;
+          match && (anyMatch = 1);
+          if (match !== conditions[p]) {
+            conditions[p] = match;
+            toggled = 1;
+          }
+        }
+        if (toggled) {
+          c.revert();
+          anyMatch && matches.push(c);
+        }
+      });
+      _dispatch("matchMediaRevert");
+      matches.forEach(function(c) {
+        return c.onMatch(c, function(func) {
+          return c.add(null, func);
+        });
+      });
+      _lastMediaTime = time;
+      _dispatch("matchMedia");
+    }
+  };
+  var Context = /* @__PURE__ */ (function() {
+    function Context2(func, scope) {
+      this.selector = scope && selector(scope);
+      this.data = [];
+      this._r = [];
+      this.isReverted = false;
+      this.id = _contextID++;
+      func && this.add(func);
+    }
+    var _proto5 = Context2.prototype;
+    _proto5.add = function add(name, func, scope) {
+      if (_isFunction(name)) {
+        scope = func;
+        func = name;
+        name = _isFunction;
+      }
+      var self = this, f = function f2() {
+        var prev = _context, prevSelector = self.selector, result;
+        prev && prev !== self && prev.data.push(self);
+        scope && (self.selector = selector(scope));
+        _context = self;
+        result = func.apply(self, arguments);
+        _isFunction(result) && self._r.push(result);
+        _context = prev;
+        self.selector = prevSelector;
+        self.isReverted = false;
+        return result;
+      };
+      self.last = f;
+      return name === _isFunction ? f(self, function(func2) {
+        return self.add(null, func2);
+      }) : name ? self[name] = f : f;
+    };
+    _proto5.ignore = function ignore(func) {
+      var prev = _context;
+      _context = null;
+      func(this);
+      _context = prev;
+    };
+    _proto5.getTweens = function getTweens() {
+      var a = [];
+      this.data.forEach(function(e) {
+        return e instanceof Context2 ? a.push.apply(a, e.getTweens()) : e instanceof Tween && !(e.parent && e.parent.data === "nested") && a.push(e);
+      });
+      return a;
+    };
+    _proto5.clear = function clear() {
+      this._r.length = this.data.length = 0;
+    };
+    _proto5.kill = function kill(revert, matchMedia2) {
+      var _this4 = this;
+      if (revert) {
+        (function() {
+          var tweens = _this4.getTweens(), i2 = _this4.data.length, t;
+          while (i2--) {
+            t = _this4.data[i2];
+            if (t.data === "isFlip") {
+              t.revert();
+              t.getChildren(true, true, false).forEach(function(tween) {
+                return tweens.splice(tweens.indexOf(tween), 1);
+              });
+            }
+          }
+          tweens.map(function(t2) {
+            return {
+              g: t2._dur || t2._delay || t2._sat && !t2._sat.vars.immediateRender ? t2.globalTime(0) : -Infinity,
+              t: t2
+            };
+          }).sort(function(a, b) {
+            return b.g - a.g || -Infinity;
+          }).forEach(function(o) {
+            return o.t.revert(revert);
+          });
+          i2 = _this4.data.length;
+          while (i2--) {
+            t = _this4.data[i2];
+            if (t instanceof Timeline) {
+              if (t.data !== "nested") {
+                t.scrollTrigger && t.scrollTrigger.revert();
+                t.kill();
+              }
+            } else {
+              !(t instanceof Tween) && t.revert && t.revert(revert);
+            }
+          }
+          _this4._r.forEach(function(f) {
+            return f(revert, _this4);
+          });
+          _this4.isReverted = true;
+        })();
+      } else {
+        this.data.forEach(function(e) {
+          return e.kill && e.kill();
+        });
+      }
+      this.clear();
+      if (matchMedia2) {
+        var i = _media.length;
+        while (i--) {
+          _media[i].id === this.id && _media.splice(i, 1);
+        }
+        this._mqs && this._mqs.forEach(function(mq) {
+          return mq.removeListener ? mq.removeListener(_onMediaChange) : mq.removeEventListener("change", _onMediaChange);
+        });
+        this._mqs = null;
+      }
+    };
+    _proto5.revert = function revert(config3) {
+      this.kill(config3 || {});
+    };
+    return Context2;
+  })();
+  var MatchMedia = /* @__PURE__ */ (function() {
+    function MatchMedia2(scope) {
+      this.contexts = [];
+      this.scope = scope;
+      _context && _context.data.push(this);
+    }
+    var _proto6 = MatchMedia2.prototype;
+    _proto6.add = function add(conditions, func, scope) {
+      _isObject(conditions) || (conditions = {
+        matches: conditions
+      });
+      var context3 = new Context(0, scope || this.scope), cond = context3.conditions = {}, mq, p, active;
+      _context && !context3.selector && (context3.selector = _context.selector);
+      this.contexts.push(context3);
+      func = context3.add("onMatch", func);
+      context3.queries = conditions;
+      for (p in conditions) {
+        if (p === "all") {
+          active = 1;
+        } else {
+          mq = _win.matchMedia(conditions[p]);
+          if (mq) {
+            _media.indexOf(context3) < 0 && _media.push(context3);
+            (cond[p] = mq.matches) && (active = 1);
+            mq.addListener ? mq.addListener(_onMediaChange) : mq.addEventListener("change", _onMediaChange);
+            (context3._mqs || (context3._mqs = [])).push(mq);
+          }
+        }
+      }
+      active && func(context3, function(f) {
+        return context3.add(null, f);
+      });
+      return this;
+    };
+    _proto6.revert = function revert(config3) {
+      this.kill(config3 || {});
+    };
+    _proto6.kill = function kill(revert) {
+      this.contexts.forEach(function(c) {
+        return c.kill(revert, true);
+      });
+    };
+    return MatchMedia2;
+  })();
+  var _gsap = {
+    registerPlugin: function registerPlugin() {
+      for (var _len2 = arguments.length, args = new Array(_len2), _key2 = 0; _key2 < _len2; _key2++) {
+        args[_key2] = arguments[_key2];
+      }
+      args.forEach(function(config3) {
+        return _createPlugin(config3);
+      });
+    },
+    timeline: function timeline(vars) {
+      return new Timeline(vars);
+    },
+    getTweensOf: function getTweensOf(targets, onlyActive) {
+      return _globalTimeline.getTweensOf(targets, onlyActive);
+    },
+    getProperty: function getProperty(target, property, unit, uncache) {
+      _isString(target) && (target = toArray(target)[0]);
+      var getter = _getCache(target || {}).get, format = unit ? _passThrough : _numericIfPossible;
+      unit === "native" && (unit = "");
+      return !target ? target : !property ? function(property2, unit2, uncache2) {
+        return format((_plugins[property2] && _plugins[property2].get || getter)(target, property2, unit2, uncache2));
+      } : format((_plugins[property] && _plugins[property].get || getter)(target, property, unit, uncache));
+    },
+    quickSetter: function quickSetter(target, property, unit) {
+      target = toArray(target);
+      if (target.length > 1) {
+        var setters = target.map(function(t) {
+          return gsap.quickSetter(t, property, unit);
+        }), l = setters.length;
+        return function(value) {
+          var i = l;
+          while (i--) {
+            setters[i](value);
+          }
+        };
+      }
+      target = target[0] || {};
+      var Plugin = _plugins[property], cache = _getCache(target), p = cache.harness && (cache.harness.aliases || {})[property] || property, setter = Plugin ? function(value) {
+        var p2 = new Plugin();
+        _quickTween._pt = 0;
+        p2.init(target, unit ? value + unit : value, _quickTween, 0, [target]);
+        p2.render(1, p2);
+        _quickTween._pt && _renderPropTweens(1, _quickTween);
+      } : cache.set(target, p);
+      return Plugin ? setter : function(value) {
+        return setter(target, p, unit ? value + unit : value, cache, 1);
+      };
+    },
+    quickTo: function quickTo(target, property, vars) {
+      var _setDefaults22;
+      var tween = gsap.to(target, _setDefaults((_setDefaults22 = {}, _setDefaults22[property] = "+=0.1", _setDefaults22.paused = true, _setDefaults22.stagger = 0, _setDefaults22), vars || {})), func = function func2(value, start, startIsRelative) {
+        return tween.resetTo(property, value, start, startIsRelative);
+      };
+      func.tween = tween;
+      return func;
+    },
+    isTweening: function isTweening(targets) {
+      return _globalTimeline.getTweensOf(targets, true).length > 0;
+    },
+    defaults: function defaults(value) {
+      value && value.ease && (value.ease = _parseEase(value.ease, _defaults.ease));
+      return _mergeDeep(_defaults, value || {});
+    },
+    config: function config2(value) {
+      return _mergeDeep(_config, value || {});
+    },
+    registerEffect: function registerEffect(_ref3) {
+      var name = _ref3.name, effect = _ref3.effect, plugins = _ref3.plugins, defaults2 = _ref3.defaults, extendTimeline = _ref3.extendTimeline;
+      (plugins || "").split(",").forEach(function(pluginName) {
+        return pluginName && !_plugins[pluginName] && !_globals[pluginName] && _warn(name + " effect requires " + pluginName + " plugin.");
+      });
+      _effects[name] = function(targets, vars, tl) {
+        return effect(toArray(targets), _setDefaults(vars || {}, defaults2), tl);
+      };
+      if (extendTimeline) {
+        Timeline.prototype[name] = function(targets, vars, position) {
+          return this.add(_effects[name](targets, _isObject(vars) ? vars : (position = vars) && {}, this), position);
+        };
+      }
+    },
+    registerEase: function registerEase(name, ease) {
+      _easeMap[name] = _parseEase(ease);
+    },
+    parseEase: function parseEase(ease, defaultEase) {
+      return arguments.length ? _parseEase(ease, defaultEase) : _easeMap;
+    },
+    getById: function getById(id) {
+      return _globalTimeline.getById(id);
+    },
+    exportRoot: function exportRoot(vars, includeDelayedCalls) {
+      if (vars === void 0) {
+        vars = {};
+      }
+      var tl = new Timeline(vars), child, next;
+      tl.smoothChildTiming = _isNotFalse(vars.smoothChildTiming);
+      _globalTimeline.remove(tl);
+      tl._dp = 0;
+      tl._time = tl._tTime = _globalTimeline._time;
+      child = _globalTimeline._first;
+      while (child) {
+        next = child._next;
+        if (includeDelayedCalls || !(!child._dur && child instanceof Tween && child.vars.onComplete === child._targets[0])) {
+          _addToTimeline(tl, child, child._start - child._delay);
+        }
+        child = next;
+      }
+      _addToTimeline(_globalTimeline, tl, 0);
+      return tl;
+    },
+    context: function context(func, scope) {
+      return func ? new Context(func, scope) : _context;
+    },
+    matchMedia: function matchMedia(scope) {
+      return new MatchMedia(scope);
+    },
+    matchMediaRefresh: function matchMediaRefresh() {
+      return _media.forEach(function(c) {
+        var cond = c.conditions, found, p;
+        for (p in cond) {
+          if (cond[p]) {
+            cond[p] = false;
+            found = 1;
+          }
+        }
+        found && c.revert();
+      }) || _onMediaChange();
+    },
+    addEventListener: function addEventListener(type, callback) {
+      var a = _listeners[type] || (_listeners[type] = []);
+      ~a.indexOf(callback) || a.push(callback);
+    },
+    removeEventListener: function removeEventListener(type, callback) {
+      var a = _listeners[type], i = a && a.indexOf(callback);
+      i >= 0 && a.splice(i, 1);
+    },
+    utils: {
+      wrap,
+      wrapYoyo,
+      distribute,
+      random,
+      snap,
+      normalize,
+      getUnit,
+      clamp: clamp2,
+      splitColor,
+      toArray,
+      selector,
+      mapRange,
+      pipe,
+      unitize,
+      interpolate,
+      shuffle
+    },
+    install: _install,
+    effects: _effects,
+    ticker: _ticker,
+    updateRoot: Timeline.updateRoot,
+    plugins: _plugins,
+    globalTimeline: _globalTimeline,
+    core: {
+      PropTween,
+      globals: _addGlobal,
+      Tween,
+      Timeline,
+      Animation,
+      getCache: _getCache,
+      _removeLinkedListItem,
+      reverting: function reverting() {
+        return _reverting;
+      },
+      context: function context2(toAdd) {
+        if (toAdd && _context) {
+          _context.data.push(toAdd);
+          toAdd._ctx = _context;
+        }
+        return _context;
+      },
+      suppressOverwrites: function suppressOverwrites(value) {
+        return _suppressOverwrites = value;
+      }
+    }
+  };
+  _forEachName("to,from,fromTo,delayedCall,set,killTweensOf", function(name) {
+    return _gsap[name] = Tween[name];
+  });
+  _ticker.add(Timeline.updateRoot);
+  _quickTween = _gsap.to({}, {
+    duration: 0
+  });
+  var _getPluginPropTween = function _getPluginPropTween2(plugin, prop) {
+    var pt = plugin._pt;
+    while (pt && pt.p !== prop && pt.op !== prop && pt.fp !== prop) {
+      pt = pt._next;
+    }
+    return pt;
+  };
+  var _addModifiers = function _addModifiers2(tween, modifiers) {
+    var targets = tween._targets, p, i, pt;
+    for (p in modifiers) {
+      i = targets.length;
+      while (i--) {
+        pt = tween._ptLookup[i][p];
+        if (pt && (pt = pt.d)) {
+          if (pt._pt) {
+            pt = _getPluginPropTween(pt, p);
+          }
+          pt && pt.modifier && pt.modifier(modifiers[p], tween, targets[i], p);
+        }
+      }
+    }
+  };
+  var _buildModifierPlugin = function _buildModifierPlugin2(name, modifier) {
+    return {
+      name,
+      headless: 1,
+      rawVars: 1,
+      //don't pre-process function-based values or "random()" strings.
+      init: function init4(target, vars, tween) {
+        tween._onInit = function(tween2) {
+          var temp, p;
+          if (_isString(vars)) {
+            temp = {};
+            _forEachName(vars, function(name2) {
+              return temp[name2] = 1;
+            });
+            vars = temp;
+          }
+          if (modifier) {
+            temp = {};
+            for (p in vars) {
+              temp[p] = modifier(vars[p]);
+            }
+            vars = temp;
+          }
+          _addModifiers(tween2, vars);
+        };
+      }
+    };
+  };
+  var gsap = _gsap.registerPlugin({
+    name: "attr",
+    init: function init(target, vars, tween, index, targets) {
+      var p, pt, v;
+      this.tween = tween;
+      for (p in vars) {
+        v = target.getAttribute(p) || "";
+        pt = this.add(target, "setAttribute", (v || 0) + "", vars[p], index, targets, 0, 0, p);
+        pt.op = p;
+        pt.b = v;
+        this._props.push(p);
+      }
+    },
+    render: function render(ratio, data) {
+      var pt = data._pt;
+      while (pt) {
+        _reverting ? pt.set(pt.t, pt.p, pt.b, pt) : pt.r(ratio, pt.d);
+        pt = pt._next;
+      }
+    }
+  }, {
+    name: "endArray",
+    headless: 1,
+    init: function init2(target, value) {
+      var i = value.length;
+      while (i--) {
+        this.add(target, i, target[i] || 0, value[i], 0, 0, 0, 0, 0, 1);
+      }
+    }
+  }, _buildModifierPlugin("roundProps", _roundModifier), _buildModifierPlugin("modifiers"), _buildModifierPlugin("snap", snap)) || _gsap;
+  Tween.version = Timeline.version = gsap.version = "3.15.1";
+  _coreReady = 1;
+  _windowExists() && _wake();
+  var Power0 = _easeMap.Power0;
+  var Power1 = _easeMap.Power1;
+  var Power2 = _easeMap.Power2;
+  var Power3 = _easeMap.Power3;
+  var Power4 = _easeMap.Power4;
+  var Linear = _easeMap.Linear;
+  var Quad = _easeMap.Quad;
+  var Cubic = _easeMap.Cubic;
+  var Quart = _easeMap.Quart;
+  var Quint = _easeMap.Quint;
+  var Strong = _easeMap.Strong;
+  var Elastic = _easeMap.Elastic;
+  var Back = _easeMap.Back;
+  var SteppedEase = _easeMap.SteppedEase;
+  var Bounce = _easeMap.Bounce;
+  var Sine = _easeMap.Sine;
+  var Expo = _easeMap.Expo;
+  var Circ = _easeMap.Circ;
+
+  // node_modules/gsap/CSSPlugin.js
+  var _win2;
+  var _doc2;
+  var _docElement;
+  var _pluginInitted;
+  var _tempDiv;
+  var _tempDivStyler;
+  var _recentSetterPlugin;
+  var _reverting2;
+  var _windowExists3 = function _windowExists4() {
+    return typeof window !== "undefined";
+  };
+  var _transformProps = {};
+  var _RAD2DEG = 180 / Math.PI;
+  var _DEG2RAD = Math.PI / 180;
+  var _atan2 = Math.atan2;
+  var _bigNum2 = 1e8;
+  var _capsExp = /([A-Z])/g;
+  var _horizontalExp = /(left|right|width|margin|padding|x)/i;
+  var _complexExp = /[\s,\(]\S/;
+  var _propertyAliases = {
+    autoAlpha: "opacity,visibility",
+    scale: "scaleX,scaleY",
+    alpha: "opacity"
+  };
+  var _renderCSSProp = function _renderCSSProp2(ratio, data) {
+    return data.set(data.t, data.p, Math.round((data.s + data.c * ratio) * 1e4) / 1e4 + data.u, data);
+  };
+  var _renderPropWithEnd = function _renderPropWithEnd2(ratio, data) {
+    return data.set(data.t, data.p, ratio === 1 ? data.e : Math.round((data.s + data.c * ratio) * 1e4) / 1e4 + data.u, data);
+  };
+  var _renderCSSPropWithBeginning = function _renderCSSPropWithBeginning2(ratio, data) {
+    return data.set(data.t, data.p, ratio ? Math.round((data.s + data.c * ratio) * 1e4) / 1e4 + data.u : data.b, data);
+  };
+  var _renderCSSPropWithBeginningAndEnd = function _renderCSSPropWithBeginningAndEnd2(ratio, data) {
+    return data.set(data.t, data.p, ratio === 1 ? data.e : ratio ? Math.round((data.s + data.c * ratio) * 1e4) / 1e4 + data.u : data.b, data);
+  };
+  var _renderRoundedCSSProp = function _renderRoundedCSSProp2(ratio, data) {
+    var value = data.s + data.c * ratio;
+    data.set(data.t, data.p, ~~(value + (value < 0 ? -0.5 : 0.5)) + data.u, data);
+  };
+  var _renderNonTweeningValue = function _renderNonTweeningValue2(ratio, data) {
+    return data.set(data.t, data.p, ratio ? data.e : data.b, data);
+  };
+  var _renderNonTweeningValueOnlyAtEnd = function _renderNonTweeningValueOnlyAtEnd2(ratio, data) {
+    return data.set(data.t, data.p, ratio !== 1 ? data.b : data.e, data);
+  };
+  var _setterCSSStyle = function _setterCSSStyle2(target, property, value) {
+    return target.style[property] = value;
+  };
+  var _setterCSSProp = function _setterCSSProp2(target, property, value) {
+    return target.style.setProperty(property, value);
+  };
+  var _setterTransform = function _setterTransform2(target, property, value) {
+    return target._gsap[property] = value;
+  };
+  var _setterScale = function _setterScale2(target, property, value) {
+    return target._gsap.scaleX = target._gsap.scaleY = value;
+  };
+  var _setterScaleWithRender = function _setterScaleWithRender2(target, property, value, data, ratio) {
+    var cache = target._gsap;
+    cache.scaleX = cache.scaleY = value;
+    cache.renderTransform(ratio, cache);
+  };
+  var _setterTransformWithRender = function _setterTransformWithRender2(target, property, value, data, ratio) {
+    var cache = target._gsap;
+    cache[property] = value;
+    cache.renderTransform(ratio, cache);
+  };
+  var _transformProp = "transform";
+  var _transformOriginProp = _transformProp + "Origin";
+  var _saveStyle = function _saveStyle2(property, isNotCSS) {
+    var _this = this;
+    var target = this.target, style = target.style, cache = target._gsap;
+    if (property in _transformProps && style) {
+      this.tfm = this.tfm || {};
+      if (property !== "transform") {
+        property = _propertyAliases[property] || property;
+        ~property.indexOf(",") ? property.split(",").forEach(function(a) {
+          return _this.tfm[a] = _get(target, a);
+        }) : this.tfm[property] = cache.x ? cache[property] : _get(target, property);
+        property === _transformOriginProp && (this.tfm.zOrigin = cache.zOrigin);
+      } else {
+        return _propertyAliases.transform.split(",").forEach(function(p) {
+          return _saveStyle2.call(_this, p, isNotCSS);
+        });
+      }
+      if (this.props.indexOf(_transformProp) >= 0) {
+        return;
+      }
+      if (cache.svg) {
+        this.svgo = target.getAttribute("data-svg-origin");
+        this.props.push(_transformOriginProp, isNotCSS, "");
+      }
+      property = _transformProp;
+    }
+    (style || isNotCSS) && this.props.push(property, isNotCSS, style[property]);
+  };
+  var _removeIndependentTransforms = function _removeIndependentTransforms2(style) {
+    if (style.translate) {
+      style.removeProperty("translate");
+      style.removeProperty("scale");
+      style.removeProperty("rotate");
+    }
+  };
+  var _revertStyle = function _revertStyle2() {
+    var props = this.props, target = this.target, style = target.style, cache = target._gsap, i, p;
+    for (i = 0; i < props.length; i += 3) {
+      if (!props[i + 1]) {
+        props[i + 2] ? style[props[i]] = props[i + 2] : style.removeProperty(props[i].substr(0, 2) === "--" ? props[i] : props[i].replace(_capsExp, "-$1").toLowerCase());
+      } else if (props[i + 1] === 2) {
+        target[props[i]](props[i + 2]);
+      } else {
+        target[props[i]] = props[i + 2];
+      }
+    }
+    if (this.tfm) {
+      for (p in this.tfm) {
+        cache[p] = this.tfm[p];
+      }
+      if (cache.svg) {
+        cache.renderTransform();
+        target.setAttribute("data-svg-origin", this.svgo || "");
+      }
+      i = _reverting2();
+      if ((!i || !i.isStart) && !style[_transformProp]) {
+        _removeIndependentTransforms(style);
+        if (cache.zOrigin && style[_transformOriginProp]) {
+          style[_transformOriginProp] += " " + cache.zOrigin + "px";
+          cache.zOrigin = 0;
+          cache.renderTransform();
+        }
+        cache.uncache = 1;
+      }
+    }
+  };
+  var _getStyleSaver = function _getStyleSaver2(target, properties) {
+    var saver = {
+      target,
+      props: [],
+      revert: _revertStyle,
+      save: _saveStyle
+    };
+    target._gsap || gsap.core.getCache(target);
+    properties && target.style && target.nodeType && properties.split(",").forEach(function(p) {
+      return saver.save(p);
+    });
+    return saver;
+  };
+  var _supports3D;
+  var _createElement = function _createElement2(type, ns) {
+    var e = _doc2.createElementNS ? _doc2.createElementNS((ns || "http://www.w3.org/1999/xhtml").replace(/^https/, "http"), type) : _doc2.createElement(type);
+    return e && e.style ? e : _doc2.createElement(type);
+  };
+  var _getComputedProperty = function _getComputedProperty2(target, property, skipPrefixFallback) {
+    var cs = getComputedStyle(target);
+    return cs[property] || cs.getPropertyValue(property.replace(_capsExp, "-$1").toLowerCase()) || cs.getPropertyValue(property) || !skipPrefixFallback && _getComputedProperty2(target, _checkPropPrefix(property) || property, 1) || "";
+  };
+  var _prefixes = "O,Moz,ms,Ms,Webkit".split(",");
+  var _checkPropPrefix = function _checkPropPrefix2(property, element, preferPrefix) {
+    var e = element || _tempDiv, s = e.style, i = 5;
+    if (property in s && !preferPrefix) {
+      return property;
+    }
+    property = property.charAt(0).toUpperCase() + property.substr(1);
+    while (i-- && !(_prefixes[i] + property in s)) {
+    }
+    return i < 0 ? null : (i === 3 ? "ms" : i >= 0 ? _prefixes[i] : "") + property;
+  };
+  var _initCore = function _initCore2() {
+    if (_windowExists3() && window.document) {
+      _win2 = window;
+      _doc2 = _win2.document;
+      _docElement = _doc2.documentElement;
+      _tempDiv = _createElement("div") || {
+        style: {}
+      };
+      _tempDivStyler = _createElement("div");
+      _transformProp = _checkPropPrefix(_transformProp);
+      _transformOriginProp = _transformProp + "Origin";
+      _tempDiv.style.cssText = "border-width:0;line-height:0;position:absolute;padding:0";
+      _supports3D = !!_checkPropPrefix("perspective");
+      _reverting2 = gsap.core.reverting;
+      _pluginInitted = 1;
+    }
+  };
+  var _getReparentedCloneBBox = function _getReparentedCloneBBox2(target) {
+    var owner = target.ownerSVGElement, svg = _createElement("svg", owner && owner.getAttribute("xmlns") || "http://www.w3.org/2000/svg"), clone = target.cloneNode(true), bbox;
+    clone.style.display = "block";
+    svg.appendChild(clone);
+    _docElement.appendChild(svg);
+    try {
+      bbox = clone.getBBox();
+    } catch (e) {
+    }
+    svg.removeChild(clone);
+    _docElement.removeChild(svg);
+    return bbox;
+  };
+  var _getAttributeFallbacks = function _getAttributeFallbacks2(target, attributesArray) {
+    var i = attributesArray.length;
+    while (i--) {
+      if (target.hasAttribute(attributesArray[i])) {
+        return target.getAttribute(attributesArray[i]);
+      }
+    }
+  };
+  var _getBBox = function _getBBox2(target) {
+    var bounds, cloned;
+    try {
+      bounds = target.getBBox();
+    } catch (error) {
+      bounds = _getReparentedCloneBBox(target);
+      cloned = 1;
+    }
+    bounds && (bounds.width || bounds.height) || cloned || (bounds = _getReparentedCloneBBox(target));
+    return bounds && !bounds.width && !bounds.x && !bounds.y ? {
+      x: +_getAttributeFallbacks(target, ["x", "cx", "x1"]) || 0,
+      y: +_getAttributeFallbacks(target, ["y", "cy", "y1"]) || 0,
+      width: 0,
+      height: 0
+    } : bounds;
+  };
+  var _isSVG = function _isSVG2(e) {
+    return !!(e.getCTM && (!e.parentNode || e.ownerSVGElement) && _getBBox(e));
+  };
+  var _removeProperty = function _removeProperty2(target, property) {
+    if (property) {
+      var style = target.style, first2Chars;
+      if (property in _transformProps && property !== _transformOriginProp) {
+        property = _transformProp;
+      }
+      if (style.removeProperty) {
+        first2Chars = property.substr(0, 2);
+        if (first2Chars === "ms" || property.substr(0, 6) === "webkit") {
+          property = "-" + property;
+        }
+        style.removeProperty(first2Chars === "--" ? property : property.replace(_capsExp, "-$1").toLowerCase());
+      } else {
+        style.removeAttribute(property);
+      }
+    }
+  };
+  var _addNonTweeningPT = function _addNonTweeningPT2(plugin, target, property, beginning, end, onlySetAtEnd) {
+    var pt = new PropTween(plugin._pt, target, property, 0, 1, onlySetAtEnd ? _renderNonTweeningValueOnlyAtEnd : _renderNonTweeningValue);
+    plugin._pt = pt;
+    pt.b = beginning;
+    pt.e = end;
+    plugin._props.push(property);
+    return pt;
+  };
+  var _nonConvertibleUnits = {
+    deg: 1,
+    rad: 1,
+    turn: 1
+  };
+  var _nonStandardLayouts = {
+    grid: 1,
+    flex: 1
+  };
+  var _convertToUnit = function _convertToUnit2(target, property, value, unit) {
+    var curValue = parseFloat(value) || 0, curUnit = (value + "").trim().substr((curValue + "").length) || "px", style = _tempDiv.style, horizontal = _horizontalExp.test(property), isRootSVG = target.tagName.toLowerCase() === "svg", measureProperty = (isRootSVG ? "client" : "offset") + (horizontal ? "Width" : "Height"), amount = 100, toPixels = unit === "px", toPercent = unit === "%", px, parent, cache, isSVG;
+    if (unit === curUnit || !curValue || _nonConvertibleUnits[unit] || _nonConvertibleUnits[curUnit]) {
+      return curValue;
+    }
+    curUnit !== "px" && !toPixels && (curValue = _convertToUnit2(target, property, value, "px"));
+    isSVG = target.getCTM && _isSVG(target);
+    if ((toPercent || curUnit === "%") && (_transformProps[property] || ~property.indexOf("adius"))) {
+      px = isSVG ? target.getBBox()[horizontal ? "width" : "height"] : target[measureProperty];
+      return _round(toPercent ? curValue / px * amount : curValue / 100 * px);
+    }
+    style[horizontal ? "width" : "height"] = amount + (toPixels ? curUnit : unit);
+    parent = unit !== "rem" && ~property.indexOf("adius") || unit === "em" && target.appendChild && !isRootSVG ? target : target.parentNode;
+    if (isSVG) {
+      parent = (target.ownerSVGElement || {}).parentNode;
+    }
+    if (!parent || parent === _doc2 || !parent.appendChild) {
+      parent = _doc2.body;
+    }
+    cache = parent._gsap;
+    if (cache && toPercent && cache.width && horizontal && cache.time === _ticker.time && !cache.uncache) {
+      return _round(curValue / cache.width * amount);
+    } else {
+      if (toPercent && (property === "height" || property === "width")) {
+        var v = target.style[property];
+        target.style[property] = amount + unit;
+        px = target[measureProperty];
+        v ? target.style[property] = v : _removeProperty(target, property);
+      } else {
+        (toPercent || curUnit === "%") && !_nonStandardLayouts[_getComputedProperty(parent, "display")] && (style.position = _getComputedProperty(target, "position"));
+        parent === target && (style.position = "static");
+        parent.appendChild(_tempDiv);
+        px = _tempDiv[measureProperty];
+        parent.removeChild(_tempDiv);
+        style.position = "absolute";
+      }
+      if (horizontal && toPercent) {
+        cache = _getCache(parent);
+        cache.time = _ticker.time;
+        cache.width = parent[measureProperty];
+      }
+    }
+    return _round(toPixels ? px * curValue / amount : px && curValue ? amount / px * curValue : 0);
+  };
+  var _get = function _get2(target, property, unit, uncache) {
+    var value;
+    _pluginInitted || _initCore();
+    if (property in _propertyAliases && property !== "transform") {
+      property = _propertyAliases[property];
+      if (~property.indexOf(",")) {
+        property = property.split(",")[0];
+      }
+    }
+    if (_transformProps[property] && property !== "transform") {
+      value = _parseTransform(target, uncache);
+      value = property !== "transformOrigin" ? value[property] : value.svg ? value.origin : _firstTwoOnly(_getComputedProperty(target, _transformOriginProp)) + " " + value.zOrigin + "px";
+    } else {
+      value = target.style[property];
+      if (!value || value === "auto" || uncache || ~(value + "").indexOf("calc(")) {
+        value = _specialProps[property] && _specialProps[property](target, property, unit) || _getComputedProperty(target, property) || _getProperty(target, property) || (property === "opacity" ? 1 : 0);
+      }
+    }
+    return unit && !~(value + "").trim().indexOf(" ") ? _convertToUnit(target, property, value, unit) + unit : value;
+  };
+  var _tweenComplexCSSString = function _tweenComplexCSSString2(target, prop, start, end) {
+    if (!start || start === "none") {
+      var p = _checkPropPrefix(prop, target, 1), s = p && _getComputedProperty(target, p, 1);
+      if (s && s !== start) {
+        prop = p;
+        start = s;
+      } else if (prop === "borderColor") {
+        start = _getComputedProperty(target, "borderTopColor");
+      }
+    }
+    var pt = new PropTween(this._pt, target.style, prop, 0, 1, _renderComplexString), index = 0, matchIndex = 0, a, result, startValues, startNum, color, startValue, endValue, endNum, chunk, endUnit, startUnit, endValues;
+    pt.b = start;
+    pt.e = end;
+    start += "";
+    end += "";
+    if (end.substring(0, 6) === "var(--") {
+      end = _getComputedProperty(target, end.substring(4, end.indexOf(")")));
+    }
+    if (end === "auto") {
+      startValue = target.style[prop];
+      target.style[prop] = end;
+      end = _getComputedProperty(target, prop) || end;
+      startValue ? target.style[prop] = startValue : _removeProperty(target, prop);
+    }
+    a = [start, end];
+    _colorStringFilter(a);
+    start = a[0];
+    end = a[1];
+    startValues = start.match(_numWithUnitExp) || [];
+    endValues = end.match(_numWithUnitExp) || [];
+    if (endValues.length) {
+      while (result = _numWithUnitExp.exec(end)) {
+        endValue = result[0];
+        chunk = end.substring(index, result.index);
+        if (color) {
+          color = (color + 1) % 5;
+        } else if (chunk.substr(-5) === "rgba(" || chunk.substr(-5) === "hsla(") {
+          color = 1;
+        }
+        if (endValue !== (startValue = startValues[matchIndex++] || "")) {
+          startNum = parseFloat(startValue) || 0;
+          startUnit = startValue.substr((startNum + "").length);
+          endValue.charAt(1) === "=" && (endValue = _parseRelative(startNum, endValue) + startUnit);
+          endNum = parseFloat(endValue);
+          endUnit = endValue.substr((endNum + "").length);
+          index = _numWithUnitExp.lastIndex - endUnit.length;
+          if (!endUnit) {
+            endUnit = endUnit || _config.units[prop] || startUnit;
+            if (index === end.length) {
+              end += endUnit;
+              pt.e += endUnit;
+            }
+          }
+          if (startUnit !== endUnit) {
+            startNum = _convertToUnit(target, prop, startValue, endUnit) || 0;
+          }
+          pt._pt = {
+            _next: pt._pt,
+            p: chunk || matchIndex === 1 ? chunk : ",",
+            //note: SVG spec allows omission of comma/space when a negative sign is wedged between two numbers, like 2.5-5.3 instead of 2.5,-5.3 but when tweening, the negative value may switch to positive, so we insert the comma just in case.
+            s: startNum,
+            c: endNum - startNum,
+            m: color && color < 4 || prop === "zIndex" ? Math.round : 0
+          };
+        }
+      }
+      pt.c = index < end.length ? end.substring(index, end.length) : "";
+    } else {
+      pt.r = prop === "display" && end === "none" ? _renderNonTweeningValueOnlyAtEnd : _renderNonTweeningValue;
+    }
+    _relExp.test(end) && (pt.e = 0);
+    this._pt = pt;
+    return pt;
+  };
+  var _keywordToPercent = {
+    top: "0%",
+    bottom: "100%",
+    left: "0%",
+    right: "100%",
+    center: "50%"
+  };
+  var _convertKeywordsToPercentages = function _convertKeywordsToPercentages2(value) {
+    var split = value.split(" "), x = split[0], y = split[1] || "50%";
+    if (x === "top" || x === "bottom" || y === "left" || y === "right") {
+      value = x;
+      x = y;
+      y = value;
+    }
+    split[0] = _keywordToPercent[x] || x;
+    split[1] = _keywordToPercent[y] || y;
+    return split.join(" ");
+  };
+  var _renderClearProps = function _renderClearProps2(ratio, data) {
+    if (data.tween && data.tween._time === data.tween._dur) {
+      var target = data.t, style = target.style, props = data.u, cache = target._gsap, prop, clearTransforms, i;
+      if (props === "all" || props === true) {
+        style.cssText = "";
+        clearTransforms = 1;
+      } else {
+        props = props.split(",");
+        i = props.length;
+        while (--i > -1) {
+          prop = props[i];
+          if (_transformProps[prop]) {
+            clearTransforms = 1;
+            prop = prop === "transformOrigin" ? _transformOriginProp : _transformProp;
+          }
+          _removeProperty(target, prop);
+        }
+      }
+      if (clearTransforms) {
+        _removeProperty(target, _transformProp);
+        if (cache) {
+          cache.svg && target.removeAttribute("transform");
+          style.scale = style.rotate = style.translate = "none";
+          _parseTransform(target, 1);
+          cache.uncache = 1;
+          _removeIndependentTransforms(style);
+        }
+      }
+    }
+  };
+  var _specialProps = {
+    clearProps: function clearProps(plugin, target, property, endValue, tween) {
+      if (tween.data !== "isFromStart") {
+        var pt = plugin._pt = new PropTween(plugin._pt, target, property, 0, 0, _renderClearProps);
+        pt.u = endValue;
+        pt.pr = -10;
+        pt.tween = tween;
+        plugin._props.push(property);
+        return 1;
+      }
+    }
+    /* className feature (about 0.4kb gzipped).
+    , className(plugin, target, property, endValue, tween) {
+    	let _renderClassName = (ratio, data) => {
+    			data.css.render(ratio, data.css);
+    			if (!ratio || ratio === 1) {
+    				let inline = data.rmv,
+    					target = data.t,
+    					p;
+    				target.setAttribute("class", ratio ? data.e : data.b);
+    				for (p in inline) {
+    					_removeProperty(target, p);
+    				}
+    			}
+    		},
+    		_getAllStyles = (target) => {
+    			let styles = {},
+    				computed = getComputedStyle(target),
+    				p;
+    			for (p in computed) {
+    				if (isNaN(p) && p !== "cssText" && p !== "length") {
+    					styles[p] = computed[p];
+    				}
+    			}
+    			_setDefaults(styles, _parseTransform(target, 1));
+    			return styles;
+    		},
+    		startClassList = target.getAttribute("class"),
+    		style = target.style,
+    		cssText = style.cssText,
+    		cache = target._gsap,
+    		classPT = cache.classPT,
+    		inlineToRemoveAtEnd = {},
+    		data = {t:target, plugin:plugin, rmv:inlineToRemoveAtEnd, b:startClassList, e:(endValue.charAt(1) !== "=") ? endValue : startClassList.replace(new RegExp("(?:\\s|^)" + endValue.substr(2) + "(?![\\w-])"), "") + ((endValue.charAt(0) === "+") ? " " + endValue.substr(2) : "")},
+    		changingVars = {},
+    		startVars = _getAllStyles(target),
+    		transformRelated = /(transform|perspective)/i,
+    		endVars, p;
+    	if (classPT) {
+    		classPT.r(1, classPT.d);
+    		_removeLinkedListItem(classPT.d.plugin, classPT, "_pt");
+    	}
+    	target.setAttribute("class", data.e);
+    	endVars = _getAllStyles(target, true);
+    	target.setAttribute("class", startClassList);
+    	for (p in endVars) {
+    		if (endVars[p] !== startVars[p] && !transformRelated.test(p)) {
+    			changingVars[p] = endVars[p];
+    			if (!style[p] && style[p] !== "0") {
+    				inlineToRemoveAtEnd[p] = 1;
+    			}
+    		}
+    	}
+    	cache.classPT = plugin._pt = new PropTween(plugin._pt, target, "className", 0, 0, _renderClassName, data, 0, -11);
+    	if (style.cssText !== cssText) { //only apply if things change. Otherwise, in cases like a background-image that's pulled dynamically, it could cause a refresh. See https://gsap.com/forums/topic/20368-possible-gsap-bug-switching-classnames-in-chrome/.
+    		style.cssText = cssText; //we recorded cssText before we swapped classes and ran _getAllStyles() because in cases when a className tween is overwritten, we remove all the related tweening properties from that class change (otherwise class-specific stuff can't override properties we've directly set on the target's style object due to specificity).
+    	}
+    	_parseTransform(target, true); //to clear the caching of transforms
+    	data.css = new gsap.plugins.css();
+    	data.css.init(target, changingVars, tween);
+    	plugin._props.push(...data.css._props);
+    	return 1;
+    }
+    */
+  };
+  var _identity2DMatrix = [1, 0, 0, 1, 0, 0];
+  var _rotationalProperties = {};
+  var _isNullTransform = function _isNullTransform2(value) {
+    return value === "matrix(1, 0, 0, 1, 0, 0)" || value === "none" || !value;
+  };
+  var _getComputedTransformMatrixAsArray = function _getComputedTransformMatrixAsArray2(target) {
+    var matrixString = _getComputedProperty(target, _transformProp);
+    return _isNullTransform(matrixString) ? _identity2DMatrix : matrixString.substr(7).match(_numExp).map(_round);
+  };
+  var _getMatrix = function _getMatrix2(target, force2D) {
+    var cache = target._gsap || _getCache(target), style = target.style, matrix = _getComputedTransformMatrixAsArray(target), parent, nextSibling, temp, addedToDOM;
+    if (cache.svg && target.getAttribute("transform")) {
+      temp = target.transform.baseVal.consolidate().matrix;
+      matrix = [temp.a, temp.b, temp.c, temp.d, temp.e, temp.f];
+      return matrix.join(",") === "1,0,0,1,0,0" ? _identity2DMatrix : matrix;
+    } else if (matrix === _identity2DMatrix && !target.offsetParent && target !== _docElement && !cache.svg) {
+      temp = style.display;
+      style.display = "block";
+      parent = target.parentNode;
+      if (!parent || !target.offsetParent && !target.getBoundingClientRect().width) {
+        addedToDOM = 1;
+        nextSibling = target.nextElementSibling;
+        _docElement.appendChild(target);
+      }
+      matrix = _getComputedTransformMatrixAsArray(target);
+      temp ? style.display = temp : _removeProperty(target, "display");
+      if (addedToDOM) {
+        nextSibling ? parent.insertBefore(target, nextSibling) : parent ? parent.appendChild(target) : _docElement.removeChild(target);
+      }
+    }
+    return force2D && matrix.length > 6 ? [matrix[0], matrix[1], matrix[4], matrix[5], matrix[12], matrix[13]] : matrix;
+  };
+  var _applySVGOrigin = function _applySVGOrigin2(target, origin, originIsAbsolute, smooth, matrixArray, pluginToAddPropTweensTo) {
+    var cache = target._gsap, matrix = matrixArray || _getMatrix(target, true), xOriginOld = cache.xOrigin || 0, yOriginOld = cache.yOrigin || 0, xOffsetOld = cache.xOffset || 0, yOffsetOld = cache.yOffset || 0, a = matrix[0], b = matrix[1], c = matrix[2], d = matrix[3], tx = matrix[4], ty = matrix[5], originSplit = origin.split(" "), xOrigin = parseFloat(originSplit[0]) || 0, yOrigin = parseFloat(originSplit[1]) || 0, bounds, determinant, x, y;
+    if (!originIsAbsolute) {
+      bounds = _getBBox(target);
+      xOrigin = bounds.x + (~originSplit[0].indexOf("%") ? xOrigin / 100 * bounds.width : xOrigin);
+      yOrigin = bounds.y + (~(originSplit[1] || originSplit[0]).indexOf("%") ? yOrigin / 100 * bounds.height : yOrigin);
+    } else if (matrix !== _identity2DMatrix && (determinant = a * d - b * c)) {
+      x = xOrigin * (d / determinant) + yOrigin * (-c / determinant) + (c * ty - d * tx) / determinant;
+      y = xOrigin * (-b / determinant) + yOrigin * (a / determinant) - (a * ty - b * tx) / determinant;
+      xOrigin = x;
+      yOrigin = y;
+    }
+    if (smooth || smooth !== false && cache.smooth) {
+      tx = xOrigin - xOriginOld;
+      ty = yOrigin - yOriginOld;
+      cache.xOffset = xOffsetOld + (tx * a + ty * c) - tx;
+      cache.yOffset = yOffsetOld + (tx * b + ty * d) - ty;
+    } else {
+      cache.xOffset = cache.yOffset = 0;
+    }
+    cache.xOrigin = xOrigin;
+    cache.yOrigin = yOrigin;
+    cache.smooth = !!smooth;
+    cache.origin = origin;
+    cache.originIsAbsolute = !!originIsAbsolute;
+    target.style[_transformOriginProp] = "0px 0px";
+    if (pluginToAddPropTweensTo) {
+      _addNonTweeningPT(pluginToAddPropTweensTo, cache, "xOrigin", xOriginOld, xOrigin);
+      _addNonTweeningPT(pluginToAddPropTweensTo, cache, "yOrigin", yOriginOld, yOrigin);
+      _addNonTweeningPT(pluginToAddPropTweensTo, cache, "xOffset", xOffsetOld, cache.xOffset);
+      _addNonTweeningPT(pluginToAddPropTweensTo, cache, "yOffset", yOffsetOld, cache.yOffset);
+    }
+    target.setAttribute("data-svg-origin", xOrigin + " " + yOrigin);
+  };
+  var _parseTransform = function _parseTransform2(target, uncache) {
+    var cache = target._gsap || new GSCache(target);
+    if ("x" in cache && !uncache && !cache.uncache) {
+      return cache;
+    }
+    var style = target.style, invertedScaleX = cache.scaleX < 0, px = "px", deg = "deg", cs = getComputedStyle(target), origin = _getComputedProperty(target, _transformOriginProp) || "0", x, y, z, scaleX, scaleY, rotation, rotationX, rotationY, skewX, skewY, perspective, xOrigin, yOrigin, matrix, angle, cos, sin, a, b, c, d, a12, a22, t1, t2, t3, a13, a23, a33, a42, a43, a32;
+    x = y = z = rotation = rotationX = rotationY = skewX = skewY = perspective = 0;
+    scaleX = scaleY = 1;
+    cache.svg = !!(target.getCTM && _isSVG(target));
+    if (cs.translate) {
+      if (cs.translate !== "none" || cs.scale !== "none" || cs.rotate !== "none") {
+        style[_transformProp] = (cs.translate !== "none" ? "translate3d(" + (cs.translate + " 0 0").split(" ").slice(0, 3).join(", ") + ") " : "") + (cs.rotate !== "none" ? "rotate(" + cs.rotate + ") " : "") + (cs.scale !== "none" ? "scale(" + cs.scale.split(" ").join(",") + ") " : "") + (cs[_transformProp] !== "none" ? cs[_transformProp] : "");
+      }
+      style.scale = style.rotate = style.translate = "none";
+    }
+    matrix = _getMatrix(target, cache.svg);
+    if (cache.svg) {
+      if (cache.uncache) {
+        t2 = target.getBBox();
+        origin = cache.xOrigin - t2.x + "px " + (cache.yOrigin - t2.y) + "px";
+        t1 = "";
+      } else {
+        t1 = !uncache && target.getAttribute("data-svg-origin");
+      }
+      _applySVGOrigin(target, t1 || origin, !!t1 || cache.originIsAbsolute, cache.smooth !== false, matrix);
+    }
+    xOrigin = cache.xOrigin || 0;
+    yOrigin = cache.yOrigin || 0;
+    if (matrix !== _identity2DMatrix) {
+      a = matrix[0];
+      b = matrix[1];
+      c = matrix[2];
+      d = matrix[3];
+      x = a12 = matrix[4];
+      y = a22 = matrix[5];
+      if (matrix.length === 6) {
+        scaleX = Math.sqrt(a * a + b * b);
+        scaleY = Math.sqrt(d * d + c * c);
+        rotation = a || b ? _atan2(b, a) * _RAD2DEG : 0;
+        skewX = c || d ? _atan2(c, d) * _RAD2DEG + rotation : 0;
+        skewX && (scaleY *= Math.abs(Math.cos(skewX * _DEG2RAD)));
+        if (cache.svg) {
+          x -= xOrigin - (xOrigin * a + yOrigin * c);
+          y -= yOrigin - (xOrigin * b + yOrigin * d);
+        }
+      } else {
+        a32 = matrix[6];
+        a42 = matrix[7];
+        a13 = matrix[8];
+        a23 = matrix[9];
+        a33 = matrix[10];
+        a43 = matrix[11];
+        x = matrix[12];
+        y = matrix[13];
+        z = matrix[14];
+        angle = _atan2(a32, a33);
+        rotationX = angle * _RAD2DEG;
+        if (angle) {
+          cos = Math.cos(-angle);
+          sin = Math.sin(-angle);
+          t1 = a12 * cos + a13 * sin;
+          t2 = a22 * cos + a23 * sin;
+          t3 = a32 * cos + a33 * sin;
+          a13 = a12 * -sin + a13 * cos;
+          a23 = a22 * -sin + a23 * cos;
+          a33 = a32 * -sin + a33 * cos;
+          a43 = a42 * -sin + a43 * cos;
+          a12 = t1;
+          a22 = t2;
+          a32 = t3;
+        }
+        angle = _atan2(-c, a33);
+        rotationY = angle * _RAD2DEG;
+        if (angle) {
+          cos = Math.cos(-angle);
+          sin = Math.sin(-angle);
+          t1 = a * cos - a13 * sin;
+          t2 = b * cos - a23 * sin;
+          t3 = c * cos - a33 * sin;
+          a43 = d * sin + a43 * cos;
+          a = t1;
+          b = t2;
+          c = t3;
+        }
+        angle = _atan2(b, a);
+        rotation = angle * _RAD2DEG;
+        if (angle) {
+          cos = Math.cos(angle);
+          sin = Math.sin(angle);
+          t1 = a * cos + b * sin;
+          t2 = a12 * cos + a22 * sin;
+          b = b * cos - a * sin;
+          a22 = a22 * cos - a12 * sin;
+          a = t1;
+          a12 = t2;
+        }
+        if (rotationX && Math.abs(rotationX) + Math.abs(rotation) > 359.9) {
+          rotationX = rotation = 0;
+          rotationY = 180 - rotationY;
+        }
+        scaleX = _round(Math.sqrt(a * a + b * b + c * c));
+        scaleY = _round(Math.sqrt(a22 * a22 + a32 * a32));
+        angle = _atan2(a12, a22);
+        skewX = Math.abs(angle) > 2e-4 ? angle * _RAD2DEG : 0;
+        perspective = a43 ? 1 / (a43 < 0 ? -a43 : a43) : 0;
+      }
+      if (cache.svg) {
+        t1 = target.getAttribute("transform");
+        cache.forceCSS = target.setAttribute("transform", "") || !_isNullTransform(_getComputedProperty(target, _transformProp));
+        t1 && target.setAttribute("transform", t1);
+      }
+    }
+    if (Math.abs(skewX) > 90 && Math.abs(skewX) < 270) {
+      if (invertedScaleX) {
+        scaleX *= -1;
+        skewX += rotation <= 0 ? 180 : -180;
+        rotation += rotation <= 0 ? 180 : -180;
+      } else {
+        scaleY *= -1;
+        skewX += skewX <= 0 ? 180 : -180;
+      }
+    }
+    uncache = uncache || cache.uncache;
+    cache.x = x - ((cache.xPercent = x && (!uncache && cache.xPercent || (Math.round(target.offsetWidth / 2) === Math.round(-x) ? -50 : 0))) ? target.offsetWidth * cache.xPercent / 100 : 0) + px;
+    cache.y = y - ((cache.yPercent = y && (!uncache && cache.yPercent || (Math.round(target.offsetHeight / 2) === Math.round(-y) ? -50 : 0))) ? target.offsetHeight * cache.yPercent / 100 : 0) + px;
+    cache.z = z + px;
+    cache.scaleX = _round(scaleX);
+    cache.scaleY = _round(scaleY);
+    cache.rotation = _round(rotation) + deg;
+    cache.rotationX = _round(rotationX) + deg;
+    cache.rotationY = _round(rotationY) + deg;
+    cache.skewX = skewX + deg;
+    cache.skewY = skewY + deg;
+    cache.transformPerspective = perspective + px;
+    if (cache.zOrigin = parseFloat(origin.split(" ")[2]) || !uncache && cache.zOrigin || 0) {
+      style[_transformOriginProp] = _firstTwoOnly(origin);
+    }
+    cache.xOffset = cache.yOffset = 0;
+    cache.force3D = _config.force3D;
+    cache.renderTransform = cache.svg ? _renderSVGTransforms : _supports3D ? _renderCSSTransforms : _renderNon3DTransforms;
+    cache.uncache = 0;
+    return cache;
+  };
+  var _firstTwoOnly = function _firstTwoOnly2(value) {
+    return (value = value.split(" "))[0] + " " + value[1];
+  };
+  var _addPxTranslate = function _addPxTranslate2(target, start, value) {
+    var unit = getUnit(start);
+    return _round(parseFloat(start) + parseFloat(_convertToUnit(target, "x", value + "px", unit))) + unit;
+  };
+  var _renderNon3DTransforms = function _renderNon3DTransforms2(ratio, cache) {
+    cache.z = "0px";
+    cache.rotationY = cache.rotationX = "0deg";
+    cache.force3D = 0;
+    _renderCSSTransforms(ratio, cache);
+  };
+  var _zeroDeg = "0deg";
+  var _zeroPx = "0px";
+  var _endParenthesis = ") ";
+  var _renderCSSTransforms = function _renderCSSTransforms2(ratio, cache) {
+    var _ref = cache || this, xPercent = _ref.xPercent, yPercent = _ref.yPercent, x = _ref.x, y = _ref.y, z = _ref.z, rotation = _ref.rotation, rotationY = _ref.rotationY, rotationX = _ref.rotationX, skewX = _ref.skewX, skewY = _ref.skewY, scaleX = _ref.scaleX, scaleY = _ref.scaleY, transformPerspective = _ref.transformPerspective, force3D = _ref.force3D, target = _ref.target, zOrigin = _ref.zOrigin, transforms = "", use3D = force3D === "auto" && ratio && ratio !== 1 || force3D === true;
+    if (zOrigin && (rotationX !== _zeroDeg || rotationY !== _zeroDeg)) {
+      var angle = parseFloat(rotationY) * _DEG2RAD, a13 = Math.sin(angle), a33 = Math.cos(angle), cos;
+      angle = parseFloat(rotationX) * _DEG2RAD;
+      cos = Math.cos(angle);
+      x = _addPxTranslate(target, x, a13 * cos * -zOrigin);
+      y = _addPxTranslate(target, y, -Math.sin(angle) * -zOrigin);
+      z = _addPxTranslate(target, z, a33 * cos * -zOrigin + zOrigin);
+    }
+    if (transformPerspective !== _zeroPx) {
+      transforms += "perspective(" + transformPerspective + _endParenthesis;
+    }
+    if (xPercent || yPercent) {
+      transforms += "translate(" + xPercent + "%, " + yPercent + "%) ";
+    }
+    if (use3D || x !== _zeroPx || y !== _zeroPx || z !== _zeroPx) {
+      transforms += z !== _zeroPx || use3D ? "translate3d(" + x + ", " + y + ", " + z + ") " : "translate(" + x + ", " + y + _endParenthesis;
+    }
+    if (rotation !== _zeroDeg) {
+      transforms += "rotate(" + rotation + _endParenthesis;
+    }
+    if (rotationY !== _zeroDeg) {
+      transforms += "rotateY(" + rotationY + _endParenthesis;
+    }
+    if (rotationX !== _zeroDeg) {
+      transforms += "rotateX(" + rotationX + _endParenthesis;
+    }
+    if (skewX !== _zeroDeg || skewY !== _zeroDeg) {
+      transforms += "skew(" + skewX + ", " + skewY + _endParenthesis;
+    }
+    if (scaleX !== 1 || scaleY !== 1) {
+      transforms += "scale(" + scaleX + ", " + scaleY + _endParenthesis;
+    }
+    target.style[_transformProp] = transforms || "translate(0, 0)";
+  };
+  var _renderSVGTransforms = function _renderSVGTransforms2(ratio, cache) {
+    var _ref2 = cache || this, xPercent = _ref2.xPercent, yPercent = _ref2.yPercent, x = _ref2.x, y = _ref2.y, rotation = _ref2.rotation, skewX = _ref2.skewX, skewY = _ref2.skewY, scaleX = _ref2.scaleX, scaleY = _ref2.scaleY, target = _ref2.target, xOrigin = _ref2.xOrigin, yOrigin = _ref2.yOrigin, xOffset = _ref2.xOffset, yOffset = _ref2.yOffset, forceCSS = _ref2.forceCSS, tx = parseFloat(x), ty = parseFloat(y), a11, a21, a12, a22, temp;
+    rotation = parseFloat(rotation);
+    skewX = parseFloat(skewX);
+    skewY = parseFloat(skewY);
+    if (skewY) {
+      skewY = parseFloat(skewY);
+      skewX += skewY;
+      rotation += skewY;
+    }
+    if (rotation || skewX) {
+      rotation *= _DEG2RAD;
+      skewX *= _DEG2RAD;
+      a11 = Math.cos(rotation) * scaleX;
+      a21 = Math.sin(rotation) * scaleX;
+      a12 = Math.sin(rotation - skewX) * -scaleY;
+      a22 = Math.cos(rotation - skewX) * scaleY;
+      if (skewX) {
+        skewY *= _DEG2RAD;
+        temp = Math.tan(skewX - skewY);
+        temp = Math.sqrt(1 + temp * temp);
+        a12 *= temp;
+        a22 *= temp;
+        if (skewY) {
+          temp = Math.tan(skewY);
+          temp = Math.sqrt(1 + temp * temp);
+          a11 *= temp;
+          a21 *= temp;
+        }
+      }
+      a11 = _round(a11);
+      a21 = _round(a21);
+      a12 = _round(a12);
+      a22 = _round(a22);
+    } else {
+      a11 = scaleX;
+      a22 = scaleY;
+      a21 = a12 = 0;
+    }
+    if (tx && !~(x + "").indexOf("px") || ty && !~(y + "").indexOf("px")) {
+      tx = _convertToUnit(target, "x", x, "px");
+      ty = _convertToUnit(target, "y", y, "px");
+    }
+    if (xOrigin || yOrigin || xOffset || yOffset) {
+      tx = _round(tx + xOrigin - (xOrigin * a11 + yOrigin * a12) + xOffset);
+      ty = _round(ty + yOrigin - (xOrigin * a21 + yOrigin * a22) + yOffset);
+    }
+    if (xPercent || yPercent) {
+      temp = target.getBBox();
+      tx = _round(tx + xPercent / 100 * temp.width);
+      ty = _round(ty + yPercent / 100 * temp.height);
+    }
+    temp = "matrix(" + a11 + "," + a21 + "," + a12 + "," + a22 + "," + tx + "," + ty + ")";
+    target.setAttribute("transform", temp);
+    forceCSS && (target.style[_transformProp] = temp);
+  };
+  var _addRotationalPropTween = function _addRotationalPropTween2(plugin, target, property, startNum, endValue) {
+    var cap = 360, isString = _isString(endValue), endNum = parseFloat(endValue) * (isString && ~endValue.indexOf("rad") ? _RAD2DEG : 1), change = endNum - startNum, finalValue = startNum + change + "deg", direction, pt;
+    if (isString) {
+      direction = endValue.split("_")[1];
+      if (direction === "short") {
+        change %= cap;
+        if (change !== change % (cap / 2)) {
+          change += change < 0 ? cap : -cap;
+        }
+      }
+      if (direction === "cw" && change < 0) {
+        change = (change + cap * _bigNum2) % cap - ~~(change / cap) * cap;
+      } else if (direction === "ccw" && change > 0) {
+        change = (change - cap * _bigNum2) % cap - ~~(change / cap) * cap;
+      }
+    }
+    plugin._pt = pt = new PropTween(plugin._pt, target, property, startNum, change, _renderPropWithEnd);
+    pt.e = finalValue;
+    pt.u = "deg";
+    plugin._props.push(property);
+    return pt;
+  };
+  var _assign = function _assign2(target, source) {
+    for (var p in source) {
+      target[p] = source[p];
+    }
+    return target;
+  };
+  var _addRawTransformPTs = function _addRawTransformPTs2(plugin, transforms, target) {
+    var startCache = _assign({}, target._gsap), exclude = "perspective,force3D,transformOrigin,svgOrigin", style = target.style, endCache, p, startValue, endValue, startNum, endNum, startUnit, endUnit;
+    if (startCache.svg) {
+      startValue = target.getAttribute("transform");
+      target.setAttribute("transform", "");
+      style[_transformProp] = transforms;
+      endCache = _parseTransform(target, 1);
+      _removeProperty(target, _transformProp);
+      target.setAttribute("transform", startValue);
+    } else {
+      startValue = getComputedStyle(target)[_transformProp];
+      style[_transformProp] = transforms;
+      endCache = _parseTransform(target, 1);
+      style[_transformProp] = startValue;
+    }
+    for (p in _transformProps) {
+      startValue = startCache[p];
+      endValue = endCache[p];
+      if (startValue !== endValue && exclude.indexOf(p) < 0) {
+        startUnit = getUnit(startValue);
+        endUnit = getUnit(endValue);
+        startNum = startUnit !== endUnit ? _convertToUnit(target, p, startValue, endUnit) : parseFloat(startValue);
+        endNum = parseFloat(endValue);
+        plugin._pt = new PropTween(plugin._pt, endCache, p, startNum, endNum - startNum, _renderCSSProp);
+        plugin._pt.u = endUnit || 0;
+        plugin._props.push(p);
+      }
+    }
+    _assign(endCache, startCache);
+  };
+  _forEachName("padding,margin,Width,Radius", function(name, index) {
+    var t = "Top", r = "Right", b = "Bottom", l = "Left", props = (index < 3 ? [t, r, b, l] : [t + l, t + r, b + r, b + l]).map(function(side) {
+      return index < 2 ? name + side : "border" + side + name;
+    });
+    _specialProps[index > 1 ? "border" + name : name] = function(plugin, target, property, endValue, tween) {
+      var a, vars;
+      if (arguments.length < 4) {
+        a = props.map(function(prop) {
+          return _get(plugin, prop, property);
+        });
+        vars = a.join(" ");
+        return vars.split(a[0]).length === 5 ? a[0] : vars;
+      }
+      a = (endValue + "").split(" ");
+      vars = {};
+      props.forEach(function(prop, i) {
+        return vars[prop] = a[i] = a[i] || a[(i - 1) / 2 | 0];
+      });
+      plugin.init(target, vars, tween);
+    };
+  });
+  var CSSPlugin = {
+    name: "css",
+    register: _initCore,
+    targetTest: function targetTest(target) {
+      return target.style && target.nodeType;
+    },
+    init: function init3(target, vars, tween, index, targets) {
+      var props = this._props, style = target.style, startAt = tween.vars.startAt, startValue, endValue, endNum, startNum, type, specialProp, p, startUnit, endUnit, relative, isTransformRelated, transformPropTween, cache, smooth, hasPriority, inlineProps, finalTransformValue;
+      _pluginInitted || _initCore();
+      this.styles = this.styles || _getStyleSaver(target);
+      inlineProps = this.styles.props;
+      this.tween = tween;
+      for (p in vars) {
+        if (p === "autoRound") {
+          continue;
+        }
+        endValue = vars[p];
+        if (_plugins[p] && _checkPlugin(p, vars, tween, index, target, targets)) {
+          continue;
+        }
+        type = typeof endValue;
+        specialProp = _specialProps[p];
+        if (type === "function") {
+          endValue = endValue.call(tween, index, target, targets);
+          type = typeof endValue;
+        }
+        if (type === "string" && ~endValue.indexOf("random(")) {
+          endValue = _replaceRandom(endValue);
+        }
+        if (specialProp) {
+          specialProp(this, target, p, endValue, tween) && (hasPriority = 1);
+        } else if (p.substr(0, 2) === "--") {
+          startValue = (getComputedStyle(target).getPropertyValue(p) + "").trim();
+          endValue += "";
+          _colorExp.lastIndex = 0;
+          if (!_colorExp.test(startValue)) {
+            startUnit = getUnit(startValue);
+            endUnit = getUnit(endValue);
+            endUnit ? startUnit !== endUnit && (startValue = _convertToUnit(target, p, startValue, endUnit) + endUnit) : startUnit && (endValue += startUnit);
+          }
+          this.add(style, "setProperty", startValue, endValue, index, targets, 0, 0, p);
+          props.push(p);
+          inlineProps.push(p, 0, style[p]);
+        } else if (type !== "undefined") {
+          if (startAt && p in startAt) {
+            startValue = typeof startAt[p] === "function" ? startAt[p].call(tween, index, target, targets) : startAt[p];
+            _isString(startValue) && ~startValue.indexOf("random(") && (startValue = _replaceRandom(startValue));
+            getUnit(startValue + "") || startValue === "auto" || (startValue += _config.units[p] || getUnit(_get(target, p)) || "");
+            (startValue + "").charAt(1) === "=" && (startValue = _get(target, p));
+          } else {
+            startValue = _get(target, p);
+          }
+          startNum = parseFloat(startValue);
+          relative = type === "string" && endValue.charAt(1) === "=" && endValue.substr(0, 2);
+          relative && (endValue = endValue.substr(2));
+          endNum = parseFloat(endValue);
+          if (p in _propertyAliases) {
+            if (p === "autoAlpha") {
+              if (startNum === 1 && _get(target, "visibility") === "hidden" && endNum) {
+                startNum = 0;
+              }
+              inlineProps.push("visibility", 0, style.visibility);
+              _addNonTweeningPT(this, style, "visibility", startNum ? "inherit" : "hidden", endNum ? "inherit" : "hidden", !endNum);
+            }
+            if (p !== "scale" && p !== "transform") {
+              p = _propertyAliases[p];
+              ~p.indexOf(",") && (p = p.split(",")[0]);
+            }
+          }
+          isTransformRelated = p in _transformProps;
+          if (isTransformRelated) {
+            this.styles.save(p);
+            finalTransformValue = endValue;
+            if (type === "string" && endValue.substring(0, 6) === "var(--") {
+              endValue = _getComputedProperty(target, endValue.substring(4, endValue.indexOf(")")));
+              if (endValue.substring(0, 5) === "calc(") {
+                var origPerspective = target.style.perspective;
+                target.style.perspective = endValue;
+                endValue = _getComputedProperty(target, "perspective");
+                origPerspective ? target.style.perspective = origPerspective : _removeProperty(target, "perspective");
+              }
+              endNum = parseFloat(endValue);
+            }
+            if (!transformPropTween) {
+              cache = target._gsap;
+              cache.renderTransform && !vars.parseTransform || _parseTransform(target, vars.parseTransform);
+              smooth = vars.smoothOrigin !== false && cache.smooth;
+              transformPropTween = this._pt = new PropTween(this._pt, style, _transformProp, 0, 1, cache.renderTransform, cache, 0, -1);
+              transformPropTween.dep = 1;
+            }
+            if (p === "scale") {
+              this._pt = new PropTween(this._pt, cache, "scaleY", cache.scaleY, (relative ? _parseRelative(cache.scaleY, relative + endNum) : endNum) - cache.scaleY || 0, _renderCSSProp);
+              this._pt.u = 0;
+              props.push("scaleY", p);
+              p += "X";
+            } else if (p === "transformOrigin") {
+              inlineProps.push(_transformOriginProp, 0, style[_transformOriginProp]);
+              endValue = _convertKeywordsToPercentages(endValue);
+              if (cache.svg) {
+                _applySVGOrigin(target, endValue, 0, smooth, 0, this);
+              } else {
+                endUnit = parseFloat(endValue.split(" ")[2]) || 0;
+                endUnit !== cache.zOrigin && _addNonTweeningPT(this, cache, "zOrigin", cache.zOrigin, endUnit);
+                _addNonTweeningPT(this, style, p, _firstTwoOnly(startValue), _firstTwoOnly(endValue));
+              }
+              continue;
+            } else if (p === "svgOrigin") {
+              _applySVGOrigin(target, endValue, 1, smooth, 0, this);
+              continue;
+            } else if (p in _rotationalProperties) {
+              _addRotationalPropTween(this, cache, p, startNum, relative ? _parseRelative(startNum, relative + endValue) : endValue);
+              continue;
+            } else if (p === "smoothOrigin") {
+              _addNonTweeningPT(this, cache, "smooth", cache.smooth, endValue);
+              continue;
+            } else if (p === "force3D") {
+              cache[p] = endValue;
+              continue;
+            } else if (p === "transform") {
+              _addRawTransformPTs(this, endValue, target);
+              continue;
+            }
+          } else if (!(p in style)) {
+            p = _checkPropPrefix(p) || p;
+          }
+          if (isTransformRelated || (endNum || endNum === 0) && (startNum || startNum === 0) && !_complexExp.test(endValue) && p in style) {
+            startUnit = (startValue + "").substr((startNum + "").length);
+            endNum || (endNum = 0);
+            endUnit = getUnit(endValue) || (p in _config.units ? _config.units[p] : startUnit);
+            startUnit !== endUnit && (startNum = _convertToUnit(target, p, startValue, endUnit));
+            this._pt = new PropTween(this._pt, isTransformRelated ? cache : style, p, startNum, (relative ? _parseRelative(startNum, relative + endNum) : endNum) - startNum, !isTransformRelated && (endUnit === "px" || p === "zIndex") && vars.autoRound !== false ? _renderRoundedCSSProp : _renderCSSProp);
+            this._pt.u = endUnit || 0;
+            if (isTransformRelated && finalTransformValue !== endValue) {
+              this._pt.b = startValue;
+              this._pt.e = finalTransformValue;
+              this._pt.r = _renderCSSPropWithBeginningAndEnd;
+            } else if (startUnit !== endUnit && endUnit !== "%") {
+              this._pt.b = startValue;
+              this._pt.r = _renderCSSPropWithBeginning;
+            }
+          } else if (!(p in style)) {
+            if (p in target) {
+              this.add(target, p, startValue || target[p], relative ? relative + endValue : endValue, index, targets);
+            } else if (p !== "parseTransform") {
+              _missingPlugin(p, endValue);
+              continue;
+            }
+          } else {
+            _tweenComplexCSSString.call(this, target, p, startValue, relative ? relative + endValue : endValue);
+          }
+          isTransformRelated || (p in style ? inlineProps.push(p, 0, style[p]) : typeof target[p] === "function" ? inlineProps.push(p, 2, target[p]()) : inlineProps.push(p, 1, startValue || target[p]));
+          props.push(p);
+        }
+      }
+      hasPriority && _sortPropTweensByPriority(this);
+    },
+    render: function render2(ratio, data) {
+      if (data.tween._time || !_reverting2()) {
+        var pt = data._pt;
+        while (pt) {
+          pt.r(ratio, pt.d);
+          pt = pt._next;
+        }
+      } else {
+        data.styles.revert();
+      }
+    },
+    get: _get,
+    aliases: _propertyAliases,
+    getSetter: function getSetter(target, property, plugin) {
+      var p = _propertyAliases[property];
+      p && p.indexOf(",") < 0 && (property = p);
+      return property in _transformProps && property !== _transformOriginProp && (target._gsap.x || _get(target, "x")) ? plugin && _recentSetterPlugin === plugin ? property === "scale" ? _setterScale : _setterTransform : (_recentSetterPlugin = plugin || {}) && (property === "scale" ? _setterScaleWithRender : _setterTransformWithRender) : target.style && !_isUndefined(target.style[property]) ? _setterCSSStyle : ~property.indexOf("-") ? _setterCSSProp : _getSetter(target, property);
+    },
+    core: {
+      _removeProperty,
+      _getMatrix
+    }
+  };
+  gsap.utils.checkPrefix = _checkPropPrefix;
+  gsap.core.getStyleSaver = _getStyleSaver;
+  (function(positionAndScale, rotation, others, aliases) {
+    var all = _forEachName(positionAndScale + "," + rotation + "," + others, function(name) {
+      _transformProps[name] = 1;
+    });
+    _forEachName(rotation, function(name) {
+      _config.units[name] = "deg";
+      _rotationalProperties[name] = 1;
+    });
+    _propertyAliases[all[13]] = positionAndScale + "," + rotation;
+    _forEachName(aliases, function(name) {
+      var split = name.split(":");
+      _propertyAliases[split[1]] = all[split[0]];
+    });
+  })("x,y,z,scale,scaleX,scaleY,xPercent,yPercent", "rotation,rotationX,rotationY,skewX,skewY", "transform,transformOrigin,svgOrigin,force3D,smoothOrigin,transformPerspective", "0:translateX,1:translateY,2:translateZ,8:rotate,8:rotationZ,8:rotateZ,9:rotateX,10:rotateY");
+  _forEachName("x,y,z,top,right,bottom,left,width,height,fontSize,padding,margin,perspective", function(name) {
+    _config.units[name] = "px";
+  });
+  gsap.registerPlugin(CSSPlugin);
+
+  // node_modules/gsap/index.js
+  var gsapWithCSS = gsap.registerPlugin(CSSPlugin) || gsap;
+  var TweenMaxWithCSS = gsapWithCSS.core.Tween;
+
+  // node_modules/gsap/Observer.js
+  function _defineProperties(target, props) {
+    for (var i = 0; i < props.length; i++) {
+      var descriptor = props[i];
+      descriptor.enumerable = descriptor.enumerable || false;
+      descriptor.configurable = true;
+      if ("value" in descriptor) descriptor.writable = true;
+      Object.defineProperty(target, descriptor.key, descriptor);
+    }
+  }
+  function _createClass(Constructor, protoProps, staticProps) {
+    if (protoProps) _defineProperties(Constructor.prototype, protoProps);
+    if (staticProps) _defineProperties(Constructor, staticProps);
+    return Constructor;
+  }
+  var gsap2;
+  var _coreInitted2;
+  var _clamp3;
+  var _win3;
+  var _doc3;
+  var _docEl;
+  var _body;
+  var _isTouch;
+  var _pointerType;
+  var ScrollTrigger;
+  var _root;
+  var _normalizer;
+  var _eventTypes;
+  var _context2;
+  var _getGSAP = function _getGSAP2() {
+    return gsap2 || typeof window !== "undefined" && (gsap2 = window.gsap) && gsap2.registerPlugin && gsap2;
+  };
+  var _startup = 1;
+  var _observers = [];
+  var _scrollers = [];
+  var _proxies = [];
+  var _getTime = Date.now;
+  var _bridge = function _bridge2(name, value) {
+    return value;
+  };
+  var _integrate = function _integrate2() {
+    var core = ScrollTrigger.core, data = core.bridge || {}, scrollers = core._scrollers, proxies = core._proxies;
+    scrollers.push.apply(scrollers, _scrollers);
+    proxies.push.apply(proxies, _proxies);
+    _scrollers = scrollers;
+    _proxies = proxies;
+    _bridge = function _bridge3(name, value) {
+      return data[name](value);
+    };
+  };
+  var _getProxyProp = function _getProxyProp2(element, property) {
+    return ~_proxies.indexOf(element) && _proxies[_proxies.indexOf(element) + 1][property];
+  };
+  var _isViewport = function _isViewport2(el) {
+    return !!~_root.indexOf(el);
+  };
+  var _addListener = function _addListener2(element, type, func, passive, capture) {
+    return element.addEventListener(type, func, {
+      passive: passive !== false,
+      capture: !!capture
+    });
+  };
+  var _removeListener = function _removeListener2(element, type, func, capture) {
+    return element.removeEventListener(type, func, !!capture);
+  };
+  var _scrollLeft = "scrollLeft";
+  var _scrollTop = "scrollTop";
+  var _onScroll = function _onScroll2() {
+    return _normalizer && _normalizer.isPressed || _scrollers.cache++;
+  };
+  var _scrollCacheFunc = function _scrollCacheFunc2(f, doNotCache) {
+    var cachingFunc = function cachingFunc2(value) {
+      if (value || value === 0) {
+        _startup && _win3.history.scrollRestoration !== "manual" && (_win3.history.scrollRestoration = "manual");
+        var isNormalizing = _normalizer && _normalizer.isPressed;
+        value = cachingFunc2.v = Math.round(value) || (_normalizer && _normalizer.iOS ? 1 : 0);
+        f(value);
+        cachingFunc2.cacheID = _scrollers.cache;
+        isNormalizing && _bridge("ss", value);
+      } else if (doNotCache || _scrollers.cache !== cachingFunc2.cacheID || _bridge("ref")) {
+        cachingFunc2.cacheID = _scrollers.cache;
+        cachingFunc2.v = f();
+      }
+      return cachingFunc2.v + cachingFunc2.offset;
+    };
+    cachingFunc.offset = 0;
+    return f && cachingFunc;
+  };
+  var _horizontal = {
+    s: _scrollLeft,
+    p: "left",
+    p2: "Left",
+    os: "right",
+    os2: "Right",
+    d: "width",
+    d2: "Width",
+    a: "x",
+    sc: _scrollCacheFunc(function(value) {
+      return arguments.length ? _win3.scrollTo(value, _vertical.sc()) : _win3.pageXOffset || _doc3[_scrollLeft] || _docEl[_scrollLeft] || _body[_scrollLeft] || 0;
+    })
+  };
+  var _vertical = {
+    s: _scrollTop,
+    p: "top",
+    p2: "Top",
+    os: "bottom",
+    os2: "Bottom",
+    d: "height",
+    d2: "Height",
+    a: "y",
+    op: _horizontal,
+    sc: _scrollCacheFunc(function(value) {
+      return arguments.length ? _win3.scrollTo(_horizontal.sc(), value) : _win3.pageYOffset || _doc3[_scrollTop] || _docEl[_scrollTop] || _body[_scrollTop] || 0;
+    })
+  };
+  var _getTarget = function _getTarget2(t, self) {
+    return (self && self._ctx && self._ctx.selector || gsap2.utils.toArray)(t)[0] || (typeof t === "string" && gsap2.config().nullTargetWarn !== false ? console.warn("Element not found:", t) : null);
+  };
+  var _isWithin = function _isWithin2(element, list) {
+    var i = list.length;
+    while (i--) {
+      if (list[i] === element || list[i].contains(element)) {
+        return true;
+      }
+    }
+    return false;
+  };
+  var _getScrollFunc = function _getScrollFunc2(element, _ref) {
+    var s = _ref.s, sc = _ref.sc;
+    _isViewport(element) && (element = _doc3.scrollingElement || _docEl);
+    var i = _scrollers.indexOf(element), offset = sc === _vertical.sc ? 1 : 2;
+    !~i && (i = _scrollers.push(element) - 1);
+    _scrollers[i + offset] || _addListener(element, "scroll", _onScroll);
+    var prev = _scrollers[i + offset], func = prev || (_scrollers[i + offset] = _scrollCacheFunc(_getProxyProp(element, s), true) || (_isViewport(element) ? sc : _scrollCacheFunc(function(value) {
+      return arguments.length ? element[s] = value : element[s];
+    })));
+    func.target = element;
+    prev || (func.smooth = gsap2.getProperty(element, "scrollBehavior") === "smooth");
+    return func;
+  };
+  var _getVelocityProp = function _getVelocityProp2(value, minTimeRefresh, useDelta) {
+    var v1 = value, v2 = value, t1 = _getTime(), t2 = t1, min = minTimeRefresh || 50, dropToZeroTime = Math.max(500, min * 3), update = function update2(value2, force) {
+      var t = _getTime();
+      if (force || t - t1 > min) {
+        v2 = v1;
+        v1 = value2;
+        t2 = t1;
+        t1 = t;
+      } else if (useDelta) {
+        v1 += value2;
+      } else {
+        v1 = v2 + (value2 - v2) / (t - t2) * (t1 - t2);
+      }
+    }, reset = function reset2() {
+      v2 = v1 = useDelta ? 0 : v1;
+      t2 = t1 = 0;
+    }, getVelocity = function getVelocity2(latestValue) {
+      var tOld = t2, vOld = v2, t = _getTime();
+      (latestValue || latestValue === 0) && latestValue !== v1 && update(latestValue);
+      return t1 === t2 || t - t2 > dropToZeroTime ? 0 : (v1 + (useDelta ? vOld : -vOld)) / ((useDelta ? t : t1) - tOld) * 1e3;
+    };
+    return {
+      update,
+      reset,
+      getVelocity
+    };
+  };
+  var _getEvent = function _getEvent2(e, preventDefault) {
+    preventDefault && !e._gsapAllow && e.cancelable !== false && e.preventDefault();
+    return e.changedTouches ? e.changedTouches[0] : e;
+  };
+  var _getAbsoluteMax = function _getAbsoluteMax2(a) {
+    var max = Math.max.apply(Math, a), min = Math.min.apply(Math, a);
+    return Math.abs(max) >= Math.abs(min) ? max : min;
+  };
+  var _setScrollTrigger = function _setScrollTrigger2() {
+    ScrollTrigger = gsap2.core.globals().ScrollTrigger;
+    ScrollTrigger && ScrollTrigger.core && _integrate();
+  };
+  var _initCore3 = function _initCore4(core) {
+    gsap2 = core || _getGSAP();
+    if (!_coreInitted2 && gsap2 && typeof document !== "undefined" && document.body) {
+      _win3 = window;
+      _doc3 = document;
+      _docEl = _doc3.documentElement;
+      _body = _doc3.body;
+      _root = [_win3, _doc3, _docEl, _body];
+      _clamp3 = gsap2.utils.clamp;
+      _context2 = gsap2.core.context || function() {
+      };
+      _pointerType = "onpointerenter" in _body ? "pointer" : "mouse";
+      _isTouch = Observer.isTouch = _win3.matchMedia && _win3.matchMedia("(hover: none), (pointer: coarse)").matches ? 1 : "ontouchstart" in _win3 || navigator.maxTouchPoints > 0 || navigator.msMaxTouchPoints > 0 ? 2 : 0;
+      _eventTypes = Observer.eventTypes = ("ontouchstart" in _docEl ? "touchstart,touchmove,touchcancel,touchend" : !("onpointerdown" in _docEl) ? "mousedown,mousemove,mouseup,mouseup" : "pointerdown,pointermove,pointercancel,pointerup").split(",");
+      setTimeout(function() {
+        return _startup = 0;
+      }, 500);
+      _coreInitted2 = 1;
+    }
+    ScrollTrigger || _setScrollTrigger();
+    return _coreInitted2;
+  };
+  _horizontal.op = _vertical;
+  _scrollers.cache = 0;
+  var Observer = /* @__PURE__ */ (function() {
+    function Observer2(vars) {
+      this.init(vars);
+    }
+    var _proto = Observer2.prototype;
+    _proto.init = function init4(vars) {
+      _coreInitted2 || _initCore3(gsap2) || console.warn("Please gsap.registerPlugin(Observer)");
+      ScrollTrigger || _setScrollTrigger();
+      var tolerance = vars.tolerance, dragMinimum = vars.dragMinimum, type = vars.type, target = vars.target, lineHeight = vars.lineHeight, debounce2 = vars.debounce, preventDefault = vars.preventDefault, onStop = vars.onStop, onStopDelay = vars.onStopDelay, ignore = vars.ignore, wheelSpeed = vars.wheelSpeed, event = vars.event, onDragStart = vars.onDragStart, onDragEnd = vars.onDragEnd, onDrag = vars.onDrag, onPress = vars.onPress, onRelease = vars.onRelease, onRight = vars.onRight, onLeft = vars.onLeft, onUp = vars.onUp, onDown = vars.onDown, onChangeX = vars.onChangeX, onChangeY = vars.onChangeY, onChange = vars.onChange, onToggleX = vars.onToggleX, onToggleY = vars.onToggleY, onHover = vars.onHover, onHoverEnd = vars.onHoverEnd, onMove = vars.onMove, ignoreCheck = vars.ignoreCheck, isNormalizer = vars.isNormalizer, onGestureStart = vars.onGestureStart, onGestureEnd = vars.onGestureEnd, onWheel = vars.onWheel, onEnable = vars.onEnable, onDisable = vars.onDisable, onClick = vars.onClick, scrollSpeed = vars.scrollSpeed, capture = vars.capture, allowClicks = vars.allowClicks, lockAxis = vars.lockAxis, onLockAxis = vars.onLockAxis;
+      this.target = target = _getTarget(target) || _docEl;
+      this.vars = vars;
+      ignore && (ignore = gsap2.utils.toArray(ignore));
+      tolerance = tolerance || 1e-9;
+      dragMinimum = dragMinimum || 0;
+      wheelSpeed = wheelSpeed || 1;
+      scrollSpeed = scrollSpeed || 1;
+      type = type || "wheel,touch,pointer";
+      debounce2 = debounce2 !== false;
+      lineHeight || (lineHeight = parseFloat(_win3.getComputedStyle(_body).lineHeight) || 22);
+      var id, onStopDelayedCall, dragged, moved, wheeled, locked, axis, self = this, prevDeltaX = 0, prevDeltaY = 0, passive = vars.passive || !preventDefault && vars.passive !== false, scrollFuncX = _getScrollFunc(target, _horizontal), scrollFuncY = _getScrollFunc(target, _vertical), scrollX = scrollFuncX(), scrollY = scrollFuncY(), limitToTouch = ~type.indexOf("touch") && !~type.indexOf("pointer") && _eventTypes[0] === "pointerdown", isViewport = _isViewport(target), ownerDoc = target.ownerDocument || _doc3, deltaX = [0, 0, 0], deltaY = [0, 0, 0], onClickTime = 0, clickCapture = function clickCapture2() {
+        return onClickTime = _getTime();
+      }, _ignoreCheck = function _ignoreCheck2(e, isPointerOrTouch) {
+        return (self.event = e) && ignore && _isWithin(e.target, ignore) || isPointerOrTouch && limitToTouch && e.pointerType !== "touch" || ignoreCheck && ignoreCheck(e, isPointerOrTouch);
+      }, onStopFunc = function onStopFunc2() {
+        self._vx.reset();
+        self._vy.reset();
+        onStopDelayedCall.pause();
+        onStop && onStop(self);
+      }, update = function update2() {
+        var dx = self.deltaX = _getAbsoluteMax(deltaX), dy = self.deltaY = _getAbsoluteMax(deltaY), changedX = Math.abs(dx) >= tolerance, changedY = Math.abs(dy) >= tolerance;
+        onChange && (changedX || changedY) && onChange(self, dx, dy, deltaX, deltaY);
+        if (changedX) {
+          onRight && self.deltaX > 0 && onRight(self);
+          onLeft && self.deltaX < 0 && onLeft(self);
+          onChangeX && onChangeX(self);
+          onToggleX && self.deltaX < 0 !== prevDeltaX < 0 && onToggleX(self);
+          prevDeltaX = self.deltaX;
+          deltaX[0] = deltaX[1] = deltaX[2] = 0;
+        }
+        if (changedY) {
+          onDown && self.deltaY > 0 && onDown(self);
+          onUp && self.deltaY < 0 && onUp(self);
+          onChangeY && onChangeY(self);
+          onToggleY && self.deltaY < 0 !== prevDeltaY < 0 && onToggleY(self);
+          prevDeltaY = self.deltaY;
+          deltaY[0] = deltaY[1] = deltaY[2] = 0;
+        }
+        if (moved || dragged) {
+          onMove && onMove(self);
+          if (dragged) {
+            onDragStart && dragged === 1 && onDragStart(self);
+            onDrag && onDrag(self);
+            dragged = 0;
+          }
+          moved = false;
+        }
+        locked && !(locked = false) && onLockAxis && onLockAxis(self);
+        if (wheeled) {
+          onWheel(self);
+          wheeled = false;
+        }
+        id = 0;
+      }, onDelta = function onDelta2(x, y, index) {
+        deltaX[index] += x;
+        deltaY[index] += y;
+        self._vx.update(x);
+        self._vy.update(y);
+        debounce2 ? id || (id = requestAnimationFrame(update)) : update();
+      }, onTouchOrPointerDelta = function onTouchOrPointerDelta2(x, y) {
+        if (lockAxis && !axis) {
+          self.axis = axis = Math.abs(x) > Math.abs(y) ? "x" : "y";
+          locked = true;
+        }
+        if (axis !== "y") {
+          deltaX[2] += x;
+          self._vx.update(x, true);
+        }
+        if (axis !== "x") {
+          deltaY[2] += y;
+          self._vy.update(y, true);
+        }
+        debounce2 ? id || (id = requestAnimationFrame(update)) : update();
+      }, _onDrag = function _onDrag2(e) {
+        if (_ignoreCheck(e, 1)) {
+          return;
+        }
+        e = _getEvent(e, preventDefault);
+        var x = e.clientX, y = e.clientY, dx = x - self.x, dy = y - self.y, isDragging = self.isDragging;
+        self.x = x;
+        self.y = y;
+        if (isDragging || (dx || dy) && (Math.abs(self.startX - x) >= dragMinimum || Math.abs(self.startY - y) >= dragMinimum)) {
+          dragged || (dragged = isDragging ? 2 : 1);
+          isDragging || (self.isDragging = true);
+          onTouchOrPointerDelta(dx, dy);
+        }
+      }, _onPress = self.onPress = function(e) {
+        if (_ignoreCheck(e, 1) || e && e.button) {
+          return;
+        }
+        self.axis = axis = null;
+        onStopDelayedCall.pause();
+        self.isPressed = true;
+        e = _getEvent(e);
+        prevDeltaX = prevDeltaY = 0;
+        self.startX = self.x = e.clientX;
+        self.startY = self.y = e.clientY;
+        self._vx.reset();
+        self._vy.reset();
+        _addListener(isNormalizer ? target : ownerDoc, _eventTypes[1], _onDrag, passive, true);
+        self.deltaX = self.deltaY = 0;
+        onPress && onPress(self);
+      }, _onRelease = self.onRelease = function(e) {
+        if (_ignoreCheck(e, 1)) {
+          return;
+        }
+        _removeListener(isNormalizer ? target : ownerDoc, _eventTypes[1], _onDrag, true);
+        var isTrackingDrag = !isNaN(self.y - self.startY), wasDragging = self.isDragging, isDragNotClick = wasDragging && (Math.abs(self.x - self.startX) > 3 || Math.abs(self.y - self.startY) > 3), eventData = _getEvent(e);
+        if (!isDragNotClick && isTrackingDrag) {
+          self._vx.reset();
+          self._vy.reset();
+          if (preventDefault && allowClicks) {
+            gsap2.delayedCall(0.08, function() {
+              if (_getTime() - onClickTime > 300 && !e.defaultPrevented) {
+                if (e.target.click) {
+                  e.target.click();
+                } else if (ownerDoc.createEvent) {
+                  var syntheticEvent = ownerDoc.createEvent("MouseEvents");
+                  syntheticEvent.initMouseEvent("click", true, true, _win3, 1, eventData.screenX, eventData.screenY, eventData.clientX, eventData.clientY, false, false, false, false, 0, null);
+                  e.target.dispatchEvent(syntheticEvent);
+                }
+              }
+            });
+          }
+        }
+        self.isDragging = self.isGesturing = self.isPressed = false;
+        onStop && wasDragging && !isNormalizer && onStopDelayedCall.restart(true);
+        dragged && update();
+        onDragEnd && wasDragging && onDragEnd(self);
+        onRelease && onRelease(self, isDragNotClick);
+      }, _onGestureStart = function _onGestureStart2(e) {
+        return e.touches && e.touches.length > 1 && (self.isGesturing = true) && onGestureStart(e, self.isDragging);
+      }, _onGestureEnd = function _onGestureEnd2() {
+        return (self.isGesturing = false) || onGestureEnd(self);
+      }, onScroll = function onScroll2(e) {
+        if (_ignoreCheck(e)) {
+          return;
+        }
+        var x = scrollFuncX(), y = scrollFuncY();
+        onDelta((x - scrollX) * scrollSpeed, (y - scrollY) * scrollSpeed, 1);
+        scrollX = x;
+        scrollY = y;
+        onStop && onStopDelayedCall.restart(true);
+      }, _onWheel = function _onWheel2(e) {
+        if (_ignoreCheck(e)) {
+          return;
+        }
+        e = _getEvent(e, preventDefault);
+        onWheel && (wheeled = true);
+        var multiplier = (e.deltaMode === 1 ? lineHeight : e.deltaMode === 2 ? _win3.innerHeight : 1) * wheelSpeed;
+        onDelta(e.deltaX * multiplier, e.deltaY * multiplier, 0);
+        onStop && !isNormalizer && onStopDelayedCall.restart(true);
+      }, _onMove = function _onMove2(e) {
+        if (_ignoreCheck(e)) {
+          return;
+        }
+        var x = e.clientX, y = e.clientY, dx = x - self.x, dy = y - self.y;
+        self.x = x;
+        self.y = y;
+        moved = true;
+        onStop && onStopDelayedCall.restart(true);
+        (dx || dy) && onTouchOrPointerDelta(dx, dy);
+      }, _onHover = function _onHover2(e) {
+        self.event = e;
+        onHover(self);
+      }, _onHoverEnd = function _onHoverEnd2(e) {
+        self.event = e;
+        onHoverEnd(self);
+      }, _onClick = function _onClick2(e) {
+        return _ignoreCheck(e) || _getEvent(e, preventDefault) && onClick(self);
+      };
+      onStopDelayedCall = self._dc = gsap2.delayedCall(onStopDelay || 0.25, onStopFunc).pause();
+      self.deltaX = self.deltaY = 0;
+      self._vx = _getVelocityProp(0, 50, true);
+      self._vy = _getVelocityProp(0, 50, true);
+      self.scrollX = scrollFuncX;
+      self.scrollY = scrollFuncY;
+      self.isDragging = self.isGesturing = self.isPressed = false;
+      _context2(this);
+      self.enable = function(e) {
+        if (!self.isEnabled) {
+          _addListener(isViewport ? ownerDoc : target, "scroll", _onScroll);
+          type.indexOf("scroll") >= 0 && _addListener(isViewport ? ownerDoc : target, "scroll", onScroll, passive, capture);
+          type.indexOf("wheel") >= 0 && _addListener(target, "wheel", _onWheel, passive, capture);
+          if (type.indexOf("touch") >= 0 && _isTouch || type.indexOf("pointer") >= 0) {
+            _addListener(target, _eventTypes[0], _onPress, passive, capture);
+            _addListener(ownerDoc, _eventTypes[2], _onRelease);
+            _addListener(ownerDoc, _eventTypes[3], _onRelease);
+            allowClicks && _addListener(target, "click", clickCapture, true, true);
+            onClick && _addListener(target, "click", _onClick);
+            onGestureStart && _addListener(ownerDoc, "gesturestart", _onGestureStart);
+            onGestureEnd && _addListener(ownerDoc, "gestureend", _onGestureEnd);
+            onHover && _addListener(target, _pointerType + "enter", _onHover);
+            onHoverEnd && _addListener(target, _pointerType + "leave", _onHoverEnd);
+            onMove && _addListener(target, _pointerType + "move", _onMove);
+          }
+          self.isEnabled = true;
+          self.isDragging = self.isGesturing = self.isPressed = moved = dragged = false;
+          self._vx.reset();
+          self._vy.reset();
+          scrollX = scrollFuncX();
+          scrollY = scrollFuncY();
+          e && e.type && _onPress(e);
+          onEnable && onEnable(self);
+        }
+        return self;
+      };
+      self.disable = function() {
+        if (self.isEnabled) {
+          _observers.filter(function(o) {
+            return o !== self && _isViewport(o.target);
+          }).length || _removeListener(isViewport ? ownerDoc : target, "scroll", _onScroll);
+          if (self.isPressed) {
+            self._vx.reset();
+            self._vy.reset();
+            _removeListener(isNormalizer ? target : ownerDoc, _eventTypes[1], _onDrag, true);
+          }
+          _removeListener(isViewport ? ownerDoc : target, "scroll", onScroll, capture);
+          _removeListener(target, "wheel", _onWheel, capture);
+          _removeListener(target, _eventTypes[0], _onPress, capture);
+          _removeListener(ownerDoc, _eventTypes[2], _onRelease);
+          _removeListener(ownerDoc, _eventTypes[3], _onRelease);
+          _removeListener(target, "click", clickCapture, true);
+          _removeListener(target, "click", _onClick);
+          _removeListener(ownerDoc, "gesturestart", _onGestureStart);
+          _removeListener(ownerDoc, "gestureend", _onGestureEnd);
+          _removeListener(target, _pointerType + "enter", _onHover);
+          _removeListener(target, _pointerType + "leave", _onHoverEnd);
+          _removeListener(target, _pointerType + "move", _onMove);
+          self.isEnabled = self.isPressed = self.isDragging = false;
+          onDisable && onDisable(self);
+        }
+      };
+      self.kill = self.revert = function() {
+        self.disable();
+        var i = _observers.indexOf(self);
+        i >= 0 && _observers.splice(i, 1);
+        _normalizer === self && (_normalizer = 0);
+      };
+      _observers.push(self);
+      isNormalizer && _isViewport(target) && (_normalizer = self);
+      self.enable(event);
+    };
+    _createClass(Observer2, [{
+      key: "velocityX",
+      get: function get() {
+        return this._vx.getVelocity();
+      }
+    }, {
+      key: "velocityY",
+      get: function get() {
+        return this._vy.getVelocity();
+      }
+    }]);
+    return Observer2;
+  })();
+  Observer.version = "3.15.1";
+  Observer.create = function(vars) {
+    return new Observer(vars);
+  };
+  Observer.register = _initCore3;
+  Observer.getAll = function() {
+    return _observers.slice();
+  };
+  Observer.getById = function(id) {
+    return _observers.filter(function(o) {
+      return o.vars.id === id;
+    })[0];
+  };
+  _getGSAP() && gsap2.registerPlugin(Observer);
+
+  // node_modules/gsap/ScrollTrigger.js
+  var gsap3;
+  var _coreInitted3;
+  var _win4;
+  var _doc4;
+  var _docEl2;
+  var _body2;
+  var _root2;
+  var _resizeDelay;
+  var _toArray;
+  var _clamp4;
+  var _time2;
+  var _syncInterval;
+  var _refreshing;
+  var _pointerIsDown;
+  var _transformProp2;
+  var _i;
+  var _prevWidth;
+  var _prevHeight;
+  var _autoRefresh;
+  var _sort;
+  var _suppressOverwrites2;
+  var _ignoreResize;
+  var _normalizer2;
+  var _ignoreMobileResize;
+  var _baseScreenHeight;
+  var _baseScreenWidth;
+  var _fixIOSBug;
+  var _context3;
+  var _scrollRestoration;
+  var _div100vh;
+  var _100vh;
+  var _isReverted;
+  var _clampingMax;
+  var _limitCallbacks;
+  var _startup2 = 1;
+  var _getTime2 = Date.now;
+  var _time1 = _getTime2();
+  var _lastScrollTime = 0;
+  var _enabled = 0;
+  var _parseClamp = function _parseClamp2(value, type, self) {
+    var clamp4 = _isString3(value) && (value.substr(0, 6) === "clamp(" || value.indexOf("max") > -1);
+    self["_" + type + "Clamp"] = clamp4;
+    return clamp4 ? value.substr(6, value.length - 7) : value;
+  };
+  var _keepClamp = function _keepClamp2(value, clamp4) {
+    return clamp4 && (!_isString3(value) || value.substr(0, 6) !== "clamp(") ? "clamp(" + value + ")" : value;
+  };
+  var _rafBugFix = function _rafBugFix2() {
+    return _enabled && requestAnimationFrame(_rafBugFix2);
+  };
+  var _pointerDownHandler = function _pointerDownHandler2() {
+    return _pointerIsDown = 1;
+  };
+  var _pointerUpHandler = function _pointerUpHandler2() {
+    return _pointerIsDown = 0;
+  };
+  var _passThrough3 = function _passThrough4(v) {
+    return v;
+  };
+  var _round3 = function _round4(value) {
+    return Math.round(value * 1e5) / 1e5 || 0;
+  };
+  var _windowExists5 = function _windowExists6() {
+    return typeof window !== "undefined";
+  };
+  var _getGSAP3 = function _getGSAP4() {
+    return gsap3 || _windowExists5() && (gsap3 = window.gsap) && gsap3.registerPlugin && gsap3;
+  };
+  var _isViewport3 = function _isViewport4(e) {
+    return !!~_root2.indexOf(e);
+  };
+  var _getViewportDimension = function _getViewportDimension2(dimensionProperty) {
+    return (dimensionProperty === "Height" ? _100vh : _win4["inner" + dimensionProperty]) || _docEl2["client" + dimensionProperty] || _body2["client" + dimensionProperty];
+  };
+  var _getBoundsFunc = function _getBoundsFunc2(element) {
+    return _getProxyProp(element, "getBoundingClientRect") || (_isViewport3(element) ? function() {
+      _winOffsets.width = _win4.innerWidth;
+      _winOffsets.height = _100vh;
+      return _winOffsets;
+    } : function() {
+      return _getBounds(element);
+    });
+  };
+  var _getSizeFunc = function _getSizeFunc2(scroller, isViewport, _ref) {
+    var d = _ref.d, d2 = _ref.d2, a = _ref.a;
+    return (a = _getProxyProp(scroller, "getBoundingClientRect")) ? function() {
+      return a()[d];
+    } : function() {
+      return (isViewport ? _getViewportDimension(d2) : scroller["client" + d2]) || 0;
+    };
+  };
+  var _getOffsetsFunc = function _getOffsetsFunc2(element, isViewport) {
+    return !isViewport || ~_proxies.indexOf(element) ? _getBoundsFunc(element) : function() {
+      return _winOffsets;
+    };
+  };
+  var _maxScroll = function _maxScroll2(element, _ref2) {
+    var s = _ref2.s, d2 = _ref2.d2, d = _ref2.d, a = _ref2.a;
+    return Math.max(0, (s = "scroll" + d2) && (a = _getProxyProp(element, s)) ? a() - _getBoundsFunc(element)()[d] : _isViewport3(element) ? (_docEl2[s] || _body2[s]) - _getViewportDimension(d2) : element[s] - element["offset" + d2]);
+  };
+  var _iterateAutoRefresh = function _iterateAutoRefresh2(func, events) {
+    for (var i = 0; i < _autoRefresh.length; i += 3) {
+      (!events || ~events.indexOf(_autoRefresh[i + 1])) && func(_autoRefresh[i], _autoRefresh[i + 1], _autoRefresh[i + 2]);
+    }
+  };
+  var _isString3 = function _isString4(value) {
+    return typeof value === "string";
+  };
+  var _isFunction3 = function _isFunction4(value) {
+    return typeof value === "function";
+  };
+  var _isNumber3 = function _isNumber4(value) {
+    return typeof value === "number";
+  };
+  var _isObject3 = function _isObject4(value) {
+    return typeof value === "object";
+  };
+  var _endAnimation = function _endAnimation2(animation, reversed, pause) {
+    return animation && animation.progress(reversed ? 0 : 1) && pause && animation.pause();
+  };
+  var _callback3 = function _callback4(self, func, extraParam) {
+    if (self.enabled) {
+      var result = self._ctx ? self._ctx.add(function() {
+        return func(self, extraParam);
+      }) : func(self, extraParam);
+      result && result.totalTime && (self.callbackAnimation = result);
+    }
+  };
+  var _abs = Math.abs;
+  var _left = "left";
+  var _top = "top";
+  var _right = "right";
+  var _bottom = "bottom";
+  var _width = "width";
+  var _height = "height";
+  var _Right = "Right";
+  var _Left = "Left";
+  var _Top = "Top";
+  var _Bottom = "Bottom";
+  var _padding = "padding";
+  var _margin = "margin";
+  var _Width = "Width";
+  var _Height = "Height";
+  var _px = "px";
+  var _getComputedStyle = function _getComputedStyle2(element) {
+    return _win4.getComputedStyle(element.nodeType === Node.DOCUMENT_NODE ? element.scrollingElement : element);
+  };
+  var _makePositionable = function _makePositionable2(element) {
+    var position = _getComputedStyle(element).position;
+    element.style.position = position === "absolute" || position === "fixed" ? position : "relative";
+  };
+  var _setDefaults3 = function _setDefaults4(obj, defaults2) {
+    for (var p in defaults2) {
+      p in obj || (obj[p] = defaults2[p]);
+    }
+    return obj;
+  };
+  var _getBounds = function _getBounds2(element, withoutTransforms) {
+    var tween = withoutTransforms && _getComputedStyle(element)[_transformProp2] !== "matrix(1, 0, 0, 1, 0, 0)" && gsap3.to(element, {
+      x: 0,
+      y: 0,
+      xPercent: 0,
+      yPercent: 0,
+      rotation: 0,
+      rotationX: 0,
+      rotationY: 0,
+      scale: 1,
+      skewX: 0,
+      skewY: 0
+    }).progress(1), bounds = element.getBoundingClientRect ? element.getBoundingClientRect() : element.scrollingElement.getBoundingClientRect();
+    tween && tween.progress(0).kill();
+    return bounds;
+  };
+  var _getSize = function _getSize2(element, _ref3) {
+    var d2 = _ref3.d2;
+    return element["offset" + d2] || element["client" + d2] || 0;
+  };
+  var _getLabelRatioArray = function _getLabelRatioArray2(timeline2) {
+    var a = [], labels = timeline2.labels, duration = timeline2.duration(), p;
+    for (p in labels) {
+      a.push(labels[p] / duration);
+    }
+    return a;
+  };
+  var _getClosestLabel = function _getClosestLabel2(animation) {
+    return function(value) {
+      return gsap3.utils.snap(_getLabelRatioArray(animation), value);
+    };
+  };
+  var _snapDirectional = function _snapDirectional2(snapIncrementOrArray) {
+    var snap3 = gsap3.utils.snap(snapIncrementOrArray), a = Array.isArray(snapIncrementOrArray) && snapIncrementOrArray.slice(0).sort(function(a2, b) {
+      return a2 - b;
+    });
+    return a ? function(value, direction, threshold) {
+      if (threshold === void 0) {
+        threshold = 1e-3;
+      }
+      var i;
+      if (!direction) {
+        return snap3(value);
+      }
+      if (direction > 0) {
+        value -= threshold;
+        for (i = 0; i < a.length; i++) {
+          if (a[i] >= value) {
+            return a[i];
+          }
+        }
+        return a[i - 1];
+      } else {
+        i = a.length;
+        value += threshold;
+        while (i--) {
+          if (a[i] <= value) {
+            return a[i];
+          }
+        }
+      }
+      return a[0];
+    } : function(value, direction, threshold) {
+      if (threshold === void 0) {
+        threshold = 1e-3;
+      }
+      var snapped = snap3(value);
+      return !direction || Math.abs(snapped - value) < threshold || snapped - value < 0 === direction < 0 ? snapped : snap3(direction < 0 ? value - snapIncrementOrArray : value + snapIncrementOrArray);
+    };
+  };
+  var _getLabelAtDirection = function _getLabelAtDirection2(timeline2) {
+    return function(value, st) {
+      return _snapDirectional(_getLabelRatioArray(timeline2))(value, st.direction);
+    };
+  };
+  var _multiListener = function _multiListener2(func, element, types, callback) {
+    return types.split(",").forEach(function(type) {
+      return func(element, type, callback);
+    });
+  };
+  var _addListener3 = function _addListener4(element, type, func, nonPassive, capture) {
+    return element.addEventListener(type, func, {
+      passive: !nonPassive,
+      capture: !!capture
+    });
+  };
+  var _removeListener3 = function _removeListener4(element, type, func, capture) {
+    return element.removeEventListener(type, func, !!capture);
+  };
+  var _wheelListener = function _wheelListener2(func, el, scrollFunc) {
+    scrollFunc = scrollFunc && scrollFunc.wheelHandler;
+    if (scrollFunc) {
+      func(el, "wheel", scrollFunc);
+      func(el, "touchmove", scrollFunc);
+    }
+  };
+  var _markerDefaults = {
+    startColor: "green",
+    endColor: "red",
+    indent: 0,
+    fontSize: "16px",
+    fontWeight: "normal"
+  };
+  var _defaults2 = {
+    toggleActions: "play",
+    anticipatePin: 0
+  };
+  var _keywords = {
+    top: 0,
+    left: 0,
+    center: 0.5,
+    bottom: 1,
+    right: 1
+  };
+  var _offsetToPx = function _offsetToPx2(value, size) {
+    if (_isString3(value)) {
+      var eqIndex = value.indexOf("="), relative = ~eqIndex ? +(value.charAt(eqIndex - 1) + 1) * parseFloat(value.substr(eqIndex + 1)) : 0;
+      if (~eqIndex) {
+        value.indexOf("%") > eqIndex && (relative *= size / 100);
+        value = value.substr(0, eqIndex - 1);
+      }
+      value = relative + (value in _keywords ? _keywords[value] * size : ~value.indexOf("%") ? parseFloat(value) * size / 100 : parseFloat(value) || 0);
+    }
+    return value;
+  };
+  var _createMarker = function _createMarker2(type, name, container, direction, _ref4, offset, matchWidthEl, containerAnimation) {
+    var startColor = _ref4.startColor, endColor = _ref4.endColor, fontSize = _ref4.fontSize, indent = _ref4.indent, fontWeight = _ref4.fontWeight;
+    var e = _doc4.createElement("div"), useFixedPosition = _isViewport3(container) || _getProxyProp(container, "pinType") === "fixed", isScroller = type.indexOf("scroller") !== -1, parent = useFixedPosition ? _body2 : container.tagName === "IFRAME" ? container.contentDocument.body : container, isStart = type.indexOf("start") !== -1, color = isStart ? startColor : endColor, css = "border-color:" + color + ";font-size:" + fontSize + ";color:" + color + ";font-weight:" + fontWeight + ";pointer-events:none;white-space:nowrap;font-family:sans-serif,Arial;z-index:1000;padding:4px 8px;border-width:0;border-style:solid;";
+    css += "position:" + ((isScroller || containerAnimation) && useFixedPosition ? "fixed;" : "absolute;");
+    (isScroller || containerAnimation || !useFixedPosition) && (css += (direction === _vertical ? _right : _bottom) + ":" + (offset + parseFloat(indent)) + "px;");
+    matchWidthEl && (css += "box-sizing:border-box;text-align:left;width:" + matchWidthEl.offsetWidth + "px;");
+    e._isStart = isStart;
+    e.setAttribute("class", "gsap-marker-" + type + (name ? " marker-" + name : ""));
+    e.style.cssText = css;
+    e.innerText = name || name === 0 ? type + "-" + name : type;
+    parent.children[0] ? parent.insertBefore(e, parent.children[0]) : parent.appendChild(e);
+    e._offset = e["offset" + direction.op.d2];
+    _positionMarker(e, 0, direction, isStart);
+    return e;
+  };
+  var _positionMarker = function _positionMarker2(marker, start, direction, flipped) {
+    var vars = {
+      display: "block"
+    }, side = direction[flipped ? "os2" : "p2"], oppositeSide = direction[flipped ? "p2" : "os2"];
+    marker._isFlipped = flipped;
+    vars[direction.a + "Percent"] = flipped ? -100 : 0;
+    vars[direction.a] = flipped ? "1px" : 0;
+    vars["border" + side + _Width] = 1;
+    vars["border" + oppositeSide + _Width] = 0;
+    vars[direction.p] = start + "px";
+    gsap3.set(marker, vars);
+  };
+  var _triggers = [];
+  var _ids = {};
+  var _rafID;
+  var _sync = function _sync2() {
+    return _getTime2() - _lastScrollTime > 34 && (_rafID || (_rafID = requestAnimationFrame(_updateAll)));
+  };
+  var _onScroll3 = function _onScroll4() {
+    if (!_normalizer2 || !_normalizer2.isPressed || _normalizer2.startX > _body2.clientWidth) {
+      _scrollers.cache++;
+      if (_normalizer2) {
+        _rafID || (_rafID = requestAnimationFrame(_updateAll));
+      } else {
+        _updateAll();
+      }
+      _lastScrollTime || _dispatch3("scrollStart");
+      _lastScrollTime = _getTime2();
+    }
+  };
+  var _setBaseDimensions = function _setBaseDimensions2() {
+    _baseScreenWidth = _win4.innerWidth;
+    _baseScreenHeight = _win4.innerHeight;
+  };
+  var _onResize = function _onResize2(force) {
+    _scrollers.cache++;
+    (force === true || !_refreshing && !_ignoreResize && !_doc4.fullscreenElement && !_doc4.webkitFullscreenElement && (!_ignoreMobileResize || _baseScreenWidth !== _win4.innerWidth || Math.abs(_win4.innerHeight - _baseScreenHeight) > _win4.innerHeight * 0.25)) && _resizeDelay.restart(true);
+  };
+  var _listeners2 = {};
+  var _emptyArray2 = [];
+  var _softRefresh = function _softRefresh2() {
+    return _removeListener3(ScrollTrigger2, "scrollEnd", _softRefresh2) || _refreshAll(true);
+  };
+  var _dispatch3 = function _dispatch4(type) {
+    return _listeners2[type] && _listeners2[type].map(function(f) {
+      return f();
+    }) || _emptyArray2;
+  };
+  var _savedStyles = [];
+  var _revertRecorded = function _revertRecorded2(media) {
+    for (var i = 0; i < _savedStyles.length; i += 5) {
+      if (!media || _savedStyles[i + 4] && _savedStyles[i + 4].query === media) {
+        _savedStyles[i].style.cssText = _savedStyles[i + 1];
+        _savedStyles[i].getBBox && _savedStyles[i].setAttribute("transform", _savedStyles[i + 2] || "");
+        _savedStyles[i + 3].uncache = 1;
+      }
+    }
+  };
+  var _recordScrollPositions = function _recordScrollPositions2() {
+    _scrollers.cache++;
+    _scrollers.forEach(function(obj) {
+      return _isFunction3(obj) && (obj.rec = obj());
+    });
+  };
+  var _revertAll = function _revertAll2(kill, media) {
+    var trigger;
+    for (_i = 0; _i < _triggers.length; _i++) {
+      trigger = _triggers[_i];
+      if (trigger && (!media || trigger._ctx === media)) {
+        if (kill) {
+          trigger.kill(1);
+        } else {
+          trigger.revert(true, true);
+        }
+      }
+    }
+    _isReverted = true;
+    media && _revertRecorded(media);
+    media || _dispatch3("revert");
+  };
+  var _clearScrollMemory = function _clearScrollMemory2(scrollRestoration, force) {
+    _scrollers.cache++;
+    (force || !_refreshingAll) && _scrollers.forEach(function(obj) {
+      return _isFunction3(obj) && obj.cacheID++ && (obj.rec = 0);
+    });
+    if (_isString3(scrollRestoration)) {
+      _scrollRestoration = scrollRestoration;
+      _win4.history.scrollRestoration !== scrollRestoration && (_win4.history.scrollRestoration = scrollRestoration);
+    }
+  };
+  var _refreshingAll;
+  var _refreshID = 0;
+  var _queueRefreshID;
+  var _queueRefreshAll = function _queueRefreshAll2() {
+    if (_queueRefreshID !== _refreshID) {
+      var id = _queueRefreshID = _refreshID;
+      requestAnimationFrame(function() {
+        return id === _refreshID && _refreshAll(true);
+      });
+    }
+  };
+  var _refresh100vh = function _refresh100vh2() {
+    _body2.appendChild(_div100vh);
+    _100vh = !_normalizer2 && _div100vh.offsetHeight || _win4.innerHeight;
+    _body2.removeChild(_div100vh);
+  };
+  var _hideAllMarkers = function _hideAllMarkers2(hide) {
+    return _toArray(".gsap-marker-start, .gsap-marker-end, .gsap-marker-scroller-start, .gsap-marker-scroller-end").forEach(function(el) {
+      return el.style.display = hide ? "none" : "block";
+    });
+  };
+  var _refreshAll = function _refreshAll2(force, skipRevert) {
+    _docEl2 = _doc4.documentElement;
+    _body2 = _doc4.body;
+    _root2 = [_win4, _doc4, _docEl2, _body2];
+    if (_lastScrollTime && !force && !_isReverted) {
+      _addListener3(ScrollTrigger2, "scrollEnd", _softRefresh);
+      return;
+    }
+    _refresh100vh();
+    _refreshingAll = ScrollTrigger2.isRefreshing = true;
+    _isReverted || _recordScrollPositions();
+    var refreshInits = _dispatch3("refreshInit");
+    _sort && ScrollTrigger2.sort();
+    skipRevert || _revertAll();
+    _scrollers.forEach(function(obj) {
+      if (_isFunction3(obj)) {
+        obj.smooth && (obj.target.style.scrollBehavior = "auto");
+        obj(0);
+      }
+    });
+    _triggers.slice(0).forEach(function(t) {
+      return t.refresh();
+    });
+    _isReverted = false;
+    _triggers.forEach(function(t) {
+      if (t._subPinOffset && t.pin) {
+        var prop = t.vars.horizontal ? "offsetWidth" : "offsetHeight", original = t.pin[prop];
+        t.revert(true, 1);
+        t.adjustPinSpacing(t.pin[prop] - original);
+        t.refresh();
+      }
+    });
+    _clampingMax = 1;
+    _hideAllMarkers(true);
+    _triggers.forEach(function(t) {
+      var max = _maxScroll(t.scroller, t._dir), endClamp = t.vars.end === "max" || t._endClamp && t.end > max, startClamp = t._startClamp && t.start >= max;
+      (endClamp || startClamp) && t.setPositions(startClamp ? max - 1 : t.start, endClamp ? Math.max(startClamp ? max : t.start + 1, max) : t.end, true);
+    });
+    _hideAllMarkers(false);
+    _clampingMax = 0;
+    refreshInits.forEach(function(result) {
+      return result && result.render && result.render(-1);
+    });
+    _scrollers.forEach(function(obj) {
+      if (_isFunction3(obj)) {
+        obj.smooth && requestAnimationFrame(function() {
+          return obj.target.style.scrollBehavior = "smooth";
+        });
+        obj.rec && obj(obj.rec);
+      }
+    });
+    _clearScrollMemory(_scrollRestoration, 1);
+    _resizeDelay.pause();
+    _refreshID++;
+    _refreshingAll = 2;
+    _updateAll(2);
+    _triggers.forEach(function(t) {
+      return _isFunction3(t.vars.onRefresh) && t.vars.onRefresh(t);
+    });
+    _refreshingAll = ScrollTrigger2.isRefreshing = false;
+    _dispatch3("refresh");
+  };
+  var _lastScroll = 0;
+  var _direction = 1;
+  var _primary;
+  var _updateAll = function _updateAll2(force) {
+    if (force === 2 || !_refreshingAll && !_isReverted) {
+      ScrollTrigger2.isUpdating = true;
+      _primary && _primary.update(0);
+      var l = _triggers.length, time = _getTime2(), recordVelocity = time - _time1 >= 50, scroll = l && _triggers[0].scroll();
+      _direction = _lastScroll > scroll ? -1 : 1;
+      _refreshingAll || (_lastScroll = scroll);
+      if (recordVelocity) {
+        if (_lastScrollTime && !_pointerIsDown && time - _lastScrollTime > 200) {
+          _lastScrollTime = 0;
+          _dispatch3("scrollEnd");
+        }
+        _time2 = _time1;
+        _time1 = time;
+      }
+      if (_direction < 0) {
+        _i = l;
+        while (_i-- > 0) {
+          _triggers[_i] && _triggers[_i].update(0, recordVelocity);
+        }
+        _direction = 1;
+      } else {
+        for (_i = 0; _i < l; _i++) {
+          _triggers[_i] && _triggers[_i].update(0, recordVelocity);
+        }
+      }
+      ScrollTrigger2.isUpdating = false;
+    }
+    _rafID = 0;
+  };
+  var _propNamesToCopy = [_left, _top, _bottom, _right, _margin + _Bottom, _margin + _Right, _margin + _Top, _margin + _Left, "display", "flexShrink", "float", "zIndex", "gridColumnStart", "gridColumnEnd", "gridRowStart", "gridRowEnd", "gridArea", "justifySelf", "alignSelf", "placeSelf", "order"];
+  var _stateProps = _propNamesToCopy.concat([_width, _height, "boxSizing", "max" + _Width, "max" + _Height, "position", _margin, _padding, _padding + _Top, _padding + _Right, _padding + _Bottom, _padding + _Left]);
+  var _swapPinOut = function _swapPinOut2(pin, spacer, state) {
+    _setState(state);
+    var cache = pin._gsap;
+    if (cache.spacerIsNative) {
+      _setState(cache.spacerState);
+    } else if (pin._gsap.swappedIn) {
+      var parent = spacer.parentNode;
+      if (parent) {
+        parent.insertBefore(pin, spacer);
+        parent.removeChild(spacer);
+      }
+    }
+    pin._gsap.swappedIn = false;
+  };
+  var _swapPinIn = function _swapPinIn2(pin, spacer, cs, spacerState) {
+    if (!pin._gsap.swappedIn) {
+      var i = _propNamesToCopy.length, spacerStyle = spacer.style, pinStyle = pin.style, p;
+      while (i--) {
+        p = _propNamesToCopy[i];
+        spacerStyle[p] = cs[p];
+      }
+      spacerStyle.position = cs.position === "absolute" ? "absolute" : "relative";
+      cs.display === "inline" && (spacerStyle.display = "inline-block");
+      pinStyle[_bottom] = pinStyle[_right] = "auto";
+      spacerStyle.flexBasis = cs.flexBasis || "auto";
+      spacerStyle.overflow = "visible";
+      spacerStyle.boxSizing = "border-box";
+      spacerStyle[_width] = _getSize(pin, _horizontal) + _px;
+      spacerStyle[_height] = _getSize(pin, _vertical) + _px;
+      spacerStyle[_padding] = pinStyle[_margin] = pinStyle[_top] = pinStyle[_left] = "0";
+      _setState(spacerState);
+      pinStyle[_width] = pinStyle["max" + _Width] = cs[_width];
+      pinStyle[_height] = pinStyle["max" + _Height] = cs[_height];
+      pinStyle[_padding] = cs[_padding];
+      if (pin.parentNode !== spacer) {
+        pin.parentNode.insertBefore(spacer, pin);
+        spacer.appendChild(pin);
+      }
+      pin._gsap.swappedIn = true;
+    }
+  };
+  var _capsExp2 = /([A-Z])/g;
+  var _setState = function _setState2(state) {
+    if (state) {
+      var style = state.t.style, l = state.length, i = 0, p, value;
+      (state.t._gsap || gsap3.core.getCache(state.t)).uncache = 1;
+      for (; i < l; i += 2) {
+        value = state[i + 1];
+        p = state[i];
+        if (value) {
+          style[p] = value;
+        } else if (style[p]) {
+          style.removeProperty(p.replace(_capsExp2, "-$1").toLowerCase());
+        }
+      }
+    }
+  };
+  var _getState = function _getState2(element) {
+    var l = _stateProps.length, style = element.style, state = [], i = 0;
+    for (; i < l; i++) {
+      state.push(_stateProps[i], style[_stateProps[i]]);
+    }
+    state.t = element;
+    return state;
+  };
+  var _copyState = function _copyState2(state, override, omitOffsets) {
+    var result = [], l = state.length, i = omitOffsets ? 8 : 0, p;
+    for (; i < l; i += 2) {
+      p = state[i];
+      result.push(p, p in override ? override[p] : state[i + 1]);
+    }
+    result.t = state.t;
+    return result;
+  };
+  var _winOffsets = {
+    left: 0,
+    top: 0
+  };
+  var _parsePosition3 = function _parsePosition4(value, trigger, scrollerSize, direction, scroll, marker, markerScroller, self, scrollerBounds, borderWidth, useFixedPosition, scrollerMax, containerAnimation, clampZeroProp) {
+    _isFunction3(value) && (value = value(self));
+    if (_isString3(value) && value.substr(0, 3) === "max") {
+      value = scrollerMax + (value.charAt(4) === "=" ? _offsetToPx("0" + value.substr(3), scrollerSize) : 0);
+    }
+    var time = containerAnimation ? containerAnimation.time() : 0, p1, p2, element;
+    containerAnimation && containerAnimation.seek(0);
+    isNaN(value) || (value = +value);
+    if (!_isNumber3(value)) {
+      _isFunction3(trigger) && (trigger = trigger(self));
+      var offsets = (value || "0").split(" "), bounds, localOffset, globalOffset, display;
+      element = _getTarget(trigger, self) || _body2;
+      bounds = _getBounds(element) || {};
+      if ((!bounds || !bounds.left && !bounds.top) && _getComputedStyle(element).display === "none") {
+        display = element.style.display;
+        element.style.display = "block";
+        bounds = _getBounds(element);
+        display ? element.style.display = display : element.style.removeProperty("display");
+      }
+      localOffset = _offsetToPx(offsets[0], bounds[direction.d]);
+      globalOffset = _offsetToPx(offsets[1] || "0", scrollerSize);
+      value = bounds[direction.p] - scrollerBounds[direction.p] - borderWidth + localOffset + scroll - globalOffset;
+      markerScroller && _positionMarker(markerScroller, globalOffset, direction, scrollerSize - globalOffset < 20 || markerScroller._isStart && globalOffset > 20);
+      scrollerSize -= scrollerSize - globalOffset;
+    } else {
+      containerAnimation && (value = gsap3.utils.mapRange(containerAnimation.scrollTrigger.start, containerAnimation.scrollTrigger.end, 0, scrollerMax, value));
+      markerScroller && _positionMarker(markerScroller, scrollerSize, direction, true);
+    }
+    if (clampZeroProp) {
+      self[clampZeroProp] = value || -1e-3;
+      value < 0 && (value = 0);
+    }
+    if (marker) {
+      var position = value + scrollerSize, isStart = marker._isStart;
+      p1 = "scroll" + direction.d2;
+      _positionMarker(marker, position, direction, isStart && position > 20 || !isStart && (useFixedPosition ? Math.max(_body2[p1], _docEl2[p1]) : marker.parentNode[p1]) <= position + 1);
+      if (useFixedPosition) {
+        scrollerBounds = _getBounds(markerScroller);
+        useFixedPosition && (marker.style[direction.op.p] = scrollerBounds[direction.op.p] - direction.op.m - marker._offset + _px);
+      }
+    }
+    if (containerAnimation && element) {
+      p1 = _getBounds(element);
+      containerAnimation.seek(scrollerMax);
+      p2 = _getBounds(element);
+      containerAnimation._caScrollDist = p1[direction.p] - p2[direction.p];
+      value = value / containerAnimation._caScrollDist * scrollerMax;
+    }
+    containerAnimation && containerAnimation.seek(time);
+    return containerAnimation ? value : Math.round(value);
+  };
+  var _prefixExp = /(webkit|moz|length|cssText|inset)/i;
+  var _reparent = function _reparent2(element, parent, top, left) {
+    if (element.parentNode !== parent) {
+      var style = element.style, p, cs;
+      if (parent === _body2) {
+        element._stOrig = style.cssText;
+        cs = _getComputedStyle(element);
+        for (p in cs) {
+          if (!+p && !_prefixExp.test(p) && cs[p] && typeof style[p] === "string" && p !== "0") {
+            style[p] = cs[p];
+          }
+        }
+        style.top = top;
+        style.left = left;
+      } else {
+        style.cssText = element._stOrig;
+      }
+      gsap3.core.getCache(element).uncache = 1;
+      parent.appendChild(element);
+    }
+  };
+  var _interruptionTracker = function _interruptionTracker2(getValueFunc, initialValue, onInterrupt) {
+    var last1 = initialValue, last2 = last1;
+    return function(value) {
+      var current = Math.round(getValueFunc());
+      if (current !== last1 && current !== last2 && Math.abs(current - last1) > 3 && Math.abs(current - last2) > 3) {
+        value = current;
+        onInterrupt && onInterrupt();
+      }
+      last2 = last1;
+      last1 = Math.round(value);
+      return last1;
+    };
+  };
+  var _shiftMarker = function _shiftMarker2(marker, direction, value) {
+    var vars = {};
+    vars[direction.p] = "+=" + value;
+    gsap3.set(marker, vars);
+  };
+  var _getTweenCreator = function _getTweenCreator2(scroller, direction) {
+    var getScroll = _getScrollFunc(scroller, direction), prop = "_scroll" + direction.p2, getTween = function getTween2(scrollTo, vars, initialValue, change1, change2) {
+      var tween = getTween2.tween, onComplete = vars.onComplete, modifiers = {};
+      initialValue = initialValue || getScroll();
+      var checkForInterruption = _interruptionTracker(getScroll, initialValue, function() {
+        tween.kill();
+        getTween2.tween = 0;
+      });
+      change2 = change1 && change2 || 0;
+      change1 = change1 || scrollTo - initialValue;
+      tween && tween.kill();
+      vars[prop] = scrollTo;
+      vars.inherit = false;
+      vars.modifiers = modifiers;
+      modifiers[prop] = function() {
+        return checkForInterruption(initialValue + change1 * tween.ratio + change2 * tween.ratio * tween.ratio);
+      };
+      vars.onUpdate = function() {
+        _scrollers.cache++;
+        getTween2.tween && _updateAll();
+      };
+      vars.onComplete = function() {
+        getTween2.tween = 0;
+        onComplete && onComplete.call(tween);
+      };
+      tween = getTween2.tween = gsap3.to(scroller, vars);
+      return tween;
+    };
+    scroller[prop] = getScroll;
+    getScroll.wheelHandler = function() {
+      return getTween.tween && getTween.tween.kill() && (getTween.tween = 0);
+    };
+    _addListener3(scroller, "wheel", getScroll.wheelHandler);
+    ScrollTrigger2.isTouch && _addListener3(scroller, "touchmove", getScroll.wheelHandler);
+    return getTween;
+  };
+  var ScrollTrigger2 = /* @__PURE__ */ (function() {
+    function ScrollTrigger3(vars, animation) {
+      _coreInitted3 || ScrollTrigger3.register(gsap3) || console.warn("Please gsap.registerPlugin(ScrollTrigger)");
+      _context3(this);
+      this.init(vars, animation);
+    }
+    var _proto = ScrollTrigger3.prototype;
+    _proto.init = function init4(vars, animation) {
+      this.progress = this.start = 0;
+      this.vars && this.kill(true, true);
+      if (!_enabled) {
+        this.update = this.refresh = this.kill = _passThrough3;
+        return;
+      }
+      vars = _setDefaults3(_isString3(vars) || _isNumber3(vars) || vars.nodeType ? {
+        trigger: vars
+      } : vars, _defaults2);
+      var _vars = vars, onUpdate = _vars.onUpdate, toggleClass = _vars.toggleClass, id = _vars.id, onToggle = _vars.onToggle, onRefresh = _vars.onRefresh, scrub = _vars.scrub, trigger = _vars.trigger, pin = _vars.pin, pinSpacing = _vars.pinSpacing, invalidateOnRefresh = _vars.invalidateOnRefresh, anticipatePin = _vars.anticipatePin, onScrubComplete = _vars.onScrubComplete, onSnapComplete = _vars.onSnapComplete, once = _vars.once, snap3 = _vars.snap, pinReparent = _vars.pinReparent, pinSpacer = _vars.pinSpacer, containerAnimation = _vars.containerAnimation, fastScrollEnd = _vars.fastScrollEnd, preventOverlaps = _vars.preventOverlaps, direction = vars.horizontal || vars.containerAnimation && vars.horizontal !== false ? _horizontal : _vertical, isToggle = !scrub && scrub !== 0, scroller = _getTarget(vars.scroller || _win4), scrollerCache = gsap3.core.getCache(scroller), isViewport = _isViewport3(scroller), useFixedPosition = ("pinType" in vars ? vars.pinType : _getProxyProp(scroller, "pinType") || isViewport && "fixed") === "fixed", callbacks = [vars.onEnter, vars.onLeave, vars.onEnterBack, vars.onLeaveBack], toggleActions = isToggle && vars.toggleActions.split(" "), markers = "markers" in vars ? vars.markers : _defaults2.markers, borderWidth = isViewport ? 0 : parseFloat(_getComputedStyle(scroller)["border" + direction.p2 + _Width]) || 0, self = this, onRefreshInit = vars.onRefreshInit && function() {
+        return vars.onRefreshInit(self);
+      }, getScrollerSize = _getSizeFunc(scroller, isViewport, direction), getScrollerOffsets = _getOffsetsFunc(scroller, isViewport), lastSnap = 0, lastRefresh = 0, prevProgress = 0, scrollFunc = _getScrollFunc(scroller, direction), tweenTo, pinCache, snapFunc, scroll1, scroll2, start, end, markerStart, markerEnd, markerStartTrigger, markerEndTrigger, markerVars, executingOnRefresh, change, pinOriginalState, pinActiveState, pinState, spacer, offset, pinGetter, pinSetter, pinStart, pinChange, spacingStart, spacerState, markerStartSetter, pinMoves, markerEndSetter, cs, snap1, snap22, scrubTween, scrubSmooth, snapDurClamp, snapDelayedCall, prevScroll, prevAnimProgress, caMarkerSetter, customRevertReturn;
+      self._startClamp = self._endClamp = false;
+      self._dir = direction;
+      anticipatePin *= 45;
+      self.scroller = scroller;
+      self.scroll = containerAnimation ? containerAnimation.time.bind(containerAnimation) : scrollFunc;
+      scroll1 = scrollFunc();
+      _isReverted && scrollFunc.rec == null && (scrollFunc.rec = scroll1);
+      self.vars = vars;
+      animation = animation || vars.animation;
+      if ("refreshPriority" in vars) {
+        _sort = 1;
+        vars.refreshPriority === -9999 && (_primary = self);
+      }
+      scrollerCache.tweenScroll = scrollerCache.tweenScroll || {
+        top: _getTweenCreator(scroller, _vertical),
+        left: _getTweenCreator(scroller, _horizontal)
+      };
+      self.tweenTo = tweenTo = scrollerCache.tweenScroll[direction.p];
+      self.scrubDuration = function(value) {
+        scrubSmooth = _isNumber3(value) && value;
+        if (!scrubSmooth) {
+          scrubTween && scrubTween.progress(1).kill();
+          scrubTween = 0;
+        } else {
+          scrubTween ? scrubTween.duration(value) : scrubTween = gsap3.to(animation, {
+            ease: "expo",
+            totalProgress: "+=0",
+            inherit: false,
+            duration: scrubSmooth,
+            paused: true,
+            onComplete: function onComplete() {
+              return onScrubComplete && onScrubComplete(self);
+            }
+          });
+        }
+      };
+      if (animation) {
+        animation.vars.lazy = false;
+        animation._initted && !self.isReverted || animation.vars.immediateRender !== false && vars.immediateRender !== false && animation.duration() && animation.render(0, true, true);
+        self.animation = animation.pause();
+        animation.scrollTrigger = self;
+        self.scrubDuration(scrub);
+        snap1 = 0;
+        id || (id = animation.vars.id);
+      }
+      if (snap3) {
+        if (!_isObject3(snap3) || snap3.push) {
+          snap3 = {
+            snapTo: snap3
+          };
+        }
+        "scrollBehavior" in _body2.style && gsap3.set(isViewport ? [_body2, _docEl2] : scroller, {
+          scrollBehavior: "auto"
+        });
+        _scrollers.forEach(function(o) {
+          return _isFunction3(o) && o.target === (isViewport ? _doc4.scrollingElement || _docEl2 : scroller) && (o.smooth = false);
+        });
+        snapFunc = _isFunction3(snap3.snapTo) ? snap3.snapTo : snap3.snapTo === "labels" ? _getClosestLabel(animation) : snap3.snapTo === "labelsDirectional" ? _getLabelAtDirection(animation) : snap3.directional !== false ? function(value, st) {
+          return _snapDirectional(snap3.snapTo)(value, _getTime2() - lastRefresh < 500 ? 0 : st.direction);
+        } : gsap3.utils.snap(snap3.snapTo);
+        snapDurClamp = snap3.duration || {
+          min: 0.1,
+          max: 2
+        };
+        snapDurClamp = _isObject3(snapDurClamp) ? _clamp4(snapDurClamp.min, snapDurClamp.max) : _clamp4(snapDurClamp, snapDurClamp);
+        snapDelayedCall = gsap3.delayedCall(snap3.delay || scrubSmooth / 2 || 0.1, function() {
+          var scroll = scrollFunc(), refreshedRecently = _getTime2() - lastRefresh < 500, tween = tweenTo.tween;
+          if ((refreshedRecently || Math.abs(self.getVelocity()) < 10) && !tween && !_pointerIsDown && lastSnap !== scroll) {
+            var progress = (scroll - start) / change, totalProgress = animation && !isToggle ? animation.totalProgress() : progress, velocity = refreshedRecently ? 0 : (totalProgress - snap22) / (_getTime2() - _time2) * 1e3 || 0, change1 = gsap3.utils.clamp(-progress, 1 - progress, _abs(velocity / 2) * velocity / 0.185), naturalEnd = progress + (snap3.inertia === false ? 0 : change1), endValue, endScroll, _snap = snap3, onStart = _snap.onStart, _onInterrupt = _snap.onInterrupt, _onComplete = _snap.onComplete;
+            endValue = snapFunc(naturalEnd, self);
+            _isNumber3(endValue) || (endValue = naturalEnd);
+            endScroll = Math.max(0, Math.round(start + endValue * change));
+            if (scroll <= end && scroll >= start && endScroll !== scroll) {
+              if (tween && !tween._initted && tween.data <= _abs(endScroll - scroll)) {
+                return;
+              }
+              if (snap3.inertia === false) {
+                change1 = endValue - progress;
+              }
+              tweenTo(endScroll, {
+                duration: snapDurClamp(_abs(Math.max(_abs(naturalEnd - totalProgress), _abs(endValue - totalProgress)) * 0.185 / velocity / 0.05 || 0)),
+                ease: snap3.ease || "power3",
+                data: _abs(endScroll - scroll),
+                // record the distance so that if another snap tween occurs (conflict) we can prioritize the closest snap.
+                onInterrupt: function onInterrupt() {
+                  return snapDelayedCall.restart(true) && _onInterrupt && _callback3(self, _onInterrupt);
+                },
+                onComplete: function onComplete() {
+                  self.update();
+                  lastSnap = scrollFunc();
+                  if (animation && !isToggle) {
+                    scrubTween ? scrubTween.resetTo("totalProgress", endValue, animation._tTime / animation._tDur) : animation.progress(endValue);
+                  }
+                  snap1 = snap22 = animation && !isToggle ? animation.totalProgress() : self.progress;
+                  onSnapComplete && onSnapComplete(self);
+                  _onComplete && _callback3(self, _onComplete);
+                }
+              }, scroll, change1 * change, endScroll - scroll - change1 * change);
+              onStart && _callback3(self, onStart, tweenTo.tween);
+            }
+          } else if (self.isActive && lastSnap !== scroll) {
+            snapDelayedCall.restart(true);
+          }
+        }).pause();
+      }
+      id && (_ids[id] = self);
+      trigger = self.trigger = _getTarget(trigger || pin !== true && pin);
+      customRevertReturn = trigger && trigger._gsap && trigger._gsap.stRevert;
+      customRevertReturn && (customRevertReturn = customRevertReturn(self));
+      pin = pin === true ? trigger : _getTarget(pin);
+      _isString3(toggleClass) && (toggleClass = {
+        targets: trigger,
+        className: toggleClass
+      });
+      if (pin) {
+        pinSpacing === false || pinSpacing === _margin || (pinSpacing = !pinSpacing && pin.parentNode && pin.parentNode.style && _getComputedStyle(pin.parentNode).display === "flex" ? false : _padding);
+        self.pin = pin;
+        pinCache = gsap3.core.getCache(pin);
+        if (!pinCache.spacer) {
+          if (pinSpacer) {
+            pinSpacer = _getTarget(pinSpacer);
+            pinSpacer && !pinSpacer.nodeType && (pinSpacer = pinSpacer.current || pinSpacer.nativeElement);
+            pinCache.spacerIsNative = !!pinSpacer;
+            pinSpacer && (pinCache.spacerState = _getState(pinSpacer));
+          }
+          pinCache.spacer = spacer = pinSpacer || _doc4.createElement("div");
+          spacer.classList.add("pin-spacer");
+          id && spacer.classList.add("pin-spacer-" + id);
+          pinCache.pinState = pinOriginalState = _getState(pin);
+        } else {
+          pinOriginalState = pinCache.pinState;
+        }
+        vars.force3D !== false && gsap3.set(pin, {
+          force3D: true
+        });
+        self.spacer = spacer = pinCache.spacer;
+        cs = _getComputedStyle(pin);
+        spacingStart = cs[pinSpacing + direction.os2];
+        pinGetter = gsap3.getProperty(pin);
+        pinSetter = gsap3.quickSetter(pin, direction.a, _px);
+        _swapPinIn(pin, spacer, cs);
+        pinState = _getState(pin);
+      }
+      if (markers) {
+        markerVars = _isObject3(markers) ? _setDefaults3(markers, _markerDefaults) : _markerDefaults;
+        markerStartTrigger = _createMarker("scroller-start", id, scroller, direction, markerVars, 0);
+        markerEndTrigger = _createMarker("scroller-end", id, scroller, direction, markerVars, 0, markerStartTrigger);
+        offset = markerStartTrigger["offset" + direction.op.d2];
+        var content = _getTarget(_getProxyProp(scroller, "content") || scroller);
+        markerStart = this.markerStart = _createMarker("start", id, content, direction, markerVars, offset, 0, containerAnimation);
+        markerEnd = this.markerEnd = _createMarker("end", id, content, direction, markerVars, offset, 0, containerAnimation);
+        containerAnimation && (caMarkerSetter = gsap3.quickSetter([markerStart, markerEnd], direction.a, _px));
+        if (!useFixedPosition && !(_proxies.length && _getProxyProp(scroller, "fixedMarkers") === true)) {
+          _makePositionable(isViewport ? _body2 : scroller);
+          gsap3.set([markerStartTrigger, markerEndTrigger], {
+            force3D: true
+          });
+          markerStartSetter = gsap3.quickSetter(markerStartTrigger, direction.a, _px);
+          markerEndSetter = gsap3.quickSetter(markerEndTrigger, direction.a, _px);
+        }
+      }
+      if (containerAnimation) {
+        var oldOnUpdate = containerAnimation.vars.onUpdate, oldParams = containerAnimation.vars.onUpdateParams;
+        containerAnimation.eventCallback("onUpdate", function() {
+          self.update(0, 0, 1);
+          oldOnUpdate && oldOnUpdate.apply(containerAnimation, oldParams || []);
+        });
+      }
+      self.previous = function() {
+        return _triggers[_triggers.indexOf(self) - 1];
+      };
+      self.next = function() {
+        return _triggers[_triggers.indexOf(self) + 1];
+      };
+      self.revert = function(revert, temp) {
+        if (!temp) {
+          return self.kill(true);
+        }
+        var r = revert !== false || !self.enabled, prevRefreshing = _refreshing;
+        if (r !== self.isReverted) {
+          if (r) {
+            prevScroll = Math.max(scrollFunc(), self.scroll.rec || 0);
+            prevProgress = self.progress;
+            prevAnimProgress = animation && animation.progress();
+          }
+          markerStart && [markerStart, markerEnd, markerStartTrigger, markerEndTrigger].forEach(function(m) {
+            return m.style.display = r ? "none" : "block";
+          });
+          if (r) {
+            _refreshing = self;
+            self.update(r);
+          }
+          if (pin && (!pinReparent || !self.isActive)) {
+            if (r) {
+              _swapPinOut(pin, spacer, pinOriginalState);
+            } else {
+              _swapPinIn(pin, spacer, _getComputedStyle(pin), spacerState);
+            }
+          }
+          r || self.update(r);
+          _refreshing = prevRefreshing;
+          self.isReverted = r;
+        }
+      };
+      self.refresh = function(soft, force, position, pinOffset) {
+        if ((_refreshing || !self.enabled) && !force) {
+          return;
+        }
+        if (pin && soft && _lastScrollTime) {
+          _addListener3(ScrollTrigger3, "scrollEnd", _softRefresh);
+          return;
+        }
+        !_refreshingAll && onRefreshInit && onRefreshInit(self);
+        _refreshing = self;
+        if (tweenTo.tween && !position) {
+          tweenTo.tween.kill();
+          tweenTo.tween = 0;
+        }
+        scrubTween && scrubTween.pause();
+        if (invalidateOnRefresh && animation) {
+          animation.revert({
+            kill: false
+          }).invalidate();
+          animation.getChildren ? animation.getChildren(true, true, false).forEach(function(t) {
+            return t.vars.immediateRender && t.render(0, true, true);
+          }) : animation.vars.immediateRender && animation.render(0, true, true);
+        }
+        self.isReverted || self.revert(true, true);
+        self._subPinOffset = false;
+        var size = getScrollerSize(), scrollerBounds = getScrollerOffsets(), max = containerAnimation ? containerAnimation.duration() : _maxScroll(scroller, direction), isFirstRefresh = change <= 0.01 || !change, offset2 = 0, otherPinOffset = pinOffset || 0, parsedEnd = _isObject3(position) ? position.end : vars.end, parsedEndTrigger = vars.endTrigger || trigger, parsedStart = _isObject3(position) ? position.start : vars.start || (vars.start === 0 || !trigger ? 0 : pin ? "0 0" : "0 100%"), pinnedContainer = self.pinnedContainer = vars.pinnedContainer && _getTarget(vars.pinnedContainer, self), triggerIndex = trigger && Math.max(0, _triggers.indexOf(self)) || 0, i = triggerIndex, cs2, bounds, scroll, isVertical, override, curTrigger, curPin, oppositeScroll, initted, revertedPins, forcedOverflow, markerStartOffset, markerEndOffset;
+        if (markers && _isObject3(position)) {
+          markerStartOffset = gsap3.getProperty(markerStartTrigger, direction.p);
+          markerEndOffset = gsap3.getProperty(markerEndTrigger, direction.p);
+        }
+        while (i-- > 0) {
+          curTrigger = _triggers[i];
+          curTrigger.end || curTrigger.refresh(0, 1) || (_refreshing = self);
+          curPin = curTrigger.pin;
+          if (curPin && (curPin === trigger || curPin === pin || curPin === pinnedContainer) && !curTrigger.isReverted) {
+            revertedPins || (revertedPins = []);
+            revertedPins.unshift(curTrigger);
+            curTrigger.revert(true, true);
+          }
+          if (curTrigger !== _triggers[i]) {
+            triggerIndex--;
+            i--;
+          }
+        }
+        _isFunction3(parsedStart) && (parsedStart = parsedStart(self));
+        parsedStart = _parseClamp(parsedStart, "start", self);
+        start = _parsePosition3(parsedStart, trigger, size, direction, scrollFunc(), markerStart, markerStartTrigger, self, scrollerBounds, borderWidth, useFixedPosition, max, containerAnimation, self._startClamp && "_startClamp") || (pin ? -1e-3 : 0);
+        _isFunction3(parsedEnd) && (parsedEnd = parsedEnd(self));
+        if (_isString3(parsedEnd) && !parsedEnd.indexOf("+=")) {
+          if (~parsedEnd.indexOf(" ")) {
+            parsedEnd = (_isString3(parsedStart) ? parsedStart.split(" ")[0] : "") + parsedEnd;
+          } else {
+            offset2 = _offsetToPx(parsedEnd.substr(2), size);
+            parsedEnd = _isString3(parsedStart) ? parsedStart : (containerAnimation ? gsap3.utils.mapRange(0, containerAnimation.duration(), containerAnimation.scrollTrigger.start, containerAnimation.scrollTrigger.end, start) : start) + offset2;
+            parsedEndTrigger = trigger;
+          }
+        }
+        parsedEnd = _parseClamp(parsedEnd, "end", self);
+        end = Math.max(start, _parsePosition3(parsedEnd || (parsedEndTrigger ? "100% 0" : max), parsedEndTrigger, size, direction, scrollFunc() + offset2, markerEnd, markerEndTrigger, self, scrollerBounds, borderWidth, useFixedPosition, max, containerAnimation, self._endClamp && "_endClamp")) || -1e-3;
+        offset2 = 0;
+        i = triggerIndex;
+        while (i--) {
+          curTrigger = _triggers[i] || {};
+          curPin = curTrigger.pin;
+          if (curPin && curTrigger.start - curTrigger._pinPush <= start && !containerAnimation && curTrigger.end > 0) {
+            cs2 = curTrigger.end - (self._startClamp ? Math.max(0, curTrigger.start) : curTrigger.start);
+            if ((curPin === trigger && curTrigger.start - curTrigger._pinPush < start || curPin === pinnedContainer) && isNaN(parsedStart)) {
+              offset2 += cs2 * (1 - curTrigger.progress);
+            }
+            curPin === pin && (otherPinOffset += cs2);
+          }
+        }
+        start += offset2;
+        end += offset2;
+        self._startClamp && (self._startClamp += offset2);
+        if (self._endClamp && !_refreshingAll) {
+          self._endClamp = end || -1e-3;
+          end = Math.min(end, _maxScroll(scroller, direction));
+        }
+        change = end - start || (start -= 0.01) && 1e-3;
+        if (isFirstRefresh) {
+          prevProgress = gsap3.utils.clamp(0, 1, gsap3.utils.normalize(start, end, prevScroll));
+        }
+        self._pinPush = otherPinOffset;
+        if (markerStart && offset2) {
+          cs2 = {};
+          cs2[direction.a] = "+=" + offset2;
+          pinnedContainer && (cs2[direction.p] = "-=" + scrollFunc());
+          gsap3.set([markerStart, markerEnd], cs2);
+        }
+        if (pin && !(_clampingMax && self.end >= _maxScroll(scroller, direction))) {
+          cs2 = _getComputedStyle(pin);
+          isVertical = direction === _vertical;
+          scroll = scrollFunc();
+          pinStart = parseFloat(pinGetter(direction.a)) + otherPinOffset;
+          if (!max && end > 1) {
+            forcedOverflow = (isViewport ? _doc4.scrollingElement || _docEl2 : scroller).style;
+            forcedOverflow = {
+              style: forcedOverflow,
+              value: forcedOverflow["overflow" + direction.a.toUpperCase()]
+            };
+            if (isViewport && _getComputedStyle(_body2)["overflow" + direction.a.toUpperCase()] !== "scroll") {
+              forcedOverflow.style["overflow" + direction.a.toUpperCase()] = "scroll";
+            }
+          }
+          _swapPinIn(pin, spacer, cs2);
+          pinState = _getState(pin);
+          bounds = _getBounds(pin, true);
+          oppositeScroll = useFixedPosition && _getScrollFunc(scroller, isVertical ? _horizontal : _vertical)();
+          if (pinSpacing) {
+            spacerState = [pinSpacing + direction.os2, change + otherPinOffset + _px];
+            spacerState.t = spacer;
+            i = pinSpacing === _padding ? _getSize(pin, direction) + change + otherPinOffset : 0;
+            if (i) {
+              spacerState.push(direction.d, i + _px);
+              spacer.style.flexBasis !== "auto" && (spacer.style.flexBasis = i + _px);
+            }
+            _setState(spacerState);
+            if (pinnedContainer) {
+              _triggers.forEach(function(t) {
+                if (t.pin === pinnedContainer && t.vars.pinSpacing !== false) {
+                  t._subPinOffset = true;
+                }
+              });
+            }
+            useFixedPosition && scrollFunc(prevScroll);
+          } else {
+            i = _getSize(pin, direction);
+            i && spacer.style.flexBasis !== "auto" && (spacer.style.flexBasis = i + _px);
+          }
+          if (useFixedPosition) {
+            override = {
+              top: bounds.top + (isVertical ? scroll - start : oppositeScroll) + _px,
+              left: bounds.left + (isVertical ? oppositeScroll : scroll - start) + _px,
+              boxSizing: "border-box",
+              position: "fixed"
+            };
+            override[_width] = override["max" + _Width] = Math.ceil(bounds.width) + _px;
+            override[_height] = override["max" + _Height] = Math.ceil(bounds.height) + _px;
+            override[_margin] = override[_margin + _Top] = override[_margin + _Right] = override[_margin + _Bottom] = override[_margin + _Left] = "0";
+            override[_padding] = cs2[_padding];
+            override[_padding + _Top] = cs2[_padding + _Top];
+            override[_padding + _Right] = cs2[_padding + _Right];
+            override[_padding + _Bottom] = cs2[_padding + _Bottom];
+            override[_padding + _Left] = cs2[_padding + _Left];
+            pinActiveState = _copyState(pinOriginalState, override, pinReparent);
+            _refreshingAll && scrollFunc(0);
+          }
+          if (animation) {
+            initted = animation._initted;
+            _suppressOverwrites2(1);
+            animation.render(animation.duration(), true, true);
+            pinChange = pinGetter(direction.a) - pinStart + change + otherPinOffset;
+            pinMoves = Math.abs(change - pinChange) > 1;
+            useFixedPosition && pinMoves && pinActiveState.splice(pinActiveState.length - 2, 2);
+            animation.render(0, true, true);
+            initted || animation.invalidate(true);
+            animation.parent || animation.totalTime(animation.totalTime());
+            _suppressOverwrites2(0);
+          } else {
+            pinChange = change;
+          }
+          forcedOverflow && (forcedOverflow.value ? forcedOverflow.style["overflow" + direction.a.toUpperCase()] = forcedOverflow.value : forcedOverflow.style.removeProperty("overflow-" + direction.a));
+        } else if (trigger && scrollFunc() && !containerAnimation) {
+          bounds = trigger.parentNode;
+          while (bounds && bounds !== _body2) {
+            if (bounds._pinOffset) {
+              start -= bounds._pinOffset;
+              end -= bounds._pinOffset;
+            }
+            bounds = bounds.parentNode;
+          }
+        }
+        revertedPins && revertedPins.forEach(function(t) {
+          return t.revert(false, true);
+        });
+        self.start = start;
+        self.end = end;
+        scroll1 = scroll2 = _refreshingAll ? prevScroll : scrollFunc();
+        if (!containerAnimation && !_refreshingAll && !_isReverted) {
+          scroll1 < prevScroll && scrollFunc(prevScroll);
+          self.scroll.rec = 0;
+        }
+        self.revert(false, true);
+        lastRefresh = _getTime2();
+        if (snapDelayedCall) {
+          lastSnap = -1;
+          snapDelayedCall.restart(true);
+        }
+        _refreshing = 0;
+        animation && isToggle && (animation._initted || prevAnimProgress) && animation.progress() !== prevAnimProgress && animation.progress(prevAnimProgress || 0, true).render(animation.time(), true, true);
+        if (isFirstRefresh || prevProgress !== self.progress || containerAnimation || invalidateOnRefresh || animation && !animation._initted) {
+          animation && !isToggle && (animation._initted || prevProgress || animation.vars.immediateRender !== false) && animation.totalProgress(containerAnimation && start < -1e-3 && !prevProgress ? gsap3.utils.normalize(start, end, 0) : prevProgress, true);
+          self.progress = isFirstRefresh || (scroll1 - start) / change === prevProgress ? 0 : prevProgress;
+        }
+        pin && pinSpacing && (spacer._pinOffset = Math.round(self.progress * pinChange));
+        scrubTween && scrubTween.invalidate();
+        if (!isNaN(markerStartOffset)) {
+          markerStartOffset -= gsap3.getProperty(markerStartTrigger, direction.p);
+          markerEndOffset -= gsap3.getProperty(markerEndTrigger, direction.p);
+          _shiftMarker(markerStartTrigger, direction, markerStartOffset);
+          _shiftMarker(markerStart, direction, markerStartOffset - (pinOffset || 0));
+          _shiftMarker(markerEndTrigger, direction, markerEndOffset);
+          _shiftMarker(markerEnd, direction, markerEndOffset - (pinOffset || 0));
+        }
+        isFirstRefresh && !_refreshingAll && self.update();
+        if (onRefresh && !_refreshingAll && !executingOnRefresh) {
+          executingOnRefresh = true;
+          onRefresh(self);
+          executingOnRefresh = false;
+        }
+      };
+      self.getVelocity = function() {
+        return (scrollFunc() - scroll2) / (_getTime2() - _time2) * 1e3 || 0;
+      };
+      self.endAnimation = function() {
+        _endAnimation(self.callbackAnimation);
+        if (animation) {
+          scrubTween ? scrubTween.progress(1) : !animation.paused() ? _endAnimation(animation, animation.reversed()) : isToggle || _endAnimation(animation, self.direction < 0, 1);
+        }
+      };
+      self.labelToScroll = function(label) {
+        return animation && animation.labels && (start || self.refresh() || start) + animation.labels[label] / animation.duration() * change || 0;
+      };
+      self.getTrailing = function(name) {
+        var i = _triggers.indexOf(self), a = self.direction > 0 ? _triggers.slice(0, i).reverse() : _triggers.slice(i + 1);
+        return (_isString3(name) ? a.filter(function(t) {
+          return t.vars.preventOverlaps === name;
+        }) : a).filter(function(t) {
+          return self.direction > 0 ? t.end <= start : t.start >= end;
+        });
+      };
+      self.update = function(reset, recordVelocity, forceFake) {
+        if (containerAnimation && !forceFake && !reset) {
+          return;
+        }
+        var scroll = _refreshingAll === true ? prevScroll : self.scroll(), p = reset ? 0 : (scroll - start) / change, clipped = p < 0 ? 0 : p > 1 ? 1 : p || 0, prevProgress2 = self.progress, isActive, wasActive, toggleState, action, stateChanged, toggled, isAtMax, isTakingAction;
+        if (recordVelocity) {
+          scroll2 = scroll1;
+          scroll1 = containerAnimation ? scrollFunc() : scroll;
+          if (snap3) {
+            snap22 = snap1;
+            snap1 = animation && !isToggle ? animation.totalProgress() : clipped;
+          }
+        }
+        if (anticipatePin && pin && !_refreshing && !_startup2 && _lastScrollTime) {
+          if (!clipped && start < scroll + (scroll - scroll2) / (_getTime2() - _time2) * anticipatePin) {
+            clipped = 1e-4;
+          } else if (clipped === 1 && end > scroll + (scroll - scroll2) / (_getTime2() - _time2) * anticipatePin) {
+            clipped = 0.9999;
+          }
+        }
+        if (clipped !== prevProgress2 && self.enabled) {
+          isActive = self.isActive = !!clipped && clipped < 1;
+          wasActive = !!prevProgress2 && prevProgress2 < 1;
+          toggled = isActive !== wasActive;
+          stateChanged = toggled || !!clipped !== !!prevProgress2;
+          self.direction = clipped > prevProgress2 ? 1 : -1;
+          self.progress = clipped;
+          if (stateChanged && !_refreshing) {
+            toggleState = clipped && !prevProgress2 ? 0 : clipped === 1 ? 1 : prevProgress2 === 1 ? 2 : 3;
+            if (isToggle) {
+              action = !toggled && toggleActions[toggleState + 1] !== "none" && toggleActions[toggleState + 1] || toggleActions[toggleState];
+              isTakingAction = animation && (action === "complete" || action === "reset" || action in animation);
+            }
+          }
+          preventOverlaps && (toggled || isTakingAction) && (isTakingAction || scrub || !animation) && (_isFunction3(preventOverlaps) ? preventOverlaps(self) : self.getTrailing(preventOverlaps).forEach(function(t) {
+            return t.endAnimation();
+          }));
+          if (!isToggle) {
+            if (scrubTween && !_refreshing && !_startup2) {
+              scrubTween._dp._time - scrubTween._start !== scrubTween._time && scrubTween.render(scrubTween._dp._time - scrubTween._start);
+              if (scrubTween.resetTo) {
+                scrubTween.resetTo("totalProgress", clipped, animation._tTime / animation._tDur);
+              } else {
+                scrubTween.vars.totalProgress = clipped;
+                scrubTween.invalidate().restart();
+              }
+            } else if (animation) {
+              animation.totalProgress(clipped, !!(_refreshing && (lastRefresh || reset)));
+            }
+          }
+          if (pin) {
+            reset && pinSpacing && (spacer.style[pinSpacing + direction.os2] = spacingStart);
+            if (!useFixedPosition) {
+              pinSetter(_round3(pinStart + pinChange * clipped));
+            } else if (stateChanged) {
+              isAtMax = !reset && clipped > prevProgress2 && end + 1 > scroll && scroll + 1 >= _maxScroll(scroller, direction);
+              if (pinReparent) {
+                if (!reset && (isActive || isAtMax)) {
+                  var bounds = _getBounds(pin, true), _offset = scroll - start;
+                  _reparent(pin, _body2, bounds.top + (direction === _vertical ? _offset : 0) + _px, bounds.left + (direction === _vertical ? 0 : _offset) + _px);
+                } else {
+                  _reparent(pin, spacer);
+                }
+              }
+              _setState(isActive || isAtMax ? pinActiveState : pinState);
+              pinMoves && clipped < 1 && isActive || pinSetter(pinStart + (clipped === 1 && !isAtMax ? pinChange : 0));
+            }
+          }
+          snap3 && !tweenTo.tween && !_refreshing && !_startup2 && snapDelayedCall.restart(true);
+          toggleClass && (toggled || once && clipped && (clipped < 1 || !_limitCallbacks)) && _toArray(toggleClass.targets).forEach(function(el) {
+            return el.classList[isActive || once ? "add" : "remove"](toggleClass.className);
+          });
+          onUpdate && !isToggle && !reset && onUpdate(self);
+          if (stateChanged && !_refreshing) {
+            if (isToggle) {
+              if (isTakingAction) {
+                if (action === "complete") {
+                  animation.pause().totalProgress(1);
+                } else if (action === "reset") {
+                  animation.restart(true).pause();
+                } else if (action === "restart") {
+                  animation.restart(true);
+                } else {
+                  animation[action]();
+                }
+              }
+              onUpdate && onUpdate(self);
+            }
+            if (toggled || !_limitCallbacks) {
+              onToggle && toggled && _callback3(self, onToggle);
+              callbacks[toggleState] && _callback3(self, callbacks[toggleState]);
+              once && (clipped === 1 ? self.kill(false, 1) : callbacks[toggleState] = 0);
+              if (!toggled) {
+                toggleState = clipped === 1 ? 1 : 3;
+                callbacks[toggleState] && _callback3(self, callbacks[toggleState]);
+              }
+            }
+            if (fastScrollEnd && !isActive && Math.abs(self.getVelocity()) > (_isNumber3(fastScrollEnd) ? fastScrollEnd : 2500)) {
+              _endAnimation(self.callbackAnimation);
+              scrubTween ? scrubTween.progress(1) : _endAnimation(animation, action === "reverse" ? 1 : !clipped, 1);
+            }
+          } else if (isToggle && onUpdate && !_refreshing) {
+            onUpdate(self);
+          }
+        }
+        if (markerEndSetter) {
+          var n = containerAnimation ? scroll / containerAnimation.duration() * (containerAnimation._caScrollDist || 0) : scroll;
+          markerStartSetter(n + (markerStartTrigger._isFlipped ? 1 : 0));
+          markerEndSetter(n);
+        }
+        caMarkerSetter && caMarkerSetter(-scroll / containerAnimation.duration() * (containerAnimation._caScrollDist || 0));
+      };
+      self.enable = function(reset, refresh) {
+        if (!self.enabled) {
+          self.enabled = true;
+          _addListener3(scroller, "resize", _onResize);
+          isViewport || _addListener3(scroller, "scroll", _onScroll3);
+          onRefreshInit && _addListener3(ScrollTrigger3, "refreshInit", onRefreshInit);
+          if (reset !== false) {
+            self.progress = prevProgress = 0;
+            scroll1 = scroll2 = lastSnap = scrollFunc();
+          }
+          refresh !== false && self.refresh();
+        }
+      };
+      self.getTween = function(snap4) {
+        return snap4 && tweenTo ? tweenTo.tween : scrubTween;
+      };
+      self.setPositions = function(newStart, newEnd, keepClamp, pinOffset) {
+        if (containerAnimation) {
+          var st = containerAnimation.scrollTrigger, duration = containerAnimation.duration(), _change = st.end - st.start;
+          newStart = st.start + _change * newStart / duration;
+          newEnd = st.start + _change * newEnd / duration;
+        }
+        self.refresh(false, false, {
+          start: _keepClamp(newStart, keepClamp && !!self._startClamp),
+          end: _keepClamp(newEnd, keepClamp && !!self._endClamp)
+        }, pinOffset);
+        self.update();
+      };
+      self.adjustPinSpacing = function(amount) {
+        if (spacerState && amount) {
+          var i = spacerState.indexOf(direction.d) + 1;
+          spacerState[i] = parseFloat(spacerState[i]) + amount + _px;
+          spacerState[1] = parseFloat(spacerState[1]) + amount + _px;
+          _setState(spacerState);
+        }
+      };
+      self.disable = function(reset, allowAnimation) {
+        reset !== false && self.revert(true, true);
+        if (self.enabled) {
+          self.enabled = self.isActive = false;
+          allowAnimation || scrubTween && scrubTween.pause();
+          prevScroll = 0;
+          pinCache && (pinCache.uncache = 1);
+          onRefreshInit && _removeListener3(ScrollTrigger3, "refreshInit", onRefreshInit);
+          if (snapDelayedCall) {
+            snapDelayedCall.pause();
+            tweenTo.tween && tweenTo.tween.kill() && (tweenTo.tween = 0);
+          }
+          if (!isViewport) {
+            var i = _triggers.length;
+            while (i--) {
+              if (_triggers[i].scroller === scroller && _triggers[i] !== self) {
+                return;
+              }
+            }
+            _removeListener3(scroller, "resize", _onResize);
+            isViewport || _removeListener3(scroller, "scroll", _onScroll3);
+          }
+        }
+      };
+      self.kill = function(revert, allowAnimation) {
+        self.disable(revert, allowAnimation);
+        scrubTween && !allowAnimation && scrubTween.kill();
+        id && delete _ids[id];
+        var i = _triggers.indexOf(self);
+        i >= 0 && _triggers.splice(i, 1);
+        i === _i && _direction > 0 && _i--;
+        i = 0;
+        _triggers.forEach(function(t) {
+          return t.scroller === self.scroller && (i = 1);
+        });
+        i || _refreshingAll || _isReverted || (self.scroll.rec = 0);
+        if (animation) {
+          animation.scrollTrigger = null;
+          revert && animation.revert({
+            kill: false
+          });
+          allowAnimation || animation.kill();
+        }
+        markerStart && [markerStart, markerEnd, markerStartTrigger, markerEndTrigger].forEach(function(m) {
+          return m.parentNode && m.parentNode.removeChild(m);
+        });
+        _primary === self && (_primary = 0);
+        if (pin) {
+          pinCache && (pinCache.uncache = 1);
+          i = 0;
+          _triggers.forEach(function(t) {
+            return t.pin === pin && i++;
+          });
+          i || (pinCache.spacer = 0);
+        }
+        vars.onKill && vars.onKill(self);
+      };
+      _triggers.push(self);
+      self.enable(false, false);
+      customRevertReturn && customRevertReturn(self);
+      if (animation && animation.add && !change) {
+        var updateFunc = self.update;
+        self.update = function() {
+          self.update = updateFunc;
+          _scrollers.cache++;
+          start || end || self.refresh();
+        };
+        gsap3.delayedCall(0.01, self.update);
+        change = 0.01;
+        start = end = 0;
+      } else {
+        self.refresh();
+      }
+      pin && _queueRefreshAll();
+    };
+    ScrollTrigger3.register = function register(core) {
+      if (!_coreInitted3) {
+        gsap3 = core || _getGSAP3();
+        _windowExists5() && window.document && ScrollTrigger3.enable();
+        _coreInitted3 = _enabled;
+      }
+      return _coreInitted3;
+    };
+    ScrollTrigger3.defaults = function defaults2(config3) {
+      if (config3) {
+        for (var p in config3) {
+          _defaults2[p] = config3[p];
+        }
+      }
+      return _defaults2;
+    };
+    ScrollTrigger3.disable = function disable(reset, kill) {
+      _enabled = 0;
+      _triggers.forEach(function(trigger) {
+        return trigger[kill ? "kill" : "disable"](reset);
+      });
+      _removeListener3(_win4, "wheel", _onScroll3);
+      _removeListener3(_doc4, "scroll", _onScroll3);
+      clearInterval(_syncInterval);
+      _removeListener3(_doc4, "touchcancel", _passThrough3);
+      _removeListener3(_body2, "touchstart", _passThrough3);
+      _multiListener(_removeListener3, _doc4, "pointerdown,touchstart,mousedown", _pointerDownHandler);
+      _multiListener(_removeListener3, _doc4, "pointerup,touchend,mouseup", _pointerUpHandler);
+      _resizeDelay.kill();
+      _iterateAutoRefresh(_removeListener3);
+      for (var i = 0; i < _scrollers.length; i += 3) {
+        _wheelListener(_removeListener3, _scrollers[i], _scrollers[i + 1]);
+        _wheelListener(_removeListener3, _scrollers[i], _scrollers[i + 2]);
+      }
+    };
+    ScrollTrigger3.enable = function enable() {
+      _win4 = window;
+      _doc4 = document;
+      _docEl2 = _doc4.documentElement;
+      _body2 = _doc4.body;
+      if (gsap3) {
+        _toArray = gsap3.utils.toArray;
+        _clamp4 = gsap3.utils.clamp;
+        _context3 = gsap3.core.context || _passThrough3;
+        _suppressOverwrites2 = gsap3.core.suppressOverwrites || _passThrough3;
+        _scrollRestoration = _win4.history.scrollRestoration || "auto";
+        _lastScroll = _win4.pageYOffset || 0;
+        gsap3.core.globals("ScrollTrigger", ScrollTrigger3);
+        if (_body2) {
+          _enabled = 1;
+          _div100vh = document.createElement("div");
+          _div100vh.style.height = "100vh";
+          _div100vh.style.position = "absolute";
+          _refresh100vh();
+          _rafBugFix();
+          Observer.register(gsap3);
+          ScrollTrigger3.isTouch = Observer.isTouch;
+          _fixIOSBug = Observer.isTouch && /(iPad|iPhone|iPod|Mac)/g.test(navigator.userAgent);
+          _ignoreMobileResize = Observer.isTouch === 1;
+          _addListener3(_win4, "wheel", _onScroll3);
+          _root2 = [_win4, _doc4, _docEl2, _body2];
+          if (gsap3.matchMedia) {
+            ScrollTrigger3.matchMedia = function(vars) {
+              var mm = gsap3.matchMedia(), p;
+              for (p in vars) {
+                mm.add(p, vars[p]);
+              }
+              return mm;
+            };
+            gsap3.addEventListener("matchMediaInit", function() {
+              _recordScrollPositions();
+              _revertAll();
+            });
+            gsap3.addEventListener("matchMediaRevert", function() {
+              return _revertRecorded();
+            });
+            gsap3.addEventListener("matchMedia", function() {
+              _refreshAll(0, 1);
+              _dispatch3("matchMedia");
+            });
+            gsap3.matchMedia().add("(orientation: portrait)", function() {
+              _setBaseDimensions();
+              return _setBaseDimensions;
+            });
+          } else {
+            console.warn("Requires GSAP 3.11.0 or later");
+          }
+          _setBaseDimensions();
+          _addListener3(_doc4, "scroll", _onScroll3);
+          var bodyHasStyle = _body2.hasAttribute("style"), bodyStyle = _body2.style, border = bodyStyle.borderTopStyle, AnimationProto = gsap3.core.Animation.prototype, bounds, i;
+          AnimationProto.revert || Object.defineProperty(AnimationProto, "revert", {
+            value: function value() {
+              return this.time(-0.01, true);
+            }
+          });
+          bodyStyle.borderTopStyle = "solid";
+          bounds = _getBounds(_body2);
+          _vertical.m = Math.round(bounds.top + _vertical.sc()) || 0;
+          _horizontal.m = Math.round(bounds.left + _horizontal.sc()) || 0;
+          border ? bodyStyle.borderTopStyle = border : bodyStyle.removeProperty("border-top-style");
+          if (!bodyHasStyle) {
+            _body2.setAttribute("style", "");
+            _body2.removeAttribute("style");
+          }
+          _syncInterval = setInterval(_sync, 250);
+          gsap3.delayedCall(0.5, function() {
+            return _startup2 = 0;
+          });
+          _addListener3(_doc4, "touchcancel", _passThrough3);
+          _addListener3(_body2, "touchstart", _passThrough3);
+          _multiListener(_addListener3, _doc4, "pointerdown,touchstart,mousedown", _pointerDownHandler);
+          _multiListener(_addListener3, _doc4, "pointerup,touchend,mouseup", _pointerUpHandler);
+          _transformProp2 = gsap3.utils.checkPrefix("transform");
+          _stateProps.push(_transformProp2);
+          _coreInitted3 = _getTime2();
+          _resizeDelay = gsap3.delayedCall(0.2, _refreshAll).pause();
+          _autoRefresh = [_doc4, "visibilitychange", function() {
+            var w = _win4.innerWidth, h = _win4.innerHeight;
+            if (_doc4.hidden) {
+              _prevWidth = w;
+              _prevHeight = h;
+            } else if (_prevWidth !== w || _prevHeight !== h) {
+              _onResize();
+            }
+          }, _doc4, "DOMContentLoaded", _refreshAll, _win4, "load", _refreshAll, _win4, "resize", _onResize];
+          _iterateAutoRefresh(_addListener3);
+          _triggers.forEach(function(trigger) {
+            return trigger.enable(0, 1);
+          });
+          for (i = 0; i < _scrollers.length; i += 3) {
+            _wheelListener(_removeListener3, _scrollers[i], _scrollers[i + 1]);
+            _wheelListener(_removeListener3, _scrollers[i], _scrollers[i + 2]);
+          }
+        } else if (_doc4) {
+          var onLoad = function onLoad2() {
+            ScrollTrigger3.enable();
+            _doc4.removeEventListener("DOMContentLoaded", onLoad2);
+          };
+          _doc4.addEventListener("DOMContentLoaded", onLoad);
+        }
+      }
+    };
+    ScrollTrigger3.config = function config3(vars) {
+      "limitCallbacks" in vars && (_limitCallbacks = !!vars.limitCallbacks);
+      var ms = vars.syncInterval;
+      ms && clearInterval(_syncInterval) || (_syncInterval = ms) && setInterval(_sync, ms);
+      "ignoreMobileResize" in vars && (_ignoreMobileResize = ScrollTrigger3.isTouch === 1 && vars.ignoreMobileResize);
+      if ("autoRefreshEvents" in vars) {
+        _iterateAutoRefresh(_removeListener3) || _iterateAutoRefresh(_addListener3, vars.autoRefreshEvents || "none");
+        _ignoreResize = (vars.autoRefreshEvents + "").indexOf("resize") === -1;
+      }
+    };
+    ScrollTrigger3.scrollerProxy = function scrollerProxy(target, vars) {
+      var t = _getTarget(target), i = _scrollers.indexOf(t), isViewport = _isViewport3(t);
+      if (~i) {
+        _scrollers.splice(i, isViewport ? 6 : 2);
+      }
+      if (vars) {
+        isViewport ? _proxies.unshift(_win4, vars, _body2, vars, _docEl2, vars) : _proxies.unshift(t, vars);
+      }
+    };
+    ScrollTrigger3.clearMatchMedia = function clearMatchMedia(query) {
+      _triggers.forEach(function(t) {
+        return t._ctx && t._ctx.query === query && t._ctx.kill(true, true);
+      });
+    };
+    ScrollTrigger3.isInViewport = function isInViewport(element, ratio, horizontal) {
+      var bounds = (_isString3(element) ? _getTarget(element) : element).getBoundingClientRect(), offset = bounds[horizontal ? _width : _height] * ratio || 0;
+      return horizontal ? bounds.right - offset > 0 && bounds.left + offset < _win4.innerWidth : bounds.bottom - offset > 0 && bounds.top + offset < _win4.innerHeight;
+    };
+    ScrollTrigger3.positionInViewport = function positionInViewport(element, referencePoint, horizontal) {
+      _isString3(element) && (element = _getTarget(element));
+      var bounds = element.getBoundingClientRect(), size = bounds[horizontal ? _width : _height], offset = referencePoint == null ? size / 2 : referencePoint in _keywords ? _keywords[referencePoint] * size : ~referencePoint.indexOf("%") ? parseFloat(referencePoint) * size / 100 : parseFloat(referencePoint) || 0;
+      return horizontal ? (bounds.left + offset) / _win4.innerWidth : (bounds.top + offset) / _win4.innerHeight;
+    };
+    ScrollTrigger3.killAll = function killAll(allowListeners) {
+      _triggers.slice(0).forEach(function(t) {
+        return t.vars.id !== "ScrollSmoother" && t.kill();
+      });
+      if (allowListeners !== true) {
+        var listeners = _listeners2.killAll || [];
+        _listeners2 = {};
+        listeners.forEach(function(f) {
+          return f();
+        });
+      }
+    };
+    return ScrollTrigger3;
+  })();
+  ScrollTrigger2.version = "3.15.1";
+  ScrollTrigger2.saveStyles = function(targets) {
+    return targets ? _toArray(targets).forEach(function(target) {
+      if (target && target.style) {
+        var i = _savedStyles.indexOf(target);
+        i >= 0 && _savedStyles.splice(i, 5);
+        _savedStyles.push(target, target.style.cssText, target.getBBox && target.getAttribute("transform"), gsap3.core.getCache(target), _context3());
+      }
+    }) : _savedStyles;
+  };
+  ScrollTrigger2.revert = function(soft, media) {
+    return _revertAll(!soft, media);
+  };
+  ScrollTrigger2.create = function(vars, animation) {
+    return new ScrollTrigger2(vars, animation);
+  };
+  ScrollTrigger2.refresh = function(safe) {
+    return safe ? _onResize(true) : (_coreInitted3 || ScrollTrigger2.register()) && _refreshAll(true);
+  };
+  ScrollTrigger2.update = function(force) {
+    return ++_scrollers.cache && _updateAll(force === true ? 2 : 0);
+  };
+  ScrollTrigger2.clearScrollMemory = _clearScrollMemory;
+  ScrollTrigger2.maxScroll = function(element, horizontal) {
+    return _maxScroll(element, horizontal ? _horizontal : _vertical);
+  };
+  ScrollTrigger2.getScrollFunc = function(element, horizontal) {
+    return _getScrollFunc(_getTarget(element), horizontal ? _horizontal : _vertical);
+  };
+  ScrollTrigger2.getById = function(id) {
+    return _ids[id];
+  };
+  ScrollTrigger2.getAll = function() {
+    return _triggers.filter(function(t) {
+      return t.vars.id !== "ScrollSmoother";
+    });
+  };
+  ScrollTrigger2.isScrolling = function() {
+    return !!_lastScrollTime;
+  };
+  ScrollTrigger2.snapDirectional = _snapDirectional;
+  ScrollTrigger2.addEventListener = function(type, callback) {
+    var a = _listeners2[type] || (_listeners2[type] = []);
+    ~a.indexOf(callback) || a.push(callback);
+  };
+  ScrollTrigger2.removeEventListener = function(type, callback) {
+    var a = _listeners2[type], i = a && a.indexOf(callback);
+    i >= 0 && a.splice(i, 1);
+  };
+  ScrollTrigger2.batch = function(targets, vars) {
+    var result = [], varsCopy = {}, interval = vars.interval || 0.016, batchMax = vars.batchMax || 1e9, proxyCallback = function proxyCallback2(type, callback) {
+      var elements = [], triggers = [], delay = gsap3.delayedCall(interval, function() {
+        callback(elements, triggers);
+        elements = [];
+        triggers = [];
+      }).pause();
+      return function(self) {
+        elements.length || delay.restart(true);
+        elements.push(self.trigger);
+        triggers.push(self);
+        batchMax <= elements.length && delay.progress(1);
+      };
+    }, p;
+    for (p in vars) {
+      varsCopy[p] = p.substr(0, 2) === "on" && _isFunction3(vars[p]) && p !== "onRefreshInit" ? proxyCallback(p, vars[p]) : vars[p];
+    }
+    if (_isFunction3(batchMax)) {
+      batchMax = batchMax();
+      _addListener3(ScrollTrigger2, "refresh", function() {
+        return batchMax = vars.batchMax();
+      });
+    }
+    _toArray(targets).forEach(function(target) {
+      var config3 = {};
+      for (p in varsCopy) {
+        config3[p] = varsCopy[p];
+      }
+      config3.trigger = target;
+      result.push(ScrollTrigger2.create(config3));
+    });
+    return result;
+  };
+  var _clampScrollAndGetDurationMultiplier = function _clampScrollAndGetDurationMultiplier2(scrollFunc, current, end, max) {
+    current > max ? scrollFunc(max) : current < 0 && scrollFunc(0);
+    return end > max ? (max - current) / (end - current) : end < 0 ? current / (current - end) : 1;
+  };
+  var _allowNativePanning = function _allowNativePanning2(target, direction) {
+    if (direction === true) {
+      target.style.removeProperty("touch-action");
+    } else {
+      target.style.touchAction = direction === true ? "auto" : direction ? "pan-" + direction + (Observer.isTouch ? " pinch-zoom" : "") : "none";
+    }
+    target === _docEl2 && _allowNativePanning2(_body2, direction);
+  };
+  var _overflow = {
+    auto: 1,
+    scroll: 1
+  };
+  var _nestedScroll = function _nestedScroll2(_ref5) {
+    var event = _ref5.event, target = _ref5.target, axis = _ref5.axis;
+    var node = (event.changedTouches ? event.changedTouches[0] : event).target, cache = node._gsap || gsap3.core.getCache(node), time = _getTime2(), cs;
+    if (!cache._isScrollT || time - cache._isScrollT > 2e3) {
+      while (node && node !== _body2 && (node.scrollHeight <= node.clientHeight && node.scrollWidth <= node.clientWidth || !(_overflow[(cs = _getComputedStyle(node)).overflowY] || _overflow[cs.overflowX]))) {
+        node = node.parentNode;
+      }
+      cache._isScroll = node && node !== target && !_isViewport3(node) && (_overflow[(cs = _getComputedStyle(node)).overflowY] || _overflow[cs.overflowX]);
+      cache._isScrollT = time;
+    }
+    if (cache._isScroll || axis === "x") {
+      event.stopPropagation();
+      event._gsapAllow = true;
+    }
+  };
+  var _inputObserver = function _inputObserver2(target, type, inputs, nested) {
+    return Observer.create({
+      target,
+      capture: true,
+      debounce: false,
+      lockAxis: true,
+      type,
+      onWheel: nested = nested && _nestedScroll,
+      onPress: nested,
+      onDrag: nested,
+      onScroll: nested,
+      onEnable: function onEnable() {
+        return inputs && _addListener3(_doc4, Observer.eventTypes[0], _captureInputs, false, true);
+      },
+      onDisable: function onDisable() {
+        return _removeListener3(_doc4, Observer.eventTypes[0], _captureInputs, true);
+      }
+    });
+  };
+  var _inputExp = /(input|label|select|textarea)/i;
+  var _inputIsFocused;
+  var _captureInputs = function _captureInputs2(e) {
+    var isInput = _inputExp.test(e.target.tagName);
+    if (isInput || _inputIsFocused) {
+      e._gsapAllow = true;
+      _inputIsFocused = isInput;
+    }
+  };
+  var _getScrollNormalizer = function _getScrollNormalizer2(vars) {
+    _isObject3(vars) || (vars = {});
+    vars.preventDefault = vars.isNormalizer = vars.allowClicks = true;
+    vars.type || (vars.type = "wheel,touch");
+    vars.debounce = !!vars.debounce;
+    vars.id = vars.id || "normalizer";
+    var _vars2 = vars, normalizeScrollX = _vars2.normalizeScrollX, momentum = _vars2.momentum, allowNestedScroll = _vars2.allowNestedScroll, onRelease = _vars2.onRelease, self, maxY, target = _getTarget(vars.target) || _docEl2, smoother = gsap3.core.globals().ScrollSmoother, smootherInstance = smoother && smoother.get(), content = _fixIOSBug && (vars.content && _getTarget(vars.content) || smootherInstance && vars.content !== false && !smootherInstance.smooth() && smootherInstance.content()), scrollFuncY = _getScrollFunc(target, _vertical), scrollFuncX = _getScrollFunc(target, _horizontal), scale = 1, initialScale = (Observer.isTouch && _win4.visualViewport ? _win4.visualViewport.scale * _win4.visualViewport.width : _win4.outerWidth) / _win4.innerWidth, wheelRefresh = 0, resolveMomentumDuration = _isFunction3(momentum) ? function() {
+      return momentum(self);
+    } : function() {
+      return momentum || 2.8;
+    }, lastRefreshID, skipTouchMove, inputObserver = _inputObserver(target, vars.type, true, allowNestedScroll), resumeTouchMove = function resumeTouchMove2() {
+      return skipTouchMove = false;
+    }, scrollClampX = _passThrough3, scrollClampY = _passThrough3, updateClamps = function updateClamps2() {
+      maxY = _maxScroll(target, _vertical);
+      scrollClampY = _clamp4(_fixIOSBug ? 1 : 0, maxY);
+      normalizeScrollX && (scrollClampX = _clamp4(0, _maxScroll(target, _horizontal)));
+      lastRefreshID = _refreshID;
+    }, removeContentOffset = function removeContentOffset2() {
+      content._gsap.y = _round3(parseFloat(content._gsap.y) + scrollFuncY.offset) + "px";
+      content.style.transform = "matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, " + parseFloat(content._gsap.y) + ", 0, 1)";
+      scrollFuncY.offset = scrollFuncY.cacheID = 0;
+    }, ignoreDrag = function ignoreDrag2() {
+      if (skipTouchMove) {
+        requestAnimationFrame(resumeTouchMove);
+        var offset = _round3(self.deltaY / 2), scroll = scrollClampY(scrollFuncY.v - offset);
+        if (content && scroll !== scrollFuncY.v + scrollFuncY.offset) {
+          scrollFuncY.offset = scroll - scrollFuncY.v;
+          var y = _round3((parseFloat(content && content._gsap.y) || 0) - scrollFuncY.offset);
+          content.style.transform = "matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, " + y + ", 0, 1)";
+          content._gsap.y = y + "px";
+          scrollFuncY.cacheID = _scrollers.cache;
+          _updateAll();
+        }
+        return true;
+      }
+      scrollFuncY.offset && removeContentOffset();
+      skipTouchMove = true;
+    }, tween, startScrollX, startScrollY, onStopDelayedCall, onResize = function onResize2() {
+      updateClamps();
+      if (tween.isActive() && tween.vars.scrollY > maxY) {
+        scrollFuncY() > maxY ? tween.progress(1) && scrollFuncY(maxY) : tween.resetTo("scrollY", maxY);
+      }
+    };
+    content && gsap3.set(content, {
+      y: "+=0"
+    });
+    vars.ignoreCheck = function(e) {
+      return _fixIOSBug && e.type === "touchmove" && ignoreDrag(e) || scale > 1.05 && e.type !== "touchstart" || self.isGesturing || e.touches && e.touches.length > 1;
+    };
+    vars.onPress = function() {
+      skipTouchMove = false;
+      var prevScale = scale;
+      scale = _round3((_win4.visualViewport && _win4.visualViewport.scale || 1) / initialScale);
+      tween.pause();
+      prevScale !== scale && _allowNativePanning(target, scale > 1.01 ? true : normalizeScrollX ? false : "x");
+      startScrollX = scrollFuncX();
+      startScrollY = scrollFuncY();
+      updateClamps();
+      lastRefreshID = _refreshID;
+    };
+    vars.onRelease = vars.onGestureStart = function(self2, wasDragging) {
+      scrollFuncY.offset && removeContentOffset();
+      if (!wasDragging) {
+        onStopDelayedCall.restart(true);
+      } else {
+        _scrollers.cache++;
+        var dur = resolveMomentumDuration(), currentScroll, endScroll;
+        if (normalizeScrollX) {
+          currentScroll = scrollFuncX();
+          endScroll = currentScroll + dur * 0.05 * -self2.velocityX / 0.227;
+          dur *= _clampScrollAndGetDurationMultiplier(scrollFuncX, currentScroll, endScroll, _maxScroll(target, _horizontal));
+          tween.vars.scrollX = scrollClampX(endScroll);
+        }
+        currentScroll = scrollFuncY();
+        endScroll = currentScroll + dur * 0.05 * -self2.velocityY / 0.227;
+        dur *= _clampScrollAndGetDurationMultiplier(scrollFuncY, currentScroll, endScroll, _maxScroll(target, _vertical));
+        tween.vars.scrollY = scrollClampY(endScroll);
+        tween.invalidate().duration(dur).play(0.01);
+        if (_fixIOSBug && tween.vars.scrollY >= maxY || currentScroll >= maxY - 1) {
+          gsap3.to({}, {
+            onUpdate: onResize,
+            duration: dur
+          });
+        }
+      }
+      onRelease && onRelease(self2);
+    };
+    vars.onWheel = function() {
+      tween._ts && tween.pause();
+      if (_getTime2() - wheelRefresh > 1e3) {
+        lastRefreshID = 0;
+        wheelRefresh = _getTime2();
+      }
+    };
+    vars.onChange = function(self2, dx, dy, xArray, yArray) {
+      _refreshID !== lastRefreshID && updateClamps();
+      dx && normalizeScrollX && scrollFuncX(scrollClampX(xArray[2] === dx ? startScrollX + (self2.startX - self2.x) : scrollFuncX() + dx - xArray[1]));
+      if (dy) {
+        scrollFuncY.offset && removeContentOffset();
+        var isTouch = yArray[2] === dy, y = isTouch ? startScrollY + self2.startY - self2.y : scrollFuncY() + dy - yArray[1], yClamped = scrollClampY(y);
+        isTouch && y !== yClamped && (startScrollY += yClamped - y);
+        scrollFuncY(yClamped);
+      }
+      (dy || dx) && _updateAll();
+    };
+    vars.onEnable = function() {
+      _allowNativePanning(target, normalizeScrollX ? false : "x");
+      ScrollTrigger2.addEventListener("refresh", onResize);
+      _addListener3(_win4, "resize", onResize);
+      if (scrollFuncY.smooth) {
+        scrollFuncY.target.style.scrollBehavior = "auto";
+        scrollFuncY.smooth = scrollFuncX.smooth = false;
+      }
+      inputObserver.enable();
+    };
+    vars.onDisable = function() {
+      _allowNativePanning(target, true);
+      _removeListener3(_win4, "resize", onResize);
+      ScrollTrigger2.removeEventListener("refresh", onResize);
+      inputObserver.kill();
+    };
+    vars.lockAxis = vars.lockAxis !== false;
+    self = new Observer(vars);
+    self.iOS = _fixIOSBug;
+    _fixIOSBug && !scrollFuncY() && scrollFuncY(1);
+    _fixIOSBug && gsap3.ticker.add(_passThrough3);
+    onStopDelayedCall = self._dc;
+    tween = gsap3.to(self, {
+      ease: "power4",
+      paused: true,
+      inherit: false,
+      scrollX: normalizeScrollX ? "+=0.1" : "+=0",
+      scrollY: "+=0.1",
+      modifiers: {
+        scrollY: _interruptionTracker(scrollFuncY, scrollFuncY(), function() {
+          return tween.pause();
+        })
+      },
+      onUpdate: _updateAll,
+      onComplete: onStopDelayedCall.vars.onComplete
+    });
+    return self;
+  };
+  ScrollTrigger2.sort = function(func) {
+    if (_isFunction3(func)) {
+      return _triggers.sort(func);
+    }
+    var scroll = _win4.pageYOffset || 0;
+    ScrollTrigger2.getAll().forEach(function(t) {
+      return t._sortY = t.trigger ? scroll + t.trigger.getBoundingClientRect().top : t.start + _win4.innerHeight;
+    });
+    return _triggers.sort(func || function(a, b) {
+      return (a.vars.refreshPriority || 0) * -1e6 + (a.vars.containerAnimation ? 1e6 : a._sortY) - ((b.vars.containerAnimation ? 1e6 : b._sortY) + (b.vars.refreshPriority || 0) * -1e6);
+    });
+  };
+  ScrollTrigger2.observe = function(vars) {
+    return new Observer(vars);
+  };
+  ScrollTrigger2.normalizeScroll = function(vars) {
+    if (typeof vars === "undefined") {
+      return _normalizer2;
+    }
+    if (vars === true && _normalizer2) {
+      return _normalizer2.enable();
+    }
+    if (vars === false) {
+      _normalizer2 && _normalizer2.kill();
+      _normalizer2 = vars;
+      return;
+    }
+    var normalizer = vars instanceof Observer ? vars : _getScrollNormalizer(vars);
+    _normalizer2 && _normalizer2.target === normalizer.target && _normalizer2.kill();
+    _isViewport3(normalizer.target) && (_normalizer2 = normalizer);
+    return normalizer;
+  };
+  ScrollTrigger2.core = {
+    // smaller file size way to leverage in ScrollSmoother and Observer
+    _getVelocityProp,
+    _inputObserver,
+    _scrollers,
+    _proxies,
+    bridge: {
+      // when normalizeScroll sets the scroll position (ss = setScroll)
+      ss: function ss() {
+        _lastScrollTime || _dispatch3("scrollStart");
+        _lastScrollTime = _getTime2();
+      },
+      // a way to get the _refreshing value in Observer
+      ref: function ref() {
+        return _refreshing;
+      }
+    }
+  };
+  _getGSAP3() && gsap3.registerPlugin(ScrollTrigger2);
+
+  // assets/src/motion.js
+  var hero = document.querySelector("[data-hero]");
+  gsapWithCSS.registerPlugin(ScrollTrigger2);
+  var motion = gsapWithCSS.matchMedia();
+  motion.add({
+    allowed: "(prefers-reduced-motion: no-preference)",
+    desktop: "(min-width: 1024px)",
+    finePointer: "(hover: hover) and (pointer: fine)"
+  }, ({ conditions }) => {
+    if (!conditions.allowed) return;
+    let stopScrolling;
+    if (conditions.finePointer) {
+      const lenis = new Lenis({
+        autoRaf: false,
+        syncTouch: false,
+        stopInertiaOnNavigate: true
+      });
+      const tick = (time) => lenis.raf(time * 1e3);
+      const searchDialog = document.getElementById("product-search-dialog");
+      const stopScroll = () => lenis.stop();
+      const resumeScroll = () => lenis.start();
+      searchDialog?.addEventListener("product-search:open", stopScroll);
+      searchDialog?.addEventListener("close", resumeScroll);
+      if (searchDialog?.open) stopScroll();
+      const resetAnchor = (event) => {
+        const link = event.target.closest("a[href]");
+        if (link?.hash && link.origin === location.origin && link.pathname === location.pathname && link.search === location.search) {
+          lenis.reset();
+        }
+      };
+      lenis.on("scroll", ScrollTrigger2.update);
+      gsapWithCSS.ticker.add(tick);
+      document.addEventListener("click", resetAnchor);
+      stopScrolling = () => {
+        searchDialog?.removeEventListener("product-search:open", stopScroll);
+        searchDialog?.removeEventListener("close", resumeScroll);
+        document.removeEventListener("click", resetAnchor);
+        gsapWithCSS.ticker.remove(tick);
+        lenis.destroy();
+      };
+    }
+    if (hero) {
+      gsapWithCSS.to(hero.querySelectorAll("[data-hero-parallax]"), {
+        yPercent: conditions.desktop ? 6 : 3,
+        ease: "none",
+        scrollTrigger: { trigger: hero, start: "top top", end: "bottom top", scrub: true }
+      });
+    }
+    const amplitude = conditions.desktop ? 6 : 3;
+    for (const wrapper of document.querySelectorAll("[data-parallax]")) {
+      gsapWithCSS.fromTo(wrapper.querySelector(".parallax-image"), { yPercent: -amplitude }, {
+        yPercent: amplitude,
+        ease: "none",
+        scrollTrigger: { trigger: wrapper, start: "top bottom", end: "bottom top", scrub: true }
+      });
+    }
+    return stopScrolling;
+  });
+})();
 /*! For license information please see motion.js.LEGAL.txt */

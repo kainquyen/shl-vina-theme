@@ -1,1 +1,100 @@
-(()=>{var i=document.querySelector("[data-contact-form]");if(i){let h=function(t){let r=t.value.trim(),a="";!r&&t.required?a="Please fill out this field.":r&&t.validity.typeMismatch?a="Enter a valid email address.":r&&t.minLength>0&&r.length<t.minLength?a=`Enter at least ${t.minLength} characters.`:t.maxLength>0&&r.length>t.maxLength&&(a=`Enter no more than ${t.maxLength} characters.`);let m=document.getElementById(t.getAttribute("aria-describedby"));return m.textContent=a,m.hidden=!a,a?t.setAttribute("aria-invalid","true"):t.removeAttribute("aria-invalid"),!a};v=h;let e=i.querySelector('[type="submit"]'),n=i.querySelector("[data-contact-status]"),g=[...i.querySelectorAll("input, textarea")];i.addEventListener("submit",t=>{t.preventDefault(),n.textContent="";let r=g.filter(a=>(a.value=a.value.trim(),!h(a)));if(r.length){r[0].focus();return}n.textContent="Your details passed validation. Your inquiry has not been sent."}),i.addEventListener("input",t=>{n.textContent="",t.target.hasAttribute("aria-invalid")&&h(t.target)}),i.noValidate=!0,e.disabled=!1}var v;var o=document.querySelector("[data-site-header]"),d=o?.querySelector("[data-menu-toggle]"),c=o?.querySelector(".site-navigation");function l(e){d.setAttribute("aria-expanded",String(e)),c.toggleAttribute("data-open",e)}if(d&&c){let e=window.matchMedia("(max-width: 900px)");o.setAttribute("data-menu-ready",""),d.hidden=!1,d.addEventListener("click",()=>l(!c.hasAttribute("data-open"))),e.addEventListener("change",()=>l(!1)),o.addEventListener("keydown",n=>{n.key==="Escape"&&c.hasAttribute("data-open")&&(l(!1),d.focus())}),c.addEventListener("click",n=>{n.target.closest("a")&&e.matches&&l(!1)})}if(o?.hasAttribute("data-overlay-header")){let e=()=>o.toggleAttribute("data-scrolled",window.scrollY>0);e(),o.setAttribute("data-header-ready",""),window.addEventListener("scroll",e,{passive:!0}),window.addEventListener("pageshow",e)}var u=o?.querySelector("[data-product-search-open]"),s=document.getElementById("product-search-dialog");if(u&&typeof s?.showModal=="function"){let e=document.documentElement;u.hidden=!1,u.addEventListener("click",()=>{if(s.open)return;d&&c?.hasAttribute("data-open")&&l(!1);let n=window.innerWidth-e.clientWidth;e.style.setProperty("--product-search-scrollbar",`${n}px`),s.showModal(),s.dispatchEvent(new Event("product-search:open"))}),s.addEventListener("click",n=>{n.target===s&&s.close()}),s.addEventListener("close",()=>{e.style.removeProperty("--product-search-scrollbar"),u.focus({preventScroll:!0})})}})();
+(() => {
+  // assets/src/contact.js
+  var form = document.querySelector("[data-contact-form]");
+  if (form) {
+    let validate2 = function(field) {
+      const value = field.value.trim();
+      let message = "";
+      if (!value && field.required) message = "Please fill out this field.";
+      else if (value && field.validity.typeMismatch) message = "Enter a valid email address.";
+      else if (value && field.minLength > 0 && value.length < field.minLength) {
+        message = `Enter at least ${field.minLength} characters.`;
+      } else if (field.maxLength > 0 && value.length > field.maxLength) {
+        message = `Enter no more than ${field.maxLength} characters.`;
+      }
+      const error = document.getElementById(field.getAttribute("aria-describedby"));
+      error.textContent = message;
+      error.hidden = !message;
+      if (message) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+      return !message;
+    };
+    validate = validate2;
+    const submit = form.querySelector('[type="submit"]');
+    const status = form.querySelector("[data-contact-status]");
+    const fields = [...form.querySelectorAll("input, textarea")];
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      status.textContent = "";
+      const invalid = fields.filter((field) => {
+        field.value = field.value.trim();
+        return !validate2(field);
+      });
+      if (invalid.length) {
+        invalid[0].focus();
+        return;
+      }
+      status.textContent = "Your details passed validation. Your inquiry has not been sent.";
+    });
+    form.addEventListener("input", (event) => {
+      status.textContent = "";
+      if (event.target.hasAttribute("aria-invalid")) validate2(event.target);
+    });
+    form.noValidate = true;
+    submit.disabled = false;
+  }
+  var validate;
+
+  // assets/src/site.js
+  var header = document.querySelector("[data-site-header]");
+  var toggle = header?.querySelector("[data-menu-toggle]");
+  var navigation = header?.querySelector(".site-navigation");
+  function setMenu(open) {
+    toggle.setAttribute("aria-expanded", String(open));
+    navigation.toggleAttribute("data-open", open);
+  }
+  if (toggle && navigation) {
+    const mobile = window.matchMedia("(max-width: 900px)");
+    header.setAttribute("data-menu-ready", "");
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => setMenu(!navigation.hasAttribute("data-open")));
+    mobile.addEventListener("change", () => setMenu(false));
+    header.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && navigation.hasAttribute("data-open")) {
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+    navigation.addEventListener("click", (event) => {
+      if (event.target.closest("a") && mobile.matches) setMenu(false);
+    });
+  }
+  if (header?.hasAttribute("data-overlay-header")) {
+    const syncHeader = () => header.toggleAttribute("data-scrolled", window.scrollY > 0);
+    syncHeader();
+    header.setAttribute("data-header-ready", "");
+    window.addEventListener("scroll", syncHeader, { passive: true });
+    window.addEventListener("pageshow", syncHeader);
+  }
+  var searchButton = header?.querySelector("[data-product-search-open]");
+  var searchDialog = document.getElementById("product-search-dialog");
+  if (searchButton && typeof searchDialog?.showModal === "function") {
+    const root = document.documentElement;
+    searchButton.hidden = false;
+    searchButton.addEventListener("click", () => {
+      if (searchDialog.open) return;
+      if (toggle && navigation?.hasAttribute("data-open")) setMenu(false);
+      const scrollbarWidth = window.innerWidth - root.clientWidth;
+      root.style.setProperty("--product-search-scrollbar", `${scrollbarWidth}px`);
+      searchDialog.showModal();
+      searchDialog.dispatchEvent(new Event("product-search:open"));
+    });
+    searchDialog.addEventListener("click", (event) => {
+      if (event.target === searchDialog) searchDialog.close();
+    });
+    searchDialog.addEventListener("close", () => {
+      root.style.removeProperty("--product-search-scrollbar");
+      searchButton.focus({ preventScroll: true });
+    });
+  }
+})();

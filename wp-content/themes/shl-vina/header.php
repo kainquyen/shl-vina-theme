@@ -5,11 +5,17 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<?php wp_head(); ?>
 </head>
-<body <?php body_class( 'bg-page font-sans text-body text-ink' ); ?>>
+<?php
+$body_layout = is_404() ? 'bg-white' : 'bg-page';
+?>
+<body <?php body_class( 'font-sans text-body text-ink ' . $body_layout ); ?>>
 <?php wp_body_open(); ?>
 
 <a class="screen-reader-text skip-link" href="#main-content">Skip to content</a>
-<header class="sticky top-0 z-10 border-b border-line bg-surface transition-colors motion-reduce:transition-none"
+<?php if ( is_404() ) : ?>
+	<div class="flex min-h-[calc(100dvh-var(--wp-admin--admin-bar--height,0px))] flex-col">
+<?php endif; ?>
+<header class="sticky top-0 z-10 border-b border-line bg-surface transition-colors motion-reduce:transition-none in-[.error404]:border-transparent in-[.error404]:bg-white"
 	data-site-header<?php if ( is_front_page() || is_page_template( 'template-contact.php' ) ) : ?> data-overlay-header<?php endif; ?>>
 	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10 grid min-h-16 grid-cols-[1fr_auto_auto]
 		max-[901px]:grid-rows-[minmax(64px,auto)] items-center gap-x-2 min-[901px]:min-h-[76px] min-[901px]:gap-x-8
