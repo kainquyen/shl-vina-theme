@@ -47,6 +47,9 @@ function shl_vina_section_url( $id ) {
 	if ( 'services' === $id && ( $services_url = shl_vina_template_url( 'template-services.php' ) ) ) {
 		return $services_url;
 	}
+	if ( 'news-events' === $id && ( $news_events_url = shl_vina_template_url( 'template-news-events.php' ) ) ) {
+		return $news_events_url;
+	}
 
 	return ( is_front_page() ? '' : home_url( '/' ) ) . '#' . $id;
 }

@@ -52,6 +52,7 @@ $body_layout = is_404() ? 'bg-white' : 'bg-page';
 					<li><a href="<?php echo esc_url( shl_vina_section_url( 'categories' ) ); ?>">Products</a></li>
 					<li><a href="<?php echo esc_url( shl_vina_section_url( 'about' ) ); ?>">About</a></li>
 					<li><a href="<?php echo esc_url( shl_vina_section_url( 'services' ) ); ?>">Services</a></li>
+					<li><a href="<?php echo esc_url( shl_vina_section_url( 'news-events' ) ); ?>">News & Events</a></li>
 					<li><a href="<?php echo esc_url( shl_vina_section_url( 'contact' ) ); ?>">Contact</a></li>
 				</ul>
 			<?php endif; ?>
