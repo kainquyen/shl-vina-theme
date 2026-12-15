@@ -1,17 +1,21 @@
 <footer class="site-footer bg-white text-ink">
 	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10 pt-10 pb-5 sm:px-8 md:pt-16 lg:pt-20">
-		<div class="grid grid-cols-1 items-start gap-x-5 gap-y-7 md:grid-cols-4">
-			<div class="order-2 md:order-1">
+		<div class="grid grid-cols-1 items-start gap-x-5 gap-y-7 md:grid-cols-5">
+			<div class="order-2 md:order-1 md:col-span-2">
 				<p class="mb-4 text-[0.7rem] font-semibold tracking-[0.18em] text-muted uppercase">Company</p>
 				<p class="max-w-[18ch] font-serif text-[clamp(1.4rem,1.85vw,1.95rem)] leading-tight font-medium tracking-tight">Materials for production and assembly.</p>
+				<div class="mt-5 text-sm leading-relaxed text-muted">
+					<?php get_template_part( 'template-parts/company-contact' ); ?>
+				</div>
 			</div>
 
 			<nav class="order-4 md:order-3" aria-labelledby="footer-navigation-title">
 				<p id="footer-navigation-title" class="mb-3 text-[0.7rem] font-semibold tracking-[0.18em] text-muted uppercase">Explore</p>
 				<ul class="grid grid-cols-2 justify-items-start gap-x-6 text-sm sm:max-w-72 md:grid-cols-1 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a:hover]:underline [&_a:hover]:underline-offset-4">
-					<li><a href="<?php echo esc_url( shl_vina_section_url( 'categories' ) ); ?>">Products</a></li>
 					<li><a href="<?php echo esc_url( shl_vina_section_url( 'about' ) ); ?>">About</a></li>
+					<li><a href="/products">Products</a></li>
 					<li><a href="<?php echo esc_url( shl_vina_section_url( 'services' ) ); ?>">Services</a></li>
+					<li><a href="<?php echo esc_url( shl_vina_section_url( 'news-events' ) ); ?>">Events & News</a></li>
 					<li><a href="<?php echo esc_url( shl_vina_section_url( 'contact' ) ); ?>">Contact us</a></li>
 				</ul>
 			</nav>
@@ -19,11 +23,11 @@
 			<nav class="order-3 md:order-2" aria-labelledby="footer-navigation-title">
 				<p id="footer-navigation-title" class="mb-3 text-[0.7rem] font-semibold tracking-[0.18em] text-muted uppercase">Categories</p>
 				<ul class="grid grid-cols-2 justify-items-start gap-x-6 text-sm sm:max-w-72 md:grid-cols-1 [&_a]:inline-flex [&_a]:min-h-8 [&_a]:items-center [&_a:hover]:underline [&_a:hover]:underline-offset-4">
-					<li><a href="#">Dow Silicon</a></li>
-					<li><a href="#">Henkel</a></li>
-					<li><a href="#">Loctite</a></li>
-					<li><a href="#">Solder</a></li>
-					<li><a href="#">UAV Led Curing</a></li>
+					<li><a href="/products/#category-dow-silicone">Dow Silicon</a></li>
+					<li><a href="/products/#category-henkel">Henkel</a></li>
+					<li><a href="/products/#category-loctite">Loctite</a></li>
+					<li><a href="/products/#category-solder">Solder</a></li>
+					<li><a href="/products/#category-uav-led-curing">UAV Led Curing</a></li>
 				</ul>
 			</nav>
 

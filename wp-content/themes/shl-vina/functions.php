@@ -42,6 +42,9 @@ function shl_vina_section_url( $id ) {
 	if ( 'about' === $id && ( $about_url = shl_vina_template_url( 'template-about.php' ) ) ) {
 		return $about_url;
 	}
+	if ( 'products' === $id && ( $products_url = shl_vina_template_url( 'page-products.php' ) ) ) {
+		return $products_url;
+	}
 	if ( 'services' === $id && ( $services_url = shl_vina_template_url( 'template-services.php' ) ) ) {
 		return $services_url;
 	}

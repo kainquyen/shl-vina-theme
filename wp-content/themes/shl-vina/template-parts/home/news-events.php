@@ -1,5 +1,5 @@
 <?php
-$show_demo  = isset( $_GET['news_demo'] ) && '1' === $_GET['news_demo'];
+$show_demo  = true;
 $now        = current_datetime();
 $today      = $now->setTime( 0, 0 );
 $events     = array();
@@ -15,14 +15,15 @@ if ( $show_demo ) {
 				'title'   => 'Choosing a silicone for electronics assembly',
 				'excerpt' => 'A look at the surfaces, application conditions and curing requirements to consider before requesting material samples.',
 				'date'    => '-2 days',
+                'url'     => '/hello-world',
 			),
-			array( 'title' => 'What to check before a solder trial', 'date' => '-9 days' ),
-			array( 'title' => 'Planning a UV LED curing station', 'date' => '-16 days' ),
+			array( 'title' => 'What to check before a solder trial', 'date' => '-9 days', 'url' => '/hello-world' ),
+			array( 'title' => 'Planning a UV LED curing station', 'date' => '-16 days', 'url' => '/hello-world' ),
 		),
 		'events' => array(
-			array( 'title' => 'Industrial adhesives selection workshop', 'date' => '+14 days', 'place' => 'Bangkok' ),
-			array( 'title' => 'UV LED curing equipment demonstration', 'date' => '+28 days', 'place' => 'Online' ),
-			array( 'title' => 'Solder trial preparation Q&A', 'date' => '+42 days', 'place' => 'Online' ),
+			array( 'title' => 'Industrial adhesives selection workshop', 'date' => '+14 days', 'place' => 'Bangkok', 'url' => '/hello-world' ),
+			array( 'title' => 'UV LED curing equipment demonstration', 'date' => '+28 days', 'place' => 'Online', 'url' => '/hello-world' ),
+			array( 'title' => 'Solder trial preparation Q&A', 'date' => '+42 days', 'place' => 'Online', 'url' => '/hello-world' ),
 		),
 	);
 
@@ -145,7 +146,7 @@ $has_image    = $demo_image || $thumbnail;
 						</p>
 						<h3 class="mt-3 max-w-[30ch] font-serif text-[clamp(1.65rem,2.7vw,2.65rem)] leading-tight font-medium wrap-anywhere text-pretty">
 							<?php if ( ! empty( $featured['url'] ) ) : ?>
-								<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="<?php echo esc_url( $featured['url'] ); ?>"><?php echo esc_html( $featured['title'] ); ?></a>
+								<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="/hello-world"><?php echo esc_html( $featured['title'] ); ?></a>
 							<?php else : ?>
 								<?php echo esc_html( $featured['title'] ); ?>
 							<?php endif; ?>
@@ -172,7 +173,7 @@ $has_image    = $demo_image || $thumbnail;
 										<div class="min-w-0">
 											<h4 class="font-semibold leading-snug wrap-anywhere">
 												<?php if ( $event['url'] ) : ?>
-													<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="<?php echo $event['url']; // Already escaped. ?>"><?php echo esc_html( $event['title'] ); ?></a>
+													<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="/hello-world"><?php echo esc_html( $event['title'] ); ?></a>
 												<?php else : ?>
 													<?php echo esc_html( $event['title'] ); ?>
 												<?php endif; ?>
@@ -196,7 +197,7 @@ $has_image    = $demo_image || $thumbnail;
 										<time class="text-sm text-muted" datetime="<?php echo esc_attr( $item['date'] ); ?>"><?php echo esc_html( $item['date_label'] ); ?></time>
 										<h4 class="text-sm leading-snug font-semibold wrap-anywhere sm:text-base">
 											<?php if ( ! empty( $item['url'] ) ) : ?>
-												<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['title'] ); ?></a>
+												<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="/hello-world"><?php echo esc_html( $item['title'] ); ?></a>
 											<?php else : ?>
 												<?php echo esc_html( $item['title'] ); ?>
 											<?php endif; ?>

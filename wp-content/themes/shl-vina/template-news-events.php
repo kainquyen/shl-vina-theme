@@ -52,7 +52,7 @@ $featured = array(
 	'excerpt' => 'Sample quantities are now available for several silicone grades. See which joints and surfaces they suit, and what to prepare before you request a trial.',
 	'date'    => '2026-12-12',
 	'image'   => '1581091226649-bf2f2b7c4a24',
-	'url'     => '#',
+	'url'     => '/hello-world',
 );
 
 $events = array(
@@ -62,7 +62,7 @@ $events = array(
 		'time'  => '09:00 - 12:00',
 		'place' => 'Bangkok',
 		'type'  => 'Workshop',
-		'url'   => '#',
+		'url'   => '/hello-world',
 	),
 	array(
 		'title' => 'UV LED curing on a running station',
@@ -70,7 +70,7 @@ $events = array(
 		'time'  => '13:30 - 16:00',
 		'place' => 'Rayong',
 		'type'  => 'Live demo',
-		'url'   => '#',
+		'url'   => '/hello-world',
 	),
 	array(
 		'title' => 'Inspecting adhesive application: what to measure',
@@ -78,7 +78,7 @@ $events = array(
 		'time'  => '09:30 - 12:00',
 		'place' => 'Chonburi',
 		'type'  => 'Seminar',
-		'url'   => '#',
+		'url'   => '/hello-world',
 	),
 	array(
 		'title' => 'Meet the team and test your own samples',
@@ -86,7 +86,7 @@ $events = array(
 		'time'  => '10:00 - 15:00',
 		'place' => 'Bangkok',
 		'type'  => 'Open day',
-		'url'   => '#',
+		'url'   => '/hello-world',
 	),
 );
 
@@ -98,42 +98,42 @@ $news = array(
 		'excerpt' => 'Cure time, heat on the part and lamp life all shift. A short guide to what to check before switching a station over.',
 		'date'    => '2026-12-02',
 		'image'   => '1518770660439-4636190af475',
-		'url'     => '#',
+		'url'     => '/hello-world',
 	),
 	array(
 		'title'   => 'How to prepare a trial inquiry that gets a fast answer',
 		'excerpt' => 'Surfaces, assembly method, preferred grade and quantity: the four details that let our team check samples straight away.',
 		'date'    => '2026-11-20',
 		'image'   => '1581092160562-40aa08e78837',
-		'url'     => '#',
+		'url'     => '/hello-world',
 	),
 	array(
 		'title'   => 'Five details to include when you report a delivery problem',
 		'excerpt' => 'Product name, delivery reference, quantity affected, batch details and a photo help us review the delivery and agree the next step.',
 		'date'    => '2026-11-12',
 		'image'   => '1586528116311-ad8dd3c8310d',
-		'url'     => '#',
+		'url'     => '/hello-world',
 	),
 	array(
 		'title'   => 'Comparing adhesive grades: application fit first, then price',
 		'excerpt' => 'A practical way to line up the grade you use today against the alternatives without losing the properties your part depends on.',
 		'date'    => '2026-10-29',
 		'image'   => '1581092918056-0c4c3acd3789',
-		'url'     => '#',
+		'url'     => '/hello-world',
 	),
 	array(
 		'title'   => 'Visiting customers on the line in Rayong and Chonburi',
 		'excerpt' => 'What we learned from a week of station visits, and the questions that came up most often on the production floor.',
 		'date'    => '2026-10-15',
 		'image'   => '1556761175-5973dc0f32e7',
-		'url'     => '#',
+		'url'     => '/hello-world',
 	),
 	array(
 		'title'   => 'Choosing solder for wire harness work',
 		'excerpt' => 'Wire gauge, joint type and rework volume all point to different solder choices. Here is how to narrow them down.',
 		'date'    => '2026-10-02',
 		'image'   => '1603114595741-e60bf9486e04',
-		'url'     => '#',
+		'url'     => '/hello-world',
 	),
 );
 ?>

@@ -21,8 +21,10 @@ get_header();
 		pb-12 sm:px-6 lg:gap-[clamp(4rem,8vh,7.5rem)] lg:px-10 lg:pb-16" data-hero-content>
 		<div>
 			<h1 class="text-[clamp(3.125rem,7.5vw,7.5rem)] leading-[0.98] font-medium tracking-[-0.075em] text-balance"><?php the_title(); ?></h1>
-			<p class="mt-6 max-w-xl text-sm leading-relaxed sm:text-base">APLE Trading Thai CO., Ltd. · Thailand</p>
-			<p class="mt-2 max-w-[48ch] text-white/90">For a product inquiry, include the material or equipment model and the production process you have in mind.</p>
+			<div class="mt-3 max-w-xl text-sm leading-relaxed sm:text-base">
+				<?php get_template_part( 'template-parts/company-contact' ); ?>
+			</div>
+			<p class="mt-5 max-w-[48ch] text-white/90">For a product inquiry, include the material or equipment model and the production process you have in mind.</p>
 		</div>
 
 		<div class="grid items-end lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)]">

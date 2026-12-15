@@ -17,9 +17,9 @@ $body_layout = is_404() ? 'bg-white' : 'bg-page';
 <?php endif; ?>
 <header class="sticky top-0 z-10 border-b border-line bg-surface transition-colors motion-reduce:transition-none in-[.error404]:border-transparent in-[.error404]:bg-white"
 	data-site-header<?php if ( is_front_page() || is_page_template( 'template-contact.php' ) ) : ?> data-overlay-header<?php endif; ?>>
-	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10 grid min-h-16 grid-cols-[1fr_auto_auto]
+	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10 grid min-h-16 grid-cols-[1fr_auto]
 		max-[901px]:grid-rows-[minmax(64px,auto)] items-center gap-x-2 min-[901px]:min-h-[76px] min-[901px]:gap-x-8
-		min-[901px]:grid-cols-[1fr_auto_1fr]">
+		min-[901px]:grid-cols-[1fr_1fr]">
 		<a class="inline-flex max-w-full justify-self-start" href="<?php echo esc_url( home_url( '/' ) ); ?>">
 			<img class="h-13 w-auto max-w-full object-contain min-[901px]:h-16" data-header-logo
 				src="<?php echo esc_url( get_theme_file_uri( 'assets/images/main logo.png' ) ); ?>"
@@ -57,7 +57,7 @@ $body_layout = is_404() ? 'bg-white' : 'bg-page';
 				</ul>
 			<?php endif; ?>
 		</nav>
-		<button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 justify-self-end
+		<!-- <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 justify-self-end
 			rounded-full border px-3 text-[0.78rem] font-semibold whitespace-nowrap hover:bg-panel
 			max-[901px]:col-start-2 max-[901px]:row-start-1 min-[901px]:min-h-[46px] min-[901px]:px-[1.15rem] min-[901px]:text-[0.84rem]"
 			aria-haspopup="dialog" aria-controls="product-search-dialog" data-product-search-open hidden>
@@ -68,7 +68,7 @@ $body_layout = is_404() ? 'bg-white' : 'bg-page';
 				<path d="m21 21-4.34-4.34" />
 				<circle cx="11" cy="11" r="8" />
 			</svg>
-		</button>
+		</button> -->
 	</div>
 </header>
 
