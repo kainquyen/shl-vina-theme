@@ -10,6 +10,7 @@
  * $use_demo = false -> đọc dữ liệu thật. Cần ACF Pro (Flexible Content, Repeater) với các field:
  *
  *   short_description     Text Area
+ *   product_gallery       Gallery (Return Format: Image Array) -> ảnh bổ sung; ảnh đại diện luôn đứng đầu
  *   technical_documents   Repeater -> label (Text), file (File, Return Format: File Array)
  *   spec_sections         Flexible Content, gồm 3 layout:
  *     key_value  (Property list): title (Text), note (Text Area), rows (Repeater: property, value)
@@ -42,11 +43,22 @@ $icon = static function ( string $paths, string $class = 'size-4' ): string {
 $icon_file     = '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>';
 $icon_download = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>';
 $icon_chevron  = '<path d="m9 18 6-6-6-6"/>';
+$icon_chevron_l = '<path d="m15 18-6-6 6-6"/>';
 $icon_arrow_ur = '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>';
 $icon_arrow_r  = '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>';
 
 $theme_image = static function ( string $file ): string {
 	return get_theme_file_uri( 'assets/images/products/' . $file );
+};
+
+// Dựng thẻ <img> đã escape cho dữ liệu mẫu (dữ liệu thật dùng wp_get_attachment_image).
+$gallery_img_class = 'size-full object-contain mix-blend-multiply';
+$make_img          = static function ( string $url, string $alt, array $extra = array() ) use ( $gallery_img_class ): string {
+	$attrs = '';
+	foreach ( $extra as $name => $value ) {
+		$attrs .= ' ' . esc_attr( $name ) . '="' . esc_attr( $value ) . '"';
+	}
+	return '<img class="' . esc_attr( $gallery_img_class ) . '" src="' . esc_url( $url ) . '" alt="' . esc_attr( $alt ) . '"' . $attrs . '>';
 };
 
 // Dán từ Excel: mỗi dòng một hàng, các ô cách nhau bằng Tab. Bỏ qua dòng trống.
@@ -81,7 +93,7 @@ if ( $use_demo ) {
 			'title'    => 'DOWSIL™ 7091 Adhesive Sealant (GREY) (300mL/CRT)',
 			'summary'  => 'High performance, neutral cure silicone adhesive/sealant.',
 			'category' => array( 'name' => 'Dow Silicone', 'slug' => 'dow-silicone' ),
-			'image'    => 'dow-corning-7091-gray-310ml_431x431.jpg',
+			'images'   => array( 'dow-corning-7091-gray-310ml_431x431.jpg', 'unnamed.jpg', 'unnamed-1.jpg', 'packshot-grp-bergquist-gap-filler-tgf-3500lvo-112239-11-2019.jpg' ),
 			'docs'     => array(
 				array( 'label' => 'LDC7091 Grey MSDS', 'url' => '#', 'size' => '184 KB' ),
 				array( 'label' => 'LDC7091_MSDS', 'url' => '#', 'size' => '176 KB' ),
@@ -119,7 +131,7 @@ if ( $use_demo ) {
 			'title'    => 'LOCTITE 263',
 			'summary'  => 'Dual cure, acrylic dimethacrylate ester fluorescent threadlocker designed for the permanent locking and sealing of threaded fasteners.',
 			'category' => array( 'name' => 'Threadlockers', 'slug' => 'threadlockers' ),
-			'image'    => 'LOCTITE-263-44068_1307415.jpg',
+			'images'   => array( 'LOCTITE-263-44068_1307415.jpg', 'Loctite_404_135355_adhesive_9g_NA.jpg', 'Loctite_5452_1265769_thread_sealant_50ml_tube.jpg' ),
 			'docs'     => array(
 				array( 'label' => '263-EN', 'url' => '#', 'size' => '241 KB' ),
 			),
@@ -137,7 +149,7 @@ if ( $use_demo ) {
 			'title'    => 'Cored Solder Wire',
 			'summary'  => 'Cored Solder Wire is specially designed with low residue, chlorine content less than 0.1%, flux content 2.0%+0.5 for Hand/Automatic soldering applications assembly.',
 			'category' => array( 'name' => 'Solder', 'slug' => 'solder' ),
-			'image'    => 'p_170511_06730.jpg',
+			'images'   => array( 'p_170511_06730.jpg' ),
 			'docs'     => array(),
 			'overview' => '<p>Soldering Wire is available in many alloy composition, Sn60 and Sn63 are the most regular used by users and available type as follows: Lead free; No clean; Water soluble, High/moderate/low active rosin core; Solid (No Rosin) and Stainless steel.</p>',
 			'sections' => array(
@@ -155,7 +167,7 @@ if ( $use_demo ) {
 			'title'    => 'Adhesive',
 			'summary'  => 'SM-150G and SM-155P are single component epoxy adhesive, specifically designed for the bonding of surface mount devices to PCB in the lead-free process. SM-150G is suitable for glue dot process and SM-155P is suitable for the printing machine process.',
 			'category' => array( 'name' => 'SMT Assembly', 'slug' => 'smt-assembly' ),
-			'image'    => '',
+			'images'   => array(),
 			'docs'     => array(),
 			'overview' => '',
 			'sections' => array(
@@ -195,12 +207,21 @@ if ( $use_demo ) {
 
 	$data = $variants[ $demo_variant ] ?? reset( $variants );
 
+	// Ảnh mẫu từ thư mục theme: ảnh đầu là ảnh đại diện, các ảnh sau mô phỏng gallery.
+	$images = array();
+	foreach ( $data['images'] as $n => $file ) {
+		$url      = $theme_image( $file );
+		$images[] = array(
+			'html'  => $make_img( $url, 0 === $n ? $data['title'] : $data['title'] . ' (' . ( $n + 1 ) . ')', array( 'loading' => 0 === $n ? 'eager' : 'lazy' ) ),
+			'thumb' => $make_img( $url, '', array( 'loading' => 'lazy' ) ),
+		);
+	}
+
 	$product = array(
 		'title'     => $data['title'],
 		'summary'   => $data['summary'],
 		'category'  => $data['category'],
-		'image_url' => $data['image'] ? $theme_image( $data['image'] ) : '',
-		'thumb'     => '',
+		'images'    => $images,
 		'docs'      => $data['docs'],
 		'overview'  => $data['overview'],
 		'sections'  => $data['sections'],
@@ -297,21 +318,47 @@ if ( $use_demo ) {
 	the_content();
 	$overview = trim( ob_get_clean() );
 
+	// Ảnh sản phẩm: ảnh đại diện đứng đầu, tiếp theo là ảnh trong gallery ACF (trùng ID thì bỏ qua).
+	$title     = get_the_title();
+	$image_ids = array();
+	if ( has_post_thumbnail() ) {
+		$image_ids[] = (int) get_post_thumbnail_id();
+	}
+	$gallery = $field( 'product_gallery' );
+	foreach ( is_array( $gallery ) ? $gallery : array() as $item ) {
+		$image_id = is_array( $item ) ? (int) ( $item['ID'] ?? $item['id'] ?? 0 ) : (int) $item;
+		if ( $image_id && ! in_array( $image_id, $image_ids, true ) ) {
+			$image_ids[] = $image_id;
+		}
+	}
+
+	$images = array();
+	foreach ( $image_ids as $n => $image_id ) {
+		$alt   = trim( (string) get_post_meta( $image_id, '_wp_attachment_image_alt', true ) );
+		$attrs = array(
+			'class'   => $gallery_img_class,
+			'alt'     => $alt ?: ( 0 === $n ? $title : $title . ' (' . ( $n + 1 ) . ')' ),
+			'sizes'   => '(min-width: 1440px) 640px, (min-width: 1024px) 45vw, 92vw',
+			'loading' => 0 === $n ? 'eager' : 'lazy',
+		);
+		if ( 0 === $n ) {
+			$attrs['fetchpriority'] = 'high';
+		}
+		$html = wp_get_attachment_image( $image_id, 'large', false, $attrs );
+		if ( '' === $html ) {
+			continue;
+		}
+		$images[] = array(
+			'html'  => $html,
+			'thumb' => wp_get_attachment_image( $image_id, 'thumbnail', false, array( 'class' => $gallery_img_class, 'alt' => '', 'loading' => 'lazy' ) ),
+		);
+	}
+
 	$product = array(
 		'title'     => get_the_title(),
 		'summary'   => (string) $summary,
 		'category'  => $term ? array( 'name' => $term->name, 'slug' => $term->slug ) : null,
-		'image_url' => '',
-		'thumb'     => get_the_post_thumbnail(
-			null,
-			'large',
-			array(
-				'class'         => 'size-full min-h-0 object-contain mix-blend-multiply',
-				'alt'           => get_the_title(),
-				'loading'       => 'eager',
-				'fetchpriority' => 'high',
-			)
-		),
+		'images'    => $images,
 		'docs'      => $docs,
 		'overview'  => $overview,
 		'sections'  => $sections,
@@ -400,13 +447,51 @@ $prose_classes = 'text-lg leading-relaxed
 
 			<!-- HERO: ảnh sản phẩm (dính khi cuộn trên desktop) | thông tin + tài liệu + liên hệ -->
 			<div class="mt-4 grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
-				<div class="grid aspect-square place-items-center overflow-hidden rounded-card border border-line bg-soft p-8 sm:p-12 lg:sticky lg:top-[calc(var(--site-header-height,0px)+var(--site-toolbar-offset,0px)+1.5rem)]">
-					<?php if ( ! empty( $product['thumb'] ) ) : ?>
-						<?php echo $product['thumb']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-					<?php elseif ( ! empty( $product['image_url'] ) ) : ?>
-						<img class="size-full min-h-0 object-contain mix-blend-multiply" src="<?php echo esc_url( $product['image_url'] ); ?>" alt="<?php echo esc_attr( $product['title'] ); ?>" fetchpriority="high">
-					<?php else : ?>
-						<span class="text-center text-sm text-muted">Image unavailable</span>
+				<!-- Thư viện ảnh: ảnh lớn + nút trước/sau + thumbnail + vuốt trên cảm ứng. Không có JS thì vẫn thấy ảnh đầu tiên. -->
+				<?php $image_total = count( $product['images'] ); ?>
+				<div class="lg:sticky lg:top-[calc(var(--site-header-height,0px)+var(--site-toolbar-offset,0px)+1.5rem)]" data-gallery role="group" aria-roledescription="carousel" aria-label="Product images">
+					<div class="relative aspect-square touch-pan-y overflow-hidden rounded-card border border-line bg-soft" data-viewer>
+						<?php if ( $image_total ) : ?>
+							<?php foreach ( $product['images'] as $i => $image ) : ?>
+								<div class="pointer-events-none absolute inset-0 p-8 opacity-0 data-[active=true]:pointer-events-auto data-[active=true]:opacity-100 motion-safe:transition-opacity motion-safe:duration-200 sm:p-12"
+									data-slide data-active="<?php echo 0 === $i ? 'true' : 'false'; ?>" role="group" aria-roledescription="slide" aria-label="<?php echo esc_attr( ( $i + 1 ) . ' of ' . $image_total ); ?>"<?php echo 0 === $i ? '' : ' aria-hidden="true"'; ?>>
+									<?php echo $image['html']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+								</div>
+							<?php endforeach; ?>
+
+							<?php if ( $image_total > 1 ) : ?>
+								<!-- Điều khiển: ẩn mặc định, JS bật lên -->
+								<div hidden data-controls>
+									<button type="button" class="absolute top-1/2 left-3 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-line bg-white/90 text-ink hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" data-prev aria-label="Previous image">
+										<?php echo $icon( $icon_chevron_l, 'size-5' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									</button>
+									<button type="button" class="absolute top-1/2 right-3 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full border border-line bg-white/90 text-ink hover:border-brand hover:text-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" data-next aria-label="Next image">
+										<?php echo $icon( $icon_chevron, 'size-5' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+									</button>
+									<p class="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-white/90 px-3 py-1 text-xs font-medium tabular-nums" data-counter aria-hidden="true">1 / <?php echo (int) $image_total; ?></p>
+								</div>
+							<?php endif; ?>
+						<?php else : ?>
+							<div class="grid size-full place-items-center">
+								<span class="text-center text-sm text-muted">Image unavailable</span>
+							</div>
+						<?php endif; ?>
+					</div>
+
+					<?php if ( $image_total > 1 ) : ?>
+						<div hidden data-thumbs>
+							<ul class="mt-3 flex gap-3 overflow-x-auto p-1 [scrollbar-width:thin]">
+								<?php foreach ( $product['images'] as $i => $image ) : ?>
+									<li class="shrink-0">
+										<button type="button" class="block size-16 cursor-pointer overflow-hidden rounded-card border border-line bg-soft p-1.5 hover:border-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-[current=true]:border-brand aria-[current=true]:ring-1 aria-[current=true]:ring-brand sm:size-20"
+											data-thumb="<?php echo (int) $i; ?>" aria-label="<?php echo esc_attr( 'Show image ' . ( $i + 1 ) . ' of ' . $image_total ); ?>" aria-current="<?php echo 0 === $i ? 'true' : 'false'; ?>">
+											<?php echo $image['thumb']; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+										</button>
+									</li>
+								<?php endforeach; ?>
+							</ul>
+						</div>
+						<p class="sr-only" role="status" data-status></p>
 					<?php endif; ?>
 				</div>
 
@@ -614,4 +699,87 @@ $prose_classes = 'text-lg leading-relaxed
 		</section>
 	<?php endif; ?>
 </main>
+<?php if ( ! empty( $product['images'] ) && count( $product['images'] ) > 1 ) : ?>
+<script>
+// Thư viện ảnh sản phẩm: bấm thumbnail, nút trước/sau, phím mũi tên hoặc vuốt để đổi ảnh.
+( () => {
+	const gallery = document.querySelector( '[data-gallery]' );
+	if ( ! gallery ) return;
+
+	const viewer = gallery.querySelector( '[data-viewer]' );
+	const slides = [ ...gallery.querySelectorAll( '[data-slide]' ) ];
+	const thumbs = [ ...gallery.querySelectorAll( '[data-thumb]' ) ];
+	const controls = gallery.querySelector( '[data-controls]' );
+	const thumbBar = gallery.querySelector( '[data-thumbs]' );
+	const counter = gallery.querySelector( '[data-counter]' );
+	const status = gallery.querySelector( '[data-status]' );
+	if ( slides.length < 2 ) return;
+
+	let current = 0;
+
+	const show = ( index, focusThumb = false ) => {
+		current = ( index + slides.length ) % slides.length;
+
+		slides.forEach( ( slide, i ) => {
+			const on = i === current;
+			slide.dataset.active = String( on );
+			if ( on ) {
+				slide.removeAttribute( 'aria-hidden' );
+			} else {
+				slide.setAttribute( 'aria-hidden', 'true' );
+			}
+		} );
+		thumbs.forEach( ( thumb, i ) => thumb.setAttribute( 'aria-current', String( i === current ) ) );
+		if ( counter ) counter.textContent = ( current + 1 ) + ' / ' + slides.length;
+		if ( status ) status.textContent = 'Image ' + ( current + 1 ) + ' of ' + slides.length;
+
+		// Đưa thumbnail đang chọn vào giữa thanh. Chỉ cuộn ngang trong thanh, không cuộn trang.
+		const active = thumbs[ current ];
+		if ( active ) {
+			const bar = active.closest( 'ul' );
+			bar.scrollLeft += active.getBoundingClientRect().left - bar.getBoundingClientRect().left - ( bar.clientWidth - active.offsetWidth ) / 2;
+			if ( focusThumb ) active.focus();
+		}
+	};
+
+	thumbs.forEach( ( thumb, i ) => thumb.addEventListener( 'click', () => show( i ) ) );
+
+	const prev = gallery.querySelector( '[data-prev]' );
+	const next = gallery.querySelector( '[data-next]' );
+	if ( prev ) prev.addEventListener( 'click', () => show( current - 1 ) );
+	if ( next ) next.addEventListener( 'click', () => show( current + 1 ) );
+
+	gallery.addEventListener( 'keydown', ( e ) => {
+		const onThumb = e.target.closest( '[data-thumb]' );
+		if ( 'ArrowLeft' === e.key ) {
+			e.preventDefault();
+			show( current - 1, !! onThumb );
+		} else if ( 'ArrowRight' === e.key ) {
+			e.preventDefault();
+			show( current + 1, !! onThumb );
+		}
+	} );
+
+	// Vuốt ngang trên ảnh lớn (cảm ứng hoặc kéo chuột).
+	let startX = null;
+	viewer.addEventListener( 'pointerdown', ( e ) => {
+		startX = e.clientX;
+	} );
+	viewer.addEventListener( 'pointerup', ( e ) => {
+		if ( null === startX ) return;
+		const dx = e.clientX - startX;
+		startX = null;
+		if ( Math.abs( dx ) > 40 ) show( current + ( dx < 0 ? 1 : -1 ) );
+	} );
+	viewer.addEventListener( 'pointercancel', () => {
+		startX = null;
+	} );
+
+	// Chỉ bật điều khiển khi JS chạy được.
+	if ( controls ) controls.hidden = false;
+	if ( thumbBar ) thumbBar.hidden = false;
+	show( 0 );
+} )();
+</script>
+<?php endif; ?>
 <?php get_footer(); ?>
