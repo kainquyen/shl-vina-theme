@@ -118,9 +118,9 @@ $has_image    = $demo_image || $thumbnail;
 	<div class="mx-auto w-full max-w-[1440px] px-4 py-[clamp(3.5rem,7vw,7rem)] md:px-6 lg:px-10">
 		<div class="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 lg:mb-10">
 			<div>
-				<?php if ( $show_demo ) : ?>
+				<!-- <?php if ( $show_demo ) : ?>
 					<p class="mb-2 text-sm font-semibold text-brand">Demo preview · Sample content</p>
-				<?php endif; ?>
+				<?php endif; ?> -->
 				<h2 id="news-title" class="font-serif text-section font-medium text-balance">News &amp; Events</h2>
 			</div>
 			<?php if ( $archive_url ) : ?>

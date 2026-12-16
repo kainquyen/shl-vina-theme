@@ -1,6 +1,6 @@
 <?php
 $company_address = '846 1 Lasalle Rd, Bang Na Tai, Bang Na, Bangkok 10260, Thailand';
-$maps_url        = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $company_address );
+$maps_url        = 'https://maps.app.goo.gl/DjYCF94iHpySvWHX6';
 ?>
 <address class="grid gap-2 not-italic">
 	<a class="w-fit flex items-center gap-3 underline-offset-4 hover:underline" href="<?php echo esc_url( $maps_url ); ?>">
@@ -12,3 +12,11 @@ $maps_url        = 'https://www.google.com/maps/search/?api=1&query=' . rawurlen
 		+66 96 398 2954
 	</a>
 </address>
+<?php if ( ! empty( $args['show_map_link'] ) ) : ?>
+	<a class="mt-7 inline-flex min-h-11 items-center gap-3 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover" href="<?php echo esc_url( $maps_url ); ?>">
+		Open in Google Maps
+		<svg class="lucide lucide-arrow-up-right size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+			<path d="M7 7h10v10"/><path d="M7 17 17 7"/>
+		</svg>
+	</a>
+<?php endif; ?>

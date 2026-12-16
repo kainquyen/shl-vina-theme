@@ -44,9 +44,9 @@
 			</a>
 		</div>
 
-		<div class="mt-[clamp(3.25rem,8vw,8.5rem)] overflow-clip [container-type:inline-size]">
+		<!-- <div class="mt-[clamp(3.25rem,8vw,8.5rem)] overflow-clip [container-type:inline-size]">
 			<p class="text-center font-[Arial_Black,Arial,sans-serif] text-[32cqw] leading-[0.82] font-black tracking-[-0.055em] text-deep">APLE</p>
-		</div>
+		</div> -->
 
 		<div class="mt-[clamp(2rem,4vw,4.5rem)] flex flex-col gap-2 text-xs leading-relaxed text-muted items-center md:flex-row md:items-end md:justify-between md:gap-8">
 			<small class="text-xs">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> APLE Trading Thai CO., Ltd.</small>

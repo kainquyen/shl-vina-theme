@@ -2,30 +2,56 @@
 /**
  * Single product template (custom post type: shl_products).
  *
- * WordPress tự chọn file này cho mọi sản phẩm nhờ tên file: single-{post_type}.php.
- * Tin tức (post thường) vẫn dùng single.php.
  *
  * $use_demo = true  -> hiển thị sản phẩm mẫu (mở sản phẩm nào cũng thấy bản mẫu).
- *                      Đổi $demo_variant để xem 2 kiểu nội dung: 'dowsil' (bảng thông số) / 'loctite' (đoạn văn + bullet).
- * $use_demo = false -> đọc dữ liệu thật. Cần ACF (Advanced Custom Fields) với các field:
- *   short_description      Text Area
- *   technical_documents    Repeater  -> label (Text), file (File, Return Format: File Array)
- *   specifications         Repeater  -> property (Text), value (Text)
- *   specifications_note    Text Area (tuỳ chọn)
+ *                      Đổi $demo_variant để xem các dạng dữ liệu:
+ *                      'dowsil' (danh sách thuộc tính), 'loctite' (đoạn văn + bullet),
+ *                      'solder' (bảng ma trận), 'adhesive' (nhiều bảng + văn bản).
+ * $use_demo = false -> đọc dữ liệu thật. Cần ACF Pro (Flexible Content, Repeater) với các field:
+ *
+ *   short_description     Text Area
+ *   technical_documents   Repeater -> label (Text), file (File, Return Format: File Array)
+ *   spec_sections         Flexible Content, gồm 3 layout:
+ *     key_value  (Property list): title (Text), note (Text Area), rows (Repeater: property, value)
+ *     table      (Data table)   : title (Text), note (Text Area), data (Text Area, dán từ Excel),
+ *                                 header_row (True/False), first_column_header (True/False)
+ *     text       (Text / images): title (Text), content (WYSIWYG)
+ *
+ *   Field cũ `specifications` (Repeater property/value) + `specifications_note` vẫn được đọc
+ *   nếu `spec_sections` đang trống, nên sản phẩm đã nhập theo cấu hình cũ không bị mất.
  *   Phần "Overview" lấy từ trình soạn thảo mặc định của bài (the_content).
  *   Category lấy từ taxonomy 'category' có sẵn.
+ *
+ * Cú pháp trong ô "data" của layout table:
+ *   - Mỗi dòng là một hàng, các ô cách nhau bằng phím Tab (dán trực tiếp từ Excel / Google Sheets).
+ *   - Muốn xuống dòng trong một ô, viết " // " giữa hai phần.
  */
 
 get_header();
 the_post();
+$ID = get_the_ID();
+$post = get_post( $ID );
+$categories = get_the_category( $ID );
+if ( ! empty( $categories ) ) {
+    foreach ( $categories as $category ) {
+        // echo $category->term_id; // Category ID
+        $category_name = $category->name;    // Category Name
+        $category_slug = $category->slug;    // Category Slug
+        // echo get_category_link( $category->term_id ); // Category URL
+    }
+}
+if($post) {
+	$title = get_the_title( $post );
+	$excerpt = get_the_excerpt( $post );
+	$permalink = get_permalink( $ID );
+	$thumbnail = get_the_post_thumbnail_url( $ID, 'full' );
+}
 
-$use_demo     = true;
-$demo_variant = 'dowsil';
+$use_demo     = false;
+$demo_variant = 'solder';
 
 $contact_url = shl_vina_contact_url();
 $catalog_url = shl_vina_catalog_url() ?: shl_vina_section_url( 'categories' );
-
-$default_spec_note = 'These values are typical properties and are not intended for use in preparing specifications.';
 
 $icon = static function ( string $paths, string $class = 'size-4' ): string {
 	return '<svg class="' . esc_attr( $class ) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . $paths . '</svg>';
@@ -41,53 +67,81 @@ $theme_image = static function ( string $file ): string {
 	return get_theme_file_uri( 'assets/images/products/' . $file );
 };
 
+// Dán từ Excel: mỗi dòng một hàng, các ô cách nhau bằng Tab. Bỏ qua dòng trống.
+$parse_table = static function ( string $raw ): array {
+	$rows = array();
+	foreach ( preg_split( '/\R/u', trim( $raw ) ) as $line ) {
+		if ( '' === trim( $line ) ) {
+			continue;
+		}
+		$rows[] = array_map( 'trim', explode( "\t", $line ) );
+	}
+	return $rows;
+};
+
+// Escape nội dung ô, đổi " // " thành xuống dòng.
+$cell = static function ( string $value ): string {
+	return nl2br( esc_html( str_replace( ' // ', "\n", $value ) ) );
+};
+
 /* ------------------------------------------------------------------
  * DỮ LIỆU
+ *
+ * Mỗi "section" thông số có dạng:
+ *   list : type, title, note, rows = array( array( property, value ), ... )
+ *   table: type, title, note, raw (chuỗi Tab), header_row (bool), first_col (bool)
+ *   text : type, title, note, html
  * ----------------------------------------------------------------*/
 
 if ( $use_demo ) {
 	$variants = array(
-		'dowsil'  => array(
-			'title'      => 'DOWSIL™ 7091 Adhesive Sealant (GREY) (300mL/CRT)',
-			'summary'    => 'High performance, neutral cure silicone adhesive/sealant.',
-			'category'   => array( 'name' => 'Dow Silicone', 'slug' => 'dow-silicone' ),
-			'image'      => 'dow-corning-7091-gray-310ml_431x431.jpg',
-			'docs'       => array(
+		'dowsil'   => array(
+			'title'    => 'DOWSIL™ 7091 Adhesive Sealant (GREY) (300mL/CRT)',
+			'summary'  => 'High performance, neutral cure silicone adhesive/sealant.',
+			'category' => array( 'name' => 'Dow Silicone', 'slug' => 'dow-silicone' ),
+			'image'    => 'dow-corning-7091-gray-310ml_431x431.jpg',
+			'docs'     => array(
 				array( 'label' => 'LDC7091 Grey MSDS', 'url' => '#', 'size' => '184 KB' ),
 				array( 'label' => 'LDC7091_MSDS', 'url' => '#', 'size' => '176 KB' ),
 				array( 'label' => 'LDC7091_Technical Data Sheet', 'url' => '#', 'size' => '312 KB' ),
 				array( 'label' => '다우케미칼 인상공문(LDC7091)', 'url' => '#', 'size' => '96 KB' ),
 			),
-			'overview'   => '',
-			'specs'      => array(
-				array( 'Adhesion to', 'Glass, Aluminum, Plastic, Steel, Ceramic' ),
-				array( 'Color', 'Black, White, Grey' ),
-				array( 'Cure Type', 'Alkoxy Cure' ),
-				array( 'Durometer – Shore A', '37 Shore A' ),
-				array( 'Elongation', '680 %' ),
-				array( 'Number of Parts', 'One' ),
-				array( 'Processing', '1 part' ),
-				array( 'Product Technology', 'RTV Adhesives and Sealants' ),
-				array( 'Resistance to', 'High Temperature (up to 350°F/177°C)' ),
-				array( 'Service Temperature High', '180 °C' ),
-				array( 'Service Temperature Low', '-55 °C' ),
-				array( 'Shelf Life', '360 Days' ),
-				array( 'Specific Gravity @ 25C', '1.4' ),
-				array( 'Tear Strength', '86 ppi' ),
-				array( 'Temperature Stable', 'High, Low' ),
-				array( 'Tensile Strength', '363 psi' ),
+			'overview' => '',
+			'sections' => array(
+				array(
+					'type'  => 'list',
+					'title' => '',
+					'note'  => 'These values are typical properties and are not intended for use in preparing specifications.',
+					'rows'  => array(
+						array( 'Adhesion to', 'Glass, Aluminum, Plastic, Steel, Ceramic' ),
+						array( 'Color', 'Black, White, Grey' ),
+						array( 'Cure Type', 'Alkoxy Cure' ),
+						array( 'Durometer – Shore A', '37 Shore A' ),
+						array( 'Elongation', '680 %' ),
+						array( 'Number of Parts', 'One' ),
+						array( 'Processing', '1 part' ),
+						array( 'Product Technology', 'RTV Adhesives and Sealants' ),
+						array( 'Resistance to', 'High Temperature (up to 350°F/177°C)' ),
+						array( 'Service Temperature High', '180 °C' ),
+						array( 'Service Temperature Low', '-55 °C' ),
+						array( 'Shelf Life', '360 Days' ),
+						array( 'Specific Gravity @ 25C', '1.4' ),
+						array( 'Tear Strength', '86 ppi' ),
+						array( 'Temperature Stable', 'High, Low' ),
+						array( 'Tensile Strength', '363 psi' ),
+					),
+				),
 			),
-			'spec_note'  => '',
 		),
-		'loctite' => array(
-			'title'      => 'LOCTITE 263',
-			'summary'    => 'Dual cure, acrylic dimethacrylate ester fluorescent threadlocker designed for the permanent locking and sealing of threaded fasteners.',
-			'category'   => array( 'name' => 'Threadlockers', 'slug' => 'threadlockers' ),
-			'image'      => 'LOCTITE-263-44068_1307415.jpg',
-			'docs'       => array(
+		'loctite'  => array(
+			'title'    => 'LOCTITE 263',
+			'summary'  => 'Dual cure, acrylic dimethacrylate ester fluorescent threadlocker designed for the permanent locking and sealing of threaded fasteners.',
+			'category' => array( 'name' => 'Threadlockers', 'slug' => 'threadlockers' ),
+			'image'    => 'LOCTITE-263-44068_1307415.jpg',
+			'docs'     => array(
 				array( 'label' => '263-EN', 'url' => '#', 'size' => '241 KB' ),
 			),
-			'overview'   => '<p>LOCTITE® 263 is a red, dual cure, acrylic dimethacrylate ester fluorescent threadlocker designed for the permanent locking and sealing of threaded fasteners. It cures between close fitting metal surfaces and prevents loosening and leakage from shock and vibration. It works on active metals (e.g. brass, copper) and passive substrates such as stainless steel and plated surfaces.</p>
+			'overview' => '<p>LOCTITE® 263 is a red, dual cure, acrylic dimethacrylate ester fluorescent threadlocker designed for the permanent locking and sealing of threaded fasteners. It cures between close fitting metal surfaces and prevents loosening and leakage from shock and vibration. It works on active metals (e.g. brass, copper) and passive substrates such as stainless steel and plated surfaces.</p>
 <ul>
 	<li>Designed for the permanent locking and sealing of threaded fasteners</li>
 	<li>Prevents loosening and leakage from shock and vibration</li>
@@ -95,8 +149,65 @@ if ( $use_demo ) {
 	<li>Provides robust curing performance</li>
 	<li>Offers high temperature performance and oil tolerance</li>
 </ul>',
-			'specs'      => array(),
-			'spec_note'  => '',
+			'sections' => array(),
+		),	
+		'solder'   => array(
+			'title'    => 'Cored Solder Wire',
+			'summary'  => 'Cored Solder Wire is specially designed with low residue, chlorine content less than 0.1%, flux content 2.0%+0.5 for Hand/Automatic soldering applications assembly.',
+			'category' => array( 'name' => 'Solder', 'slug' => 'solder' ),
+			'image'    => 'p_170511_06730.jpg',
+			'docs'     => array(),
+			'overview' => '<p>Soldering Wire is available in many alloy composition, Sn60 and Sn63 are the most regular used by users and available type as follows: Lead free; No clean; Water soluble, High/moderate/low active rosin core; Solid (No Rosin) and Stainless steel.</p>',
+			'sections' => array(
+				array(
+					'type'       => 'table',
+					'title'      => '',
+					'note'       => '',
+					'raw'        => "Alloy / FLUX\t70A\t70B\nSn/Pb\tv\tv\nFlux Content (%)\t2±1\t2±1\nHalogens Content (%)\t0.1~0.5\t0.5~1.0\nCharacteristic\tFor Pb process\tFor Pb process",
+					'header_row' => true,
+					'first_col'  => true,
+				),
+			),
+		),
+		'adhesive' => array(
+			'title'    => 'Adhesive',
+			'summary'  => 'SM-150G and SM-155P are single component epoxy adhesive, specifically designed for the bonding of surface mount devices to PCB in the lead-free process. SM-150G is suitable for glue dot process and SM-155P is suitable for the printing machine process.',
+			'category' => array( 'name' => 'SMT Assembly', 'slug' => 'smt-assembly' ),
+			'image'    => '',
+			'docs'     => array(),
+			'overview' => '',
+			'sections' => array(
+				array(
+					'type'       => 'table',
+					'title'      => 'Physical Characteristics and Application',
+					'note'       => '',
+					'raw'        => "NO.\tItems\tSpecification\n1\tChemical Type\tEpoxy\n2\tComponents\tOne component\n3\tCure Type\tHeat cure\n4\tApplication\tSurface mount adhesive\n5\tSuitable Process\tSM-150G : Glue dot process // SM-155P : Printing machine process\n6\tViscosity (Brookfield / 5.0rpm / 25°C)\tSM-150G: 55,000 ± 10000 cps // SM-155P: 35,000 ± 7000 cps\n7\tThixotropy index\tSM-150G: 6.5 ± 1.0 // SM-155P: 5.0 ± 0.7",
+					'header_row' => true,
+					'first_col'  => false,
+				),
+				array(
+					'type'       => 'table',
+					'title'      => 'Typical Curing Performance',
+					'note'       => 'Curing rates depend on the mass of material to be heated and intimate contact with the heat sources. Other curing conditions may also yield satisfied results. Recommended conditions for curing are as follows.',
+					'raw'        => "Curing Temperature\t150°C\t125°C\t100°C\nCuring Time\t1.5~2.0 min\t2.0~3.0 min\t9.0~10 min",
+					'header_row' => false,
+					'first_col'  => true,
+				),
+				array(
+					'type'       => 'table',
+					'title'      => 'Performance of Push-off Strength',
+					'note'       => '',
+					'raw'        => "Push-off Strength\t\tShear Strength (N/mm2)\tShear forces (Kgf)\nChip Size\t(Chip:1206R)\t≥15.0\t≥7.0\n\t(Chip:0805R)\t≥10.0\t≥2.5\n\t(Chip:0603R)\t≥10.0\t≥1.5",
+					'header_row' => true,
+					'first_col'  => false,
+				),
+				array(
+					'type'  => 'text',
+					'title' => 'Packaging',
+					'note'  => '',
+					'html'  => '<p>SM-150G is syringe based packaging, and the capacities are 10mL, 30mL, and 300ml. SM-155P can be provided with syringe and jar packaging. The capacity is 250mL.</p>',
+				),
+			),
 		),
 	);
 
@@ -106,12 +217,11 @@ if ( $use_demo ) {
 		'title'     => $data['title'],
 		'summary'   => $data['summary'],
 		'category'  => $data['category'],
-		'image_url' => $theme_image( $data['image'] ),
+		'image_url' => $data['image'] ? $theme_image( $data['image'] ) : '',
 		'thumb'     => '',
 		'docs'      => $data['docs'],
 		'overview'  => $data['overview'],
-		'specs'     => $data['specs'],
-		'spec_note' => $data['spec_note'],
+		'sections'  => $data['sections'],
 	);
 
 	$related_label = $data['category']['name'];
@@ -145,11 +255,54 @@ if ( $use_demo ) {
 		);
 	}
 
-	$specs = array();
-	$rows  = $field( 'specifications' );
-	foreach ( is_array( $rows ) ? $rows : array() as $row ) {
-		if ( ! empty( $row['property'] ) ) {
-			$specs[] = array( $row['property'], $row['value'] ?? '' );
+	// Các khối thông số: đọc từ Flexible Content, mỗi layout map sang một "section".
+	$sections = array();
+	$blocks   = $field( 'spec_sections' );
+	foreach ( is_array( $blocks ) ? $blocks : array() as $block ) {
+		$layout = $block['acf_fc_layout'] ?? '';
+		$base   = array(
+			'title' => (string) ( $block['title'] ?? '' ),
+			'note'  => (string) ( $block['note'] ?? '' ),
+		);
+
+		if ( 'property_list' === $layout ) {
+			$list = array();
+			foreach ( is_array( $block['rows'] ?? null ) ? $block['rows'] : array() as $row ) {
+				if ( ! empty( $row['property'] ) ) {
+					$list[] = array( $row['property'], $row['value'] ?? '' );
+				}
+			}
+			if ( $list ) {
+				$sections[] = $base + array( 'type' => 'list', 'rows' => $list );
+			}
+		} elseif ( 'data_table' === $layout && ! empty( $block['data'] ) ) {
+			$sections[] = $base + array(
+				'type'       => 'table',
+				'raw'        => (string) $block['data'],
+				'header_row' => ! empty( $block['header_row'] ),
+				'first_col'  => ! empty( $block['first_column_header'] ),
+			);
+		} elseif ( 'text_images' === $layout && ! empty( $block['content'] ) ) {
+			$sections[] = $base + array( 'type' => 'text', 'html' => (string) $block['content'] );
+		}
+	}
+
+	// Tương thích cấu hình cũ: field `specifications` (+ `specifications_note`).
+	if ( ! $sections ) {
+		$legacy = array();
+		$rows   = $field( 'specifications' );
+		foreach ( is_array( $rows ) ? $rows : array() as $row ) {
+			if ( ! empty( $row['property'] ) ) {
+				$legacy[] = array( $row['property'], $row['value'] ?? '' );
+			}
+		}
+		if ( $legacy ) {
+			$sections[] = array(
+				'type'  => 'list',
+				'title' => '',
+				'note'  => (string) $field( 'specifications_note' ),
+				'rows'  => $legacy,
+			);
 		}
 	}
 
@@ -179,8 +332,7 @@ if ( $use_demo ) {
 		),
 		'docs'      => $docs,
 		'overview'  => $overview,
-		'specs'     => $specs,
-		'spec_note' => (string) $field( 'specifications_note' ),
+		'sections'  => $sections,
 	);
 
 	// Sản phẩm liên quan: cùng category, ngẫu nhiên. Không có thì ẩn khối này.
@@ -219,7 +371,6 @@ if ( $use_demo ) {
 }
 
 $category_url = ( $product['category'] && $catalog_url ) ? $catalog_url . '#category-' . $product['category']['slug'] : '';
-$spec_note    = $product['spec_note'] ?: $default_spec_note;
 $request_url  = $contact_url ? add_query_arg( array( 'topic' => 'product', 'product' => $product['title'] ), $contact_url ) : '';
 
 $prose_classes = 'text-lg leading-relaxed
@@ -230,6 +381,7 @@ $prose_classes = 'text-lg leading-relaxed
 	[&_ul]:mt-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mt-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:mt-2 [&_li]:pl-1
 	[&_a]:text-brand [&_a]:underline [&_a]:underline-offset-4 [&_a:hover]:text-brand-hover
 	[&_strong]:font-semibold
+	[&_figure]:mt-8 [&_figure]:mb-0 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-card
 	[&_table]:mt-6 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:text-left [&_table]:text-base
 	[&_th]:border-b [&_th]:border-line [&_th]:py-3 [&_th]:pr-6 [&_th]:font-semibold
 	[&_td]:border-b [&_td]:border-line [&_td]:py-3 [&_td]:pr-6';
@@ -323,16 +475,16 @@ $prose_classes = 'text-lg leading-relaxed
 								Contact us about this product
 								<?php echo $icon( $icon_arrow_ur ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							</a>
-							<!-- <?php if ( $catalog_url ) : ?>
+							<?php if ( $catalog_url ) : ?>
 								<a class="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4 hover:text-brand-hover" href="<?php echo esc_url( $catalog_url ); ?>">Back to all products</a>
-							<?php endif; ?> -->
+							<?php endif; ?>
 						</div>
 					<?php endif; ?>
 				</div>
 			</div>
 		</div>
 
-		<!-- CHI TIẾT: mỗi phần chỉ hiện khi có dữ liệu (đoạn văn, bảng thông số, hoặc cả hai) -->
+		<!-- CHI TIẾT: mỗi phần chỉ hiện khi có dữ liệu -->
 		<?php if ( $product['overview'] ) : ?>
 			<section class="border-t border-line" aria-labelledby="overview-title">
 				<div class="mx-auto grid max-w-[1440px] gap-6 px-4 py-[clamp(2.5rem,5vw,4rem)] sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12 lg:px-10">
@@ -344,20 +496,80 @@ $prose_classes = 'text-lg leading-relaxed
 			</section>
 		<?php endif; ?>
 
-		<?php if ( $product['specs'] ) : ?>
+		<?php if ( $product['sections'] ) : ?>
 			<section class="border-t border-line" aria-labelledby="specs-title">
 				<div class="mx-auto grid max-w-[1440px] gap-6 px-4 py-[clamp(2.5rem,5vw,4rem)] sm:px-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-12 lg:px-10">
 					<h2 id="specs-title" class="font-serif text-[clamp(1.75rem,2.6vw,2.25rem)] leading-tight font-medium">Specifications</h2>
-					<div>
-						<p class="mb-6 max-w-[64ch] text-sm text-muted"><?php echo esc_html( $spec_note ); ?></p>
-						<dl class="border-t border-line lg:columns-2 lg:gap-x-16">
-							<?php foreach ( $product['specs'] as $spec ) : ?>
-								<div class="flex break-inside-avoid items-baseline justify-between gap-6 border-b border-line py-3">
-									<dt class="min-w-0 text-sm text-muted"><?php echo esc_html( $spec[0] ); ?></dt>
-									<dd class="min-w-0 text-right font-medium wrap-anywhere"><?php echo esc_html( $spec[1] ); ?></dd>
+
+					<div class="min-w-0 space-y-12">
+						<?php foreach ( $product['sections'] as $index => $section ) : ?>
+							<?php
+							$title_id = 'spec-' . $index . '-title';
+							$has_head = '' !== $section['title'] || '' !== $section['note'];
+							?>
+							<div>
+								<?php if ( '' !== $section['title'] ) : ?>
+									<h3 id="<?php echo esc_attr( $title_id ); ?>" class="font-serif text-2xl leading-tight font-medium text-pretty"><?php echo esc_html( $section['title'] ); ?></h3>
+								<?php endif; ?>
+								<?php if ( '' !== $section['note'] ) : ?>
+									<p class="max-w-[64ch] text-sm text-muted <?php echo '' !== $section['title'] ? 'mt-2' : ''; ?>"><?php echo esc_html( $section['note'] ); ?></p>
+								<?php endif; ?>
+
+								<div class="<?php echo $has_head ? 'mt-5' : ''; ?>">
+									<?php if ( 'list' === $section['type'] ) : ?>
+										<!-- Danh sách thuộc tính: 2 cột trên desktop, đọc từ trên xuống từng cột -->
+										<dl class="border-t border-line lg:columns-2 lg:gap-x-16">
+											<?php foreach ( $section['rows'] as $row ) : ?>
+												<div class="flex break-inside-avoid items-baseline justify-between gap-6 border-b border-line py-3">
+													<dt class="min-w-0 text-sm text-muted"><?php echo esc_html( $row[0] ); ?></dt>
+													<dd class="min-w-0 text-right font-medium wrap-anywhere"><?php echo esc_html( $row[1] ); ?></dd>
+												</div>
+											<?php endforeach; ?>
+										</dl>
+
+									<?php elseif ( 'table' === $section['type'] ) : ?>
+										<?php
+										$table_rows = $parse_table( $section['raw'] );
+										$columns    = $table_rows ? max( array_map( 'count', $table_rows ) ) : 0;
+										$head_row   = ( $section['header_row'] && $table_rows ) ? array_shift( $table_rows ) : null;
+										?>
+										<?php if ( $columns ) : ?>
+											<div class="overflow-x-auto rounded-card border border-line">
+												<table class="w-full min-w-[28rem] border-collapse text-left text-sm sm:text-base"<?php echo '' !== $section['title'] ? ' aria-labelledby="' . esc_attr( $title_id ) . '"' : ''; ?>>
+													<?php if ( $head_row ) : ?>
+														<thead class="bg-soft">
+															<tr>
+																<?php foreach ( array_pad( $head_row, $columns, '' ) as $value ) : ?>
+																	<th scope="col" class="px-4 py-3 align-bottom font-semibold"><?php echo $cell( $value ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
+																<?php endforeach; ?>
+															</tr>
+														</thead>
+													<?php endif; ?>
+													<tbody>
+														<?php foreach ( $table_rows as $row_index => $table_row ) : ?>
+															<tr class="<?php echo ( $head_row || $row_index > 0 ) ? 'border-t border-line' : ''; ?>">
+																<?php foreach ( array_pad( $table_row, $columns, '' ) as $col_index => $value ) : ?>
+																	<?php if ( 0 === $col_index && $section['first_col'] ) : ?>
+																		<th scope="row" class="bg-soft px-4 py-3 align-top font-semibold"><?php echo $cell( $value ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></th>
+																	<?php else : ?>
+																		<td class="px-4 py-3 align-top"><?php echo $cell( $value ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></td>
+																	<?php endif; ?>
+																<?php endforeach; ?>
+															</tr>
+														<?php endforeach; ?>
+													</tbody>
+												</table>
+											</div>
+										<?php endif; ?>
+
+									<?php else : ?>
+										<div class="max-w-[72ch] <?php echo esc_attr( $prose_classes ); ?>">
+											<?php echo wp_kses_post( $section['html'] ); ?>
+										</div>
+									<?php endif; ?>
 								</div>
-							<?php endforeach; ?>
-						</dl>
+							</div>
+						<?php endforeach; ?>
 					</div>
 				</div>
 			</section>
