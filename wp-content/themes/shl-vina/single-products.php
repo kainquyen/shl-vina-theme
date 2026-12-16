@@ -29,24 +29,6 @@
 
 get_header();
 the_post();
-$ID = get_the_ID();
-$post = get_post( $ID );
-$categories = get_the_category( $ID );
-if ( ! empty( $categories ) ) {
-    foreach ( $categories as $category ) {
-        // echo $category->term_id; // Category ID
-        $category_name = $category->name;    // Category Name
-        $category_slug = $category->slug;    // Category Slug
-        // echo get_category_link( $category->term_id ); // Category URL
-    }
-}
-if($post) {
-	$title = get_the_title( $post );
-	$excerpt = get_the_excerpt( $post );
-	$permalink = get_permalink( $ID );
-	$thumbnail = get_the_post_thumbnail_url( $ID, 'full' );
-}
-
 $use_demo     = false;
 $demo_variant = 'solder';
 
@@ -341,7 +323,7 @@ if ( $use_demo ) {
 	if ( $term ) {
 		$related_posts = get_posts(
 			array(
-				'post_type'           => 'shl_products',
+				'post_type'           => 'products',
 				'post_status'         => 'publish',
 				'posts_per_page'      => 4,
 				'post__not_in'        => array( get_the_ID() ),
@@ -440,7 +422,7 @@ $prose_classes = 'text-lg leading-relaxed
 					<h1 id="product-title" class="mt-4 font-serif text-[clamp(2rem,3.6vw,3.25rem)] leading-[1.08] font-medium tracking-[-0.035em] text-pretty wrap-anywhere"><?php echo esc_html( $product['title'] ); ?></h1>
 
 					<?php if ( $product['summary'] ) : ?>
-						<p class="mt-4 max-w-[52ch] text-base leading-relaxed text-muted sm:text-lg"><?php echo esc_html( $product['summary'] ); ?></p>
+						<p class="mt-4 text-base leading-relaxed text-muted sm:text-lg"><?php echo nl2br( esc_html( $product['summary'] ) ); ?></p>
 					<?php endif; ?>
 
 					<?php if ( $product['docs'] ) : ?>
@@ -475,9 +457,9 @@ $prose_classes = 'text-lg leading-relaxed
 								Contact us about this product
 								<?php echo $icon( $icon_arrow_ur ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 							</a>
-							<?php if ( $catalog_url ) : ?>
+							<!-- <?php if ( $catalog_url ) : ?>
 								<a class="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline underline-offset-4 hover:text-brand-hover" href="<?php echo esc_url( $catalog_url ); ?>">Back to all products</a>
-							<?php endif; ?>
+							<?php endif; ?> -->
 						</div>
 					<?php endif; ?>
 				</div>
@@ -512,7 +494,7 @@ $prose_classes = 'text-lg leading-relaxed
 									<h3 id="<?php echo esc_attr( $title_id ); ?>" class="font-serif text-2xl leading-tight font-medium text-pretty"><?php echo esc_html( $section['title'] ); ?></h3>
 								<?php endif; ?>
 								<?php if ( '' !== $section['note'] ) : ?>
-									<p class="max-w-[64ch] text-sm text-muted <?php echo '' !== $section['title'] ? 'mt-2' : ''; ?>"><?php echo esc_html( $section['note'] ); ?></p>
+									<p class="text-sm text-muted <?php echo '' !== $section['title'] ? 'mt-2' : ''; ?>"><?php echo esc_html( $section['note'] ); ?></p>
 								<?php endif; ?>
 
 								<div class="<?php echo $has_head ? 'mt-5' : ''; ?>">

@@ -14,9 +14,9 @@ $initial_visible = 12;
 
 $contact_url = shl_vina_contact_url();
 
-$products = post_type_exists( 'shl_products' ) ? get_posts(
+$products = post_type_exists( 'products' ) ? get_posts(
 	array(
-		'post_type'        => 'shl_products',
+		'post_type'        => 'products',
 		'post_status'      => 'publish',
 		'posts_per_page'   => -1,
 		'orderby'          => array( 'title' => 'ASC', 'ID' => 'ASC' ),
@@ -38,7 +38,7 @@ $logos['uv-curing'] = $logos['uv-led-curing'];
 $categories       = array();
 $other_products   = array();
 $default_category = (int) get_option( 'default_category' );
-$uses_categories  = is_object_in_taxonomy( 'shl_products', 'category' );
+$uses_categories  = is_object_in_taxonomy( 'products', 'category' );
 
 foreach ( $products as $product ) {
 	$terms       = $uses_categories ? get_the_terms( $product, 'category' ) : false;
