@@ -1,4 +1,5 @@
 <?php
+$site_info          = aple_trading_site_settings();
 $footer_header_menu = wp_get_nav_menu_object( 'Header Menu' );
 $footer_explore     = '';
 
@@ -47,7 +48,9 @@ if ( $footer_catalog_url && is_object_in_taxonomy( 'products', 'category' ) ) {
 		<div class="grid grid-cols-1 items-start gap-x-5 gap-y-7 md:grid-cols-5">
 			<div class="order-2 md:order-1 md:col-span-2">
 				<p class="mb-4 text-[0.7rem] font-semibold tracking-[0.18em] text-muted uppercase">Company</p>
-				<p class="max-w-[18ch] font-serif text-[clamp(1.4rem,1.85vw,1.95rem)] leading-tight font-medium tracking-tight">Materials for production and assembly.</p>
+				<?php if ( $site_info['footer_tagline'] ) : ?>
+					<p class="max-w-[18ch] font-serif text-[clamp(1.4rem,1.85vw,1.95rem)] leading-tight font-medium tracking-tight"><?php echo esc_html( $site_info['footer_tagline'] ); ?></p>
+				<?php endif; ?>
 				<div class="mt-5 text-sm leading-relaxed text-muted">
 					<?php get_template_part( 'template-parts/company-contact' ); ?>
 				</div>
@@ -89,7 +92,7 @@ if ( $footer_catalog_url && is_object_in_taxonomy( 'products', 'category' ) ) {
 		</div> -->
 
 		<div class="mt-[clamp(2rem,4vw,4.5rem)] flex flex-col gap-2 text-xs leading-relaxed text-muted items-center md:flex-row md:items-end md:justify-between md:gap-8">
-			<small class="text-xs">&copy; <?php echo esc_html( wp_date( 'Y' ) ); ?> APLE Trading Thai CO., Ltd.</small>
+			<small class="text-xs">&copy; <?php echo esc_html( wp_date( 'Y' ) . ' ' . $site_info['company_name'] ); ?></small>
 			<address class="not-italic md:text-right">Design by Avalon Software</address>
 		</div>
 	</div>

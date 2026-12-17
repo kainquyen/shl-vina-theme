@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/inc/catalog.php';
+require_once __DIR__ . '/inc/site-settings.php';
 
 function aple_trading_setup() {
 	load_theme_textdomain( 'aple-trading', get_template_directory() . '/languages' );
