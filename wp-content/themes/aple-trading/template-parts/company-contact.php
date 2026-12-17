@@ -11,6 +11,14 @@ $maps_url        = 'https://maps.app.goo.gl/DjYCF94iHpySvWHX6';
 		<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-phone size-5 shrink-0" aria-hidden="true" focusable="false"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
 		+66 96 398 2954
 	</a>
+	<a class="flex w-fit items-start gap-3 underline-offset-4 hover:underline" href="mailto:nini@dongyangls.com">
+		<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail size-5 shrink-0" aria-hidden="true" focusable="false"><path d="m22 7-8.991 5.727a1.94 1.94 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+		<span class="min-w-0 wrap-anywhere">Ms. Nini · Thai <span class="block">nini@dongyangls.com</span></span>
+	</a>
+	<a class="flex w-fit items-start gap-3 underline-offset-4 hover:underline" href="mailto:tspark@dongyangls.com">
+		<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-mail size-5 shrink-0" aria-hidden="true" focusable="false"><path d="m22 7-8.991 5.727a1.94 1.94 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+		<span class="min-w-0 wrap-anywhere">Mr. Park · English and Korean <span class="block">tspark@dongyangls.com</span></span>
+	</a>
 </address>
 <?php if ( ! empty( $args['show_map_link'] ) ) : ?>
 	<a class="mt-7 inline-flex min-h-11 items-center gap-3 rounded-full bg-brand px-5 text-sm font-semibold text-white hover:bg-brand-hover" href="<?php echo esc_url( $maps_url ); ?>">

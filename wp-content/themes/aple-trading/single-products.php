@@ -400,7 +400,7 @@ if ( $use_demo ) {
 }
 
 $category_url = ( $product['category'] && $catalog_url ) ? $catalog_url . '#category-' . $product['category']['slug'] : '';
-$request_url  = $contact_url ? add_query_arg( array( 'topic' => 'product', 'product' => $product['title'] ), $contact_url ) : '';
+$request_url  = $contact_url ? add_query_arg( array( 'topic' => 'product', 'product' => rawurlencode( wp_specialchars_decode( $product['title'], ENT_QUOTES ) ) ), $contact_url ) : '';
 
 $prose_classes = 'text-lg leading-relaxed
 	[&>*:first-child]:mt-0

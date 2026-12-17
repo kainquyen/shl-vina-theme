@@ -93,7 +93,7 @@ html:has(#product-search-dialog[open]) body {
 
 	[data-header-logo] { filter: brightness(0) invert(1); }
 	[data-product-search-open]:hover { background-color: rgb(255 255 255 / 16%); }
-	:where(a, button):focus-visible { outline-color: white; box-shadow: 0 0 0 2px var(--color-deep); }
+	:where(a, button):not(.sub-menu *):focus-visible { outline-color: white; box-shadow: 0 0 0 2px var(--color-deep); }
 }
 [data-overlay-header][data-header-ready] ~ main .hero::before {
 	content: "";
@@ -108,26 +108,55 @@ html:has(#product-search-dialog[open]) body {
 	padding-top: max(clamp(3.25rem, 9vw, 8rem), calc(var(--site-header-height) + 1rem));
 }
 
-/* WordPress submenu structure and mobile menu state. */
-.site-navigation .sub-menu { padding-inline-start: 1rem; }
+/* Highlight the current page and its branch in the shared WordPress menu. */
+:is(.site-navigation, #footer-explore-menu) :is(.current-menu-item, .current-menu-parent, .current-menu-ancestor, .current-page-ancestor) > a {
+	font-weight: 700;
+	text-decoration-line: underline;
+	text-decoration-thickness: 2px;
+	text-underline-offset: 5px;
+}
+
+/* Keep deeper menus inside the dropdown or mobile navigation. */
+.site-navigation li:has(> [data-submenu-toggle]) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+}
+.site-navigation .sub-menu {
+	grid-column: 1 / -1;
+	margin-inline-start: 0.25rem;
+	padding-inline-start: 0.75rem;
+	border-inline-start: 1px solid var(--color-rule);
+}
 @media (min-width: 901px) {
-	.site-navigation .sub-menu {
-		display: none;
+	.site-navigation > ul > li > .sub-menu {
 		position: absolute;
-		inset: 100% auto auto 0;
-		width: max-content;
-		max-width: 22rem;
+		inset-block-start: 100%;
+		inset-inline-start: 0;
+		z-index: 1;
+		width: min(22rem, calc(100vw - 2rem));
+		max-height: calc(100dvh - var(--site-header-height) - var(--site-toolbar-offset) - 1rem);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		margin: 0;
 		padding: 0.5rem 1rem;
 		background: var(--color-surface);
 		color: var(--color-ink);
 		border: 1px solid var(--color-rule);
+		border-radius: var(--radius-card);
+		translate: var(--submenu-shift, 0px) 0;
 	}
-	.site-navigation li:hover > .sub-menu, .site-navigation li:focus-within > .sub-menu { display: block; }
-	.site-navigation .sub-menu .sub-menu { inset: 0 auto auto 100%; }
+	[data-site-header]:not([data-menu-ready]) .site-navigation > ul > li:not(:hover, :focus-within) > .sub-menu { display: none; }
+	[data-site-header]:not([data-menu-ready]) .site-navigation > ul > li > .sub-menu { inset-inline: auto 0; }
 }
-@media (max-width: 900px) {
+@media (width < 901px) {
 	[data-menu-ready] .site-navigation:not([data-open]) { display: none; }
-	[data-menu-ready] .site-navigation > ul { display: grid; }
+	.site-navigation {
+		max-height: calc(100dvh - var(--site-header-height) - var(--site-toolbar-offset) - 0.5rem);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		padding-inline: 0.375rem;
+	}
 }
 
 /* Native fallback and states assigned by Splide. */
