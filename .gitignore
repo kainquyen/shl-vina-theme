@@ -5,7 +5,7 @@
 /wp-content/*
 !/wp-content/themes/
 /wp-content/themes/*
-!/wp-content/themes/shl-vina/
+!/wp-content/themes/aple-trading/
 
 # Keep local data and generated files out of the theme as well.
 wp-config.php
