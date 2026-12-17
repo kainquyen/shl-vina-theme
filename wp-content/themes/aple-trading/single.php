@@ -193,7 +193,7 @@ $reading_time = max( 1, (int) ceil( str_word_count( wp_strip_all_tags( $article[
 
 				<div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-muted">
 					<time datetime="<?php echo esc_attr( $article['date'] ); ?>"><?php echo esc_html( $fmt( $article['date'], 'j M Y' ) ); ?></time>
-					<span><?php echo esc_html( $reading_time ); ?> min read</span>
+					<!-- <span><?php echo esc_html( $reading_time ); ?> min read</span> -->
 				</div>
 
 				<h1 id="post-title" class="mt-4 max-w-[22ch] font-serif text-[clamp(2.4rem,5vw,4.5rem)] leading-[1.04] font-medium tracking-[-0.04em] text-pretty"><?php echo esc_html( $article['title'] ); ?></h1>
