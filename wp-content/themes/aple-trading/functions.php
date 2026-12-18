@@ -38,6 +38,22 @@ function aple_trading_enqueue_styles() {
 }
 add_action( 'wp_enqueue_scripts', 'aple_trading_enqueue_styles' );
 
+function aple_trading_enqueue_product_admin_script( $hook_suffix ) {
+	if ( ! in_array( $hook_suffix, array( 'post.php', 'post-new.php' ), true ) || 'products' !== get_current_screen()->post_type ) {
+		return;
+	}
+
+	$script = 'assets/src/product-specs-admin.js';
+	wp_enqueue_script( 'aple-trading-product-specs-admin', get_theme_file_uri( $script ), array(), filemtime( get_theme_file_path( $script ) ), true );
+}
+add_action( 'admin_enqueue_scripts', 'aple_trading_enqueue_product_admin_script' );
+
+function aple_trading_product_table_data_instructions( $field ) {
+	$field['instructions'] = trim( $field['instructions'] . ' Press Tab to insert a column separator. To go to the next field, press Esc, then Tab. Shift+Tab goes to the previous field.' );
+	return $field;
+}
+add_filter( 'acf/prepare_field/key=field_6b21ffc160bd9', 'aple_trading_product_table_data_instructions' );
+
 function aple_trading_section_url( $id ) {
 	if ( 'contact' === $id && ( $contact_url = aple_trading_contact_url() ) ) {
 		return $contact_url;

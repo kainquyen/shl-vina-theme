@@ -1,1 +1,134 @@
-(()=>{var i=document.querySelector("[data-site-header]"),u=i?.querySelector("[data-menu-toggle]"),s=i?.querySelector(".site-navigation"),y=i?.querySelector("[data-submenu-control]");function E(t,a){t.setAttribute("aria-expanded",String(a)),t.nextElementSibling.hidden=!a}function h(t){for(let a of t.querySelectorAll('[data-submenu-toggle][aria-expanded="true"]'))E(a,!1)}function l(t){u.setAttribute("aria-expanded",String(t)),s.toggleAttribute("data-open",t),t||h(s)}if(u&&s&&y){let g=function(e){if(e.style.removeProperty("--submenu-shift"),!t.matches||!e.matches(".site-navigation > ul > li > .sub-menu"))return;let{left:n,right:c}=e.getBoundingClientRect(),o=document.documentElement.clientWidth-16,r=Math.max(16-n,Math.min(0,o-c));r&&e.style.setProperty("--submenu-shift",`${r}px`)},f=function(e,n){let c=e.nextElementSibling;if(n){let o=e.parentElement;for(let r of o.parentElement.children)r!==o&&h(r)}else h(c);E(e,n),n&&g(c)};v=g,w=f;let t=window.matchMedia("(min-width: 901px)"),a=s.querySelectorAll(".sub-menu");for(let[e,n]of a.entries()){let c=n.parentElement.querySelector(":scope > a");if(!c)continue;let o=y.content.firstElementChild.cloneNode(!0);n.id=`header-submenu-${e+1}`,o.setAttribute("aria-controls",n.id),o.setAttribute("aria-label",`Submenu for ${c.textContent.trim()}`),n.before(o),E(o,!1);let r=o.parentElement;r.addEventListener("pointerenter",p=>{if(!t.matches||p.pointerType!=="mouse"||!n.hidden)return;let b=document.activeElement?.closest(".sub-menu");b&&!r.contains(b)&&!b.contains(r)||f(o,!0)}),r.addEventListener("pointerleave",p=>{t.matches&&p.pointerType==="mouse"&&!r.contains(document.activeElement)&&f(o,!1)})}i.setAttribute("data-menu-ready",""),u.hidden=!1,u.addEventListener("click",()=>l(!s.hasAttribute("data-open"))),t.addEventListener("change",()=>l(!1)),window.addEventListener("resize",()=>{for(let e of s.querySelectorAll(":scope > ul > li > .sub-menu:not([hidden])"))g(e)}),i.addEventListener("keydown",e=>{if(e.key!=="Escape")return;let n=e.target.closest("li")?.querySelector(':scope > [data-submenu-toggle][aria-expanded="true"]'),c=e.target.closest(".sub-menu")?.previousElementSibling,o=n??c;o?.matches("[data-submenu-toggle]")?(e.preventDefault(),f(o,!1),o.focus()):s.hasAttribute("data-open")&&(e.preventDefault(),l(!1),u.focus())}),s.addEventListener("click",e=>{let n=e.target.closest("[data-submenu-toggle]");if(!n){e.target.closest("a")&&l(!1);return}f(n,n.nextElementSibling.hidden)}),document.addEventListener("pointerdown",e=>{i.contains(e.target)||l(!1)}),s.addEventListener("focusout",e=>{e.relatedTarget&&!s.contains(e.relatedTarget)&&h(s)})}var v,w;if(i?.hasAttribute("data-overlay-header")){let t=()=>i.toggleAttribute("data-scrolled",window.scrollY>0);t(),i.setAttribute("data-header-ready",""),window.addEventListener("scroll",t,{passive:!0}),window.addEventListener("pageshow",t)}var m=i?.querySelector("[data-product-search-open]"),d=document.getElementById("product-search-dialog");if(m&&typeof d?.showModal=="function"){let t=document.documentElement;m.hidden=!1,m.addEventListener("click",()=>{if(d.open)return;u&&s?.hasAttribute("data-open")&&l(!1);let a=window.innerWidth-t.clientWidth;t.style.setProperty("--product-search-scrollbar",`${a}px`),d.showModal(),d.dispatchEvent(new Event("product-search:open"))}),d.addEventListener("click",a=>{a.target===d&&d.close()}),d.addEventListener("close",()=>{t.style.removeProperty("--product-search-scrollbar"),m.focus({preventScroll:!0})})}})();
+(() => {
+  // assets/src/site.js
+  var header = document.querySelector("[data-site-header]");
+  var toggle = header?.querySelector("[data-menu-toggle]");
+  var navigation = header?.querySelector(".site-navigation");
+  var submenuControl = header?.querySelector("[data-submenu-control]");
+  function setSubmenu(button, open) {
+    button.setAttribute("aria-expanded", String(open));
+    button.nextElementSibling.hidden = !open;
+  }
+  function closeSubmenus(root) {
+    for (const button of root.querySelectorAll('[data-submenu-toggle][aria-expanded="true"]')) {
+      setSubmenu(button, false);
+    }
+  }
+  function setMenu(open) {
+    toggle.setAttribute("aria-expanded", String(open));
+    navigation.toggleAttribute("data-open", open);
+    if (!open) closeSubmenus(navigation);
+  }
+  if (toggle && navigation && submenuControl) {
+    let fitDropdown2 = function(panel) {
+      panel.style.removeProperty("--submenu-shift");
+      if (!desktop.matches || !panel.matches(".site-navigation > ul > li > .sub-menu")) return;
+      const { left, right } = panel.getBoundingClientRect();
+      const edge = document.documentElement.clientWidth - 16;
+      const shift = Math.max(16 - left, Math.min(0, edge - right));
+      if (shift) panel.style.setProperty("--submenu-shift", `${shift}px`);
+    }, updateSubmenu2 = function(button, open) {
+      const panel = button.nextElementSibling;
+      if (open) {
+        const item = button.parentElement;
+        for (const sibling of item.parentElement.children) {
+          if (sibling !== item) closeSubmenus(sibling);
+        }
+      } else {
+        closeSubmenus(panel);
+      }
+      setSubmenu(button, open);
+      if (open) fitDropdown2(panel);
+    };
+    fitDropdown = fitDropdown2, updateSubmenu = updateSubmenu2;
+    const desktop = window.matchMedia("(min-width: 901px)");
+    const dropdowns = navigation.querySelectorAll(".sub-menu");
+    for (const [index, panel] of dropdowns.entries()) {
+      const link = panel.parentElement.querySelector(":scope > a");
+      if (!link) continue;
+      const button = submenuControl.content.firstElementChild.cloneNode(true);
+      panel.id = `header-submenu-${index + 1}`;
+      button.setAttribute("aria-controls", panel.id);
+      button.setAttribute("aria-label", `Submenu for ${link.textContent.trim()}`);
+      panel.before(button);
+      setSubmenu(button, false);
+      const item = button.parentElement;
+      item.addEventListener("pointerenter", (event) => {
+        if (!desktop.matches || event.pointerType !== "mouse" || !panel.hidden) return;
+        const focusedPanel = document.activeElement?.closest(".sub-menu");
+        if (focusedPanel && !item.contains(focusedPanel) && !focusedPanel.contains(item)) return;
+        updateSubmenu2(button, true);
+      });
+      item.addEventListener("pointerleave", (event) => {
+        if (desktop.matches && event.pointerType === "mouse" && !item.contains(document.activeElement)) {
+          updateSubmenu2(button, false);
+        }
+      });
+    }
+    header.setAttribute("data-menu-ready", "");
+    toggle.hidden = false;
+    toggle.addEventListener("click", () => setMenu(!navigation.hasAttribute("data-open")));
+    desktop.addEventListener("change", () => setMenu(false));
+    window.addEventListener("resize", () => {
+      for (const panel of navigation.querySelectorAll(":scope > ul > li > .sub-menu:not([hidden])")) fitDropdown2(panel);
+    });
+    header.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      const openButton = event.target.closest("li")?.querySelector(':scope > [data-submenu-toggle][aria-expanded="true"]');
+      const parentButton = event.target.closest(".sub-menu")?.previousElementSibling;
+      const button = openButton ?? parentButton;
+      if (button?.matches("[data-submenu-toggle]")) {
+        event.preventDefault();
+        updateSubmenu2(button, false);
+        button.focus();
+      } else if (navigation.hasAttribute("data-open")) {
+        event.preventDefault();
+        setMenu(false);
+        toggle.focus();
+      }
+    });
+    navigation.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-submenu-toggle]");
+      if (!button) {
+        if (event.target.closest("a")) setMenu(false);
+        return;
+      }
+      updateSubmenu2(button, button.nextElementSibling.hidden);
+    });
+    document.addEventListener("pointerdown", (event) => {
+      if (!header.contains(event.target)) setMenu(false);
+    });
+    navigation.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && !navigation.contains(event.relatedTarget)) closeSubmenus(navigation);
+    });
+  }
+  var fitDropdown;
+  var updateSubmenu;
+  if (header?.hasAttribute("data-overlay-header")) {
+    const syncHeader = () => header.toggleAttribute("data-scrolled", window.scrollY > 0);
+    syncHeader();
+    header.setAttribute("data-header-ready", "");
+    window.addEventListener("scroll", syncHeader, { passive: true });
+    window.addEventListener("pageshow", syncHeader);
+  }
+  var searchButton = header?.querySelector("[data-product-search-open]");
+  var searchDialog = document.getElementById("product-search-dialog");
+  if (searchButton && typeof searchDialog?.showModal === "function") {
+    const root = document.documentElement;
+    searchButton.hidden = false;
+    searchButton.addEventListener("click", () => {
+      if (searchDialog.open) return;
+      if (toggle && navigation?.hasAttribute("data-open")) setMenu(false);
+      const scrollbarWidth = window.innerWidth - root.clientWidth;
+      root.style.setProperty("--product-search-scrollbar", `${scrollbarWidth}px`);
+      searchDialog.showModal();
+      searchDialog.dispatchEvent(new Event("product-search:open"));
+    });
+    searchDialog.addEventListener("click", (event) => {
+      if (event.target === searchDialog) searchDialog.close();
+    });
+    searchDialog.addEventListener("close", () => {
+      root.style.removeProperty("--product-search-scrollbar");
+      searchButton.focus({ preventScroll: true });
+    });
+  }
+})();
