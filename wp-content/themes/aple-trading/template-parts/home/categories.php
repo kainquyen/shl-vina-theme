@@ -1,106 +1,51 @@
 <?php
-$catalog_url = $args['catalog_url'] ?? '';
+$content     = $args['content'];
+$catalog_url = $args['catalog_url'];
 
-$logos = array(
-	'dow-silicone'  => array( 'assets/images/categories/dow.png', 400, 400, 'size-24 sm:size-28' ),
-	'henkel'        => array( 'assets/images/categories/henkel.png', 434, 458, 'size-24 sm:size-28' ),
-	'loctite'       => array( 'assets/images/categories/loctite-logo.png', 1000, 1000, 'size-28 sm:size-32' ),
-	'solder'        => array( 'assets/images/categories/ShenMaologo.jpg', 300, 300, 'size-16 sm:size-20' ),
-	'uv-led-curing' => array( 'assets/images/categories/uv led.png', 250, 250, 'size-12 sm:size-14' ),
-);
-
-// Mô tả ngắn cho mỗi nhóm. Nếu term có mô tả trong WP admin (Products > Categories) thì ưu tiên mô tả đó.
-$descriptions = array(
-	'dow-silicone'  => 'Silicone adhesives and sealants',
-	'henkel'        => 'Industrial adhesives and gap fillers',
-	'loctite'       => 'Adhesives and sealants for assembly',
-	'solder'        => 'Solder wire and soldering materials',
-	'uv-led-curing' => 'UV LED curing equipment',
-);
-
-$published = is_object_in_taxonomy( 'shl_products', 'category' ) ? get_posts(
-	array(
-		'post_type'              => 'shl_products',
-		'post_status'            => 'publish',
-		'posts_per_page'         => -1,
-		'fields'                 => 'ids',
-		'orderby'                => 'none',
-		'update_post_meta_cache' => false,
-		'update_post_term_cache' => false,
-		'suppress_filters'       => false,
-	)
-) : array();
-
-$terms = $published ? get_terms(
-	array(
-		'taxonomy'   => 'category',
-		'object_ids' => $published,
-		'exclude'    => (int) get_option( 'default_category' ),
-	)
-) : array();
-
-$categories = array();
-if ( is_array( $terms ) && $terms ) {
-	foreach ( $terms as $term ) {
-		$ancestors = get_ancestors( $term->term_id, 'category', 'taxonomy' );
-		$root      = $ancestors ? get_term( end( $ancestors ), 'category' ) : $term;
-		if ( ! $root instanceof WP_Term || (int) get_option( 'default_category' ) === $root->term_id ) {
-			$root = $term;
-		}
-		$categories[ $root->term_id ] = $root;
-	}
-	usort( $categories, static function ( $first, $second ) {
-		return strnatcasecmp( $first->name, $second->name ) ?: ( $first->term_id <=> $second->term_id );
-	} );
-}
-
-$items = array();
-if ( $categories ) {
-	foreach ( $categories as $category ) {
-		$link = get_term_link( $category );
-		// Products and posts share this taxonomy. Limit the archive to products.
-		$link = is_wp_error( $link )
-			? aple_trading_section_url( 'featured-products' )
-			: add_query_arg( 'post_type', 'shl_products', $link );
-
-		$items[] = array(
-			'name' => $category->name,
-			'url'  => $catalog_url . '#category-' . $category->slug,
-			'logo' => $logos[ $category->slug ] ?? null,
-			'desc' => wp_strip_all_tags( $category->description ) ?: ( $descriptions[ $category->slug ] ?? '' ),
-		);
-	}
-} else {
-	$fallback_categories = array(
-		'dow-silicone'  => 'DOW Silicone',
-		'henkel'        => 'Henkel',
-		'loctite'       => 'LOCTITE',
-		'solder'        => 'Solder',
-		'uv-led-curing' => 'UV LED Curing',
-	);
-
-	foreach ( $fallback_categories as $slug => $name ) {
-		$items[] = array(
-			'name' => $name,
-			'url'  => '#contact',
-			'logo' => $logos[ $slug ],
-			'desc' => $descriptions[ $slug ] ?? '',
-		);
+$overrides = array();
+foreach ( (array) ( $content['cards'] ?? array() ) as $row ) {
+	if ( ! empty( $row['term'] ) ) {
+		$overrides[ (int) $row['term'] ] = $row;
 	}
 }
+
+$product_ids = is_object_in_taxonomy( 'products', 'category' ) ? get_posts( array(
+	'post_type'        => 'products',
+	'post_status'      => 'publish',
+	'posts_per_page'   => -1,
+	'fields'           => 'ids',
+	'suppress_filters' => false,
+) ) : array();
+
+$terms = $product_ids ? wp_get_object_terms( $product_ids, 'category', array(
+	'exclude' => (int) get_option( 'default_category' ),
+	'orderby' => 'name',
+) ) : array();
+
+if ( ! $terms || is_wp_error( $terms ) ) {
+	return;
+}
+
+$logo_sizes = array(
+	'dow-silicone'  => 'size-24 sm:size-28',
+	'henkel'        => 'size-24 sm:size-28',
+	'loctite'       => 'size-28 sm:size-32',
+	'solder'        => 'size-16 sm:size-20',
+	'uv-led-curing' => 'size-12 sm:size-14',
+);
 ?>
 <section id="categories" class="pt-[clamp(3.5rem,6vw,6rem)]" aria-labelledby="categories-title" tabindex="-1">
 	<div class="mx-auto w-full max-w-[1440px] px-4 md:px-6 lg:px-10">
 		<div class="mb-6 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 sm:mb-8">
 			<h2 id="categories-title" class="font-serif text-[clamp(2.1rem,4vw,3.5rem)] leading-none font-medium tracking-[-0.045em]">
-				Product categories
+				<?php echo esc_html( ( $content['heading'] ?? '' ) ?: 'Product categories' ); ?>
 			</h2>
 
-			<?php if ( $catalog_url ) : ?>
+			<?php if ( $catalog_url && ! empty( $content['catalog_label'] ) ) : ?>
 				<a class="group inline-flex min-h-11 items-center gap-2.5 text-sm font-medium underline underline-offset-4
 					focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
 					href="<?php echo esc_url( $catalog_url ); ?>">
-					View full catalog
+					<?php echo esc_html( $content['catalog_label'] ); ?>
 					<svg class="lucide lucide-arrow-up-right shrink-0 inline-block size-4 align-middle"
 						xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none"
 						stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -112,32 +57,36 @@ if ( $categories ) {
 		</div>
 
 		<ul class="m-0 grid list-none grid-cols-2 border-s border-t border-rule p-0 sm:grid-cols-3 lg:grid-cols-5">
-			<?php foreach ( $items as $item ) : ?>
+			<?php foreach ( $terms as $term ) : ?>
 				<?php
-				$logo = $item['logo'];
-				$url  = esc_url( $item['url'] );
+				$card = $overrides[ $term->term_id ] ?? array();
+				$url  = $catalog_url ? $catalog_url . '#category-' . $term->slug : '';
+				$desc = wp_strip_all_tags( $term->description ) ?: ( $card['description'] ?? '' );
+				$size = $logo_sizes[ $term->slug ] ?? 'size-24 sm:size-28';
+				$logo = wp_get_attachment_image( (int) ( $card['logo'] ?? 0 ), 'medium', false, array(
+					'class' => $size . ' max-w-full object-contain mix-blend-multiply',
+					'alt' => '', 'loading' => 'lazy',
+				) );
 				?>
 				<li class="min-w-0 border-e border-b border-rule">
 					<a class="group relative flex h-full min-h-44 flex-col px-4 pt-4 pb-4 no-underline
 						[&[href]]:hover:bg-surface focus-visible:z-10 focus-visible:bg-surface focus-visible:outline-2
 						focus-visible:-outline-offset-2 focus-visible:outline-ink sm:min-h-56 sm:px-5 sm:pb-5"
-						<?php if ( $url ) : ?>href="<?php echo $url; // Already escaped above. ?>"<?php endif; ?>>
+						<?php if ( $url ) : ?>href="<?php echo esc_url( $url ); ?>"<?php endif; ?>>
 						<?php if ( $logo ) : ?>
 							<div class="flex min-h-24 flex-1 items-center justify-center overflow-hidden sm:min-h-28">
-								<img class="<?php echo esc_attr( $logo[3] ); ?> max-w-full object-contain mix-blend-multiply"
-									src="<?php echo esc_url( get_theme_file_uri( $logo[0] ) ); ?>" alt=""
-									width="<?php echo (int) $logo[1]; ?>" height="<?php echo (int) $logo[2]; ?>" loading="lazy" decoding="async">
+								<?php echo $logo; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Generated by WordPress. ?>
 							</div>
 
 							<span class="flex min-w-0 flex-col gap-1 pt-3 pr-8">
-								<span class="text-base leading-snug font-medium wrap-anywhere sm:text-lg"><?php echo esc_html( $item['name'] ); ?></span>
-								<?php if ( $item['desc'] ) : ?>
-									<span class="line-clamp-2 text-sm leading-snug text-muted"><?php echo esc_html( $item['desc'] ); ?></span>
+								<span class="text-base leading-snug font-medium wrap-anywhere sm:text-lg"><?php echo esc_html( $term->name ); ?></span>
+								<?php if ( $desc ) : ?>
+									<span class="line-clamp-2 text-sm leading-snug text-muted"><?php echo esc_html( $desc ); ?></span>
 								<?php endif; ?>
 							</span>
 						<?php else : ?>
 							<span class="m-auto min-w-0 max-w-full px-1 text-center text-base leading-snug font-medium wrap-anywhere sm:text-lg">
-								<?php echo esc_html( $item['name'] ); ?>
+								<?php echo esc_html( $term->name ); ?>
 							</span>
 						<?php endif; ?>
 

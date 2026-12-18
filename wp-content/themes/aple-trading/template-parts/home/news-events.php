@@ -1,81 +1,77 @@
 <?php
-$show_demo  = true;
-$now        = current_datetime();
-$today      = $now->setTime( 0, 0 );
-$events     = array();
-$demo_image = '';
-$thumbnail  = '';
+$content   = $args['content'];
+$show_demo = ! empty( $content['show_demo'] );
+$now       = current_datetime();
+$today     = $now->setTime( 0, 0 );
+$events    = array();
+$news      = array();
+$thumbnail = '';
+
+$image_attributes = array(
+	'class'   => 'aspect-video w-full object-cover',
+	'alt'     => '',
+	'loading' => 'lazy',
+	'sizes'   => '(min-width: 1440px) 790px, (min-width: 1024px) 56vw, 96vw',
+);
 
 if ( $show_demo ) {
-	// Preview via /?news_demo=1#news. Relative dates keep the preview usable.
-	$demo = array(
-		'image' => 'https://images.unsplash.com/photo-1631377153566-b294bfd5f9f4?auto=format&fit=crop&w=1200&h=675&q=80',
-		'news'  => array(
-			array(
-				'title'   => 'Choosing a silicone for electronics assembly',
-				'excerpt' => 'A look at the surfaces, application conditions and curing requirements to consider before requesting material samples.',
-				'date'    => '-2 days',
-                'url'     => '/hello-world',
-			),
-			array( 'title' => 'What to check before a solder trial', 'date' => '-9 days', 'url' => '/hello-world' ),
-			array( 'title' => 'Planning a UV LED curing station', 'date' => '-16 days', 'url' => '/hello-world' ),
-		),
-		'events' => array(
-			array( 'title' => 'Industrial adhesives selection workshop', 'date' => '+14 days', 'place' => 'Bangkok', 'url' => '/hello-world' ),
-			array( 'title' => 'UV LED curing equipment demonstration', 'date' => '+28 days', 'place' => 'Online', 'url' => '/hello-world' ),
-			array( 'title' => 'Solder trial preparation Q&A', 'date' => '+42 days', 'place' => 'Online', 'url' => '/hello-world' ),
-		),
-	);
-
-	$demo_image = $demo['image'];
-	$news = array_map( static function ( $item ) use ( $today ) {
-		$timestamp = $today->modify( $item['date'] )->getTimestamp();
-		$item['date'] = wp_date( 'Y-m-d', $timestamp );
-		$item['date_label'] = wp_date( 'j M Y', $timestamp );
-		return $item;
-	}, $demo['news'] );
-	$event_source = array_map( static function ( $event ) use ( $today ) {
-		$event['date'] = $today->modify( $event['date'] )->format( 'Y-m-d' );
-		return $event;
-	}, $demo['events'] );
+	foreach ( (array) ( $content['stories'] ?? array() ) as $item ) {
+		$date = DateTimeImmutable::createFromFormat( '!Y-m-d', (string) ( $item['date'] ?? '' ), wp_timezone() );
+		if ( empty( $item['title'] ) || ! $date || $date->format( 'Y-m-d' ) !== $item['date'] ) {
+			continue;
+		}
+		$item['date_label'] = wp_date( 'j M Y', $date->getTimestamp() );
+		$news[] = $item;
+	}
+	$thumbnail    = wp_get_attachment_image( (int) ( $content['demo_image'] ?? 0 ), 'large', false, $image_attributes );
+	$event_source = (array) ( $content['events'] ?? array() );
 } else {
-	$starter_post = get_page_by_path( 'hello-world', OBJECT, 'post' );
-	$news_posts  = get_posts(
-		array(
-			'post_type'           => 'post',
-			'post_status'         => 'publish',
-			'posts_per_page'      => 3,
-			'orderby'             => array( 'date' => 'DESC', 'ID' => 'DESC' ),
-			'ignore_sticky_posts' => true,
-			'no_found_rows'       => true,
-			'post__not_in'        => $starter_post ? array( $starter_post->ID ) : array(),
-			'date_query'          => array( array( 'after' => '12 months ago' ) ),
-		)
-	);
-	$news = array_map( static function ( $item ) {
-		return array(
-			'title'      => get_the_title( $item ),
-			'date'       => get_the_date( DATE_W3C, $item ),
-			'date_label' => get_the_date( 'j M Y', $item ),
-			'url'        => get_permalink( $item ),
-		);
-	}, $news_posts );
-	if ( $news_posts ) {
-		$news[0]['excerpt'] = wp_trim_words( wp_strip_all_tags( get_the_excerpt( $news_posts[0] ) ), 28 );
-		$thumbnail = get_the_post_thumbnail(
-			$news_posts[0],
-			'large',
-			array(
-				'class'   => 'aspect-video w-full object-cover',
-				'alt'     => '',
-				'loading' => 'lazy',
-				'sizes'   => '(min-width: 1440px) 790px, (min-width: 1024px) 56vw, 96vw',
-			)
+	$news_posts = get_posts( array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'category_name'       => 'news',
+		'posts_per_page'      => 3,
+		'orderby'            => array( 'date' => 'DESC', 'ID' => 'DESC' ),
+		'ignore_sticky_posts' => true,
+	) );
+	foreach ( $news_posts as $post_item ) {
+		$news[] = array(
+			'title'      => get_the_title( $post_item ),
+			'date'       => get_the_date( DATE_W3C, $post_item ),
+			'date_label' => get_the_date( 'j M Y', $post_item ),
+			'url'        => get_permalink( $post_item ),
 		);
 	}
+	if ( $news_posts ) {
+		$news[0]['excerpt'] = wp_trim_words( wp_strip_all_tags( get_the_excerpt( $news_posts[0] ) ), 28 );
+		$thumbnail         = get_the_post_thumbnail( $news_posts[0], 'large', $image_attributes );
+	}
 
-	// Event providers supply published entries with title, a local date (Y-m-d or Y-m-d H:i), optional place and URL.
-	$event_source = apply_filters( 'aple_trading_home_events', array() );
+	$event_posts = get_posts( array(
+		'post_type'      => 'post',
+		'post_status'    => 'publish',
+		'category_name'  => 'events',
+		'posts_per_page' => -1,
+		'meta_query'     => array( array(
+			'key' => 'date', 'value' => $today->format( 'Ymd' ), 'compare' => '>=', 'type' => 'NUMERIC',
+		) ),
+	) );
+	$event_source = array();
+	foreach ( $event_posts as $post_item ) {
+		$raw_date = get_post_meta( $post_item->ID, 'date', true );
+		$date     = DateTimeImmutable::createFromFormat( '!Ymd', $raw_date, wp_timezone() );
+		if ( ! $date || $date->format( 'Ymd' ) !== $raw_date ) {
+			continue;
+		}
+		$time = get_post_meta( $post_item->ID, 'time', true );
+		$event_source[] = array(
+			'title' => get_the_title( $post_item ),
+			'date'  => $date->format( 'Y-m-d' ) . ( preg_match( '/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time ) ? ' ' . $time : '' ),
+			'place' => get_post_meta( $post_item->ID, 'place', true ),
+			'url'   => get_permalink( $post_item ),
+		);
+	}
+	$event_source = apply_filters( 'aple_trading_home_events', $event_source );
 }
 
 $featured  = array_shift( $news );
@@ -112,20 +108,17 @@ if ( ! $featured && ! $events ) {
 
 $archive_url  = aple_trading_template_url( 'template-news-events.php' );
 $split_layout = $featured && $events;
-$has_image    = $demo_image || $thumbnail;
+$has_image    = (bool) $thumbnail;
 ?>
 <section id="news" class="border-y border-line bg-footer text-ink" aria-labelledby="news-title" tabindex="-1">
 	<div class="mx-auto w-full max-w-[1440px] px-4 py-[clamp(3.5rem,7vw,7rem)] md:px-6 lg:px-10">
 		<div class="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 lg:mb-10">
 			<div>
-				<!-- <?php if ( $show_demo ) : ?>
-					<p class="mb-2 text-sm font-semibold text-brand">Demo preview · Sample content</p>
-				<?php endif; ?> -->
-				<h2 id="news-title" class="font-serif text-section font-medium text-balance">News &amp; Events</h2>
+				<h2 id="news-title" class="font-serif text-section font-medium text-balance"><?php echo esc_html( ( $content['heading'] ?? '' ) ?: 'News & Events' ); ?></h2>
 			</div>
-			<?php if ( $archive_url ) : ?>
+			<?php if ( $archive_url && ! empty( $content['archive_label'] ) ) : ?>
 				<a class="inline-flex min-h-11 items-center gap-2.5 text-sm font-semibold text-brand underline underline-offset-4 hover:text-brand-hover" href="<?php echo esc_url( $archive_url ); ?>">
-					View all news and events
+					<?php echo esc_html( $content['archive_label'] ); ?>
 					<svg class="lucide lucide-arrow-up-right size-4 shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
 				</a>
 			<?php endif; ?>
@@ -134,19 +127,17 @@ $has_image    = $demo_image || $thumbnail;
 		<div class="grid items-start gap-8 <?php echo $split_layout ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-10 xl:gap-12' : ''; ?>">
 			<?php if ( $featured ) : ?>
 				<article class="min-w-0 overflow-hidden rounded-card border border-line bg-surface <?php echo $has_image && ! $split_layout ? 'lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center' : ''; ?>">
-					<?php if ( $demo_image ) : ?>
-						<img class="aspect-video w-full object-cover" src="<?php echo esc_url( $demo_image ); ?>" width="1200" height="675" alt="" loading="lazy">
-					<?php elseif ( $thumbnail ) : ?>
+					<?php if ( $thumbnail ) : ?>
 						<?php echo $thumbnail; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<?php endif; ?>
 					<div class="min-w-0 p-5 sm:p-7">
 						<p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted">
-							<span class="font-semibold text-brand">Featured news</span>
+							<span class="font-semibold text-brand"><?php echo esc_html( ( $content['featured_label'] ?? '' ) ?: 'Featured news' ); ?></span>
 							<time datetime="<?php echo esc_attr( $featured['date'] ); ?>"><?php echo esc_html( $featured['date_label'] ); ?></time>
 						</p>
 						<h3 class="mt-3 max-w-[30ch] font-serif text-[clamp(1.65rem,2.7vw,2.65rem)] leading-tight font-medium wrap-anywhere text-pretty">
 							<?php if ( ! empty( $featured['url'] ) ) : ?>
-								<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="/hello-world"><?php echo esc_html( $featured['title'] ); ?></a>
+								<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="<?php echo esc_url( $featured['url'] ); ?>"><?php echo esc_html( $featured['title'] ); ?></a>
 							<?php else : ?>
 								<?php echo esc_html( $featured['title'] ); ?>
 							<?php endif; ?>
@@ -162,7 +153,7 @@ $has_image    = $demo_image || $thumbnail;
 				<div class="grid min-w-0 gap-8">
 					<?php if ( $events ) : ?>
 						<div class="rounded-card border border-line bg-panel px-5 pt-5 sm:px-6 sm:pt-6">
-							<h3 class="font-serif text-card font-medium">Upcoming events</h3>
+							<h3 class="font-serif text-card font-medium"><?php echo esc_html( ( $content['events_label'] ?? '' ) ?: 'Upcoming events' ); ?></h3>
 							<ul class="mt-3 divide-y divide-rule border-t border-rule">
 								<?php foreach ( $events as $event ) : ?>
 									<li class="grid grid-cols-[4.25rem_minmax(0,1fr)] items-start gap-4 py-4">
@@ -173,7 +164,7 @@ $has_image    = $demo_image || $thumbnail;
 										<div class="min-w-0">
 											<h4 class="font-semibold leading-snug wrap-anywhere">
 												<?php if ( $event['url'] ) : ?>
-													<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="/hello-world"><?php echo esc_html( $event['title'] ); ?></a>
+													<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="<?php echo esc_url( $event['url'] ); ?>"><?php echo esc_html( $event['title'] ); ?></a>
 												<?php else : ?>
 													<?php echo esc_html( $event['title'] ); ?>
 												<?php endif; ?>
@@ -190,14 +181,14 @@ $has_image    = $demo_image || $thumbnail;
 
 					<?php if ( $more_news ) : ?>
 						<div>
-							<h3 class="font-serif text-card font-medium">Latest news</h3>
+							<h3 class="font-serif text-card font-medium"><?php echo esc_html( ( $content['latest_label'] ?? '' ) ?: 'Latest news' ); ?></h3>
 							<ul class="mt-3 divide-y divide-line border-y border-line">
 								<?php foreach ( $more_news as $item ) : ?>
 									<li class="grid grid-cols-[6.25rem_minmax(0,1fr)] items-baseline gap-3 py-4">
 										<time class="text-sm text-muted" datetime="<?php echo esc_attr( $item['date'] ); ?>"><?php echo esc_html( $item['date_label'] ); ?></time>
 										<h4 class="text-sm leading-snug font-semibold wrap-anywhere sm:text-base">
 											<?php if ( ! empty( $item['url'] ) ) : ?>
-												<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="/hello-world"><?php echo esc_html( $item['title'] ); ?></a>
+												<a class="rounded-sm underline-offset-4 hover:text-brand-hover hover:underline" href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['title'] ); ?></a>
 											<?php else : ?>
 												<?php echo esc_html( $item['title'] ); ?>
 											<?php endif; ?>
